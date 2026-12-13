@@ -196,15 +196,13 @@ main { overflow: auto; position: relative; min-width: 0; }
 .edge.out { stroke: var(--c-out); stroke-opacity: .9; }
 .edge.in { stroke: var(--c-in); stroke-opacity: .9; }
 .edge.inner { stroke: var(--c-edge); stroke-opacity: .55; }
-.edge.trans { stroke-opacity: .38; }
 .edge.focus { stroke: var(--accent); stroke-opacity: 1; }
-.edge.bad { stroke: var(--c-bad) !important; stroke-opacity: .95; }
 .edge.dashed { stroke-dasharray: 5 4; }
 .edge.dotted { stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
 .edge.hover { stroke-opacity: 1; stroke-width: 2.6 !important; }
 .hit { fill: none; stroke: transparent; stroke-width: 9; pointer-events: stroke; cursor: pointer; }
 .arrow-edge { fill: var(--c-edge); opacity: .35; } .arrow-out { fill: var(--c-out); } .arrow-in { fill: var(--c-in); }
-.arrow-inner { fill: var(--c-edge); } .arrow-focus { fill: var(--accent); } .arrow-bad { fill: var(--c-bad); }
+.arrow-inner { fill: var(--c-edge); } .arrow-focus { fill: var(--accent); }
 
 .tooltip {
   position: fixed; z-index: 50; pointer-events: none; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 9px;
@@ -288,8 +286,6 @@ body.panel-hidden aside { display: none; }
   <div class="spacer"></div>
   <div class="tools">
     <select class="btn" id="overlay" title="Overlay"></select>
-    <select class="btn" id="overlay-value" title="Value of the overlay" hidden></select>
-    <button class="btn" id="b-trans" title="Show transitive dependencies (t)">Transitive</button>
     <button class="btn" id="b-filter" title="Filters">Filters</button>
     <button class="btn icon" id="b-expand" title="Expand one level">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -307,7 +303,6 @@ body.panel-hidden aside { display: none; }
 <div class="legend" id="legend">
   <span><i style="border-color:var(--c-out)"></i>depends on</span>
   <span><i style="border-color:var(--c-in)"></i>used by</span>
-  <span><i style="border-color:var(--c-bad)"></i>violation</span>
   <span><i style="border-color:var(--c-edge);border-top-style:dashed"></i>declared, unused</span>
   <span><i style="border-color:var(--c-edge);border-top-style:dotted"></i>documented</span>
 </div>
@@ -414,17 +409,7 @@ function buildIndex(model) {
     return a;
   };
   const isUnder = (id, root) => ancestors(id).includes(root);
-  const edges = (model.edges || []).map((e, i) => ({ ...e, scope: e.scope || "main", _i: i, _violations: [] }));
-
-  // violations onto their edges
-  const rules = new Map((model.rules || []).map(r => [r.id, r]));
-  for (const v of model.violations || []) {
-    const r = v.edge;
-    for (const e of edges) {
-      if (e.from === r.from && e.to === r.to && (!r.kind || r.kind === e.kind) && (!r.origin || r.origin === e.origin)
-          && (!r.scope || r.scope === e.scope)) e._violations.push({ ...v, status: v.status || "new", _rule: rules.get(v.rule) });
-    }
-  }
+  const edges = (model.edges || []).map((e, i) => ({ ...e, scope: e.scope || "main", _i: i }));
 
   // declared edges: used? observed edges: undeclared?
   const declared = edges.filter(e => e.origin === "declared");
@@ -445,7 +430,7 @@ function buildIndex(model) {
 
   const depth = id => ancestors(id).length - 1;
   const groups = new Map((model.groups || []).map((g, i) => [g.id, { ...g, _i: i }]));
-  return { model, nodes, children, roots, ancestors, isUnder, edges, rules, groups, depth };
+  return { model, nodes, children, roots, ancestors, isUnder, edges, groups, depth };
 }
 
 /** Rolls values up the node tree: own(id) is the node's own value. */
@@ -487,9 +472,8 @@ const state = {
   expanded: new Set(),
   selected: null,             // {type: node|edge|group, id | a,b}
   hover: null,
-  transitive: false,
-  overlay: null, overlayValue: null,
-  filters: { origins: new Set(["declared", "observed", "documented"]), scopes: new Set(["main"]), kinds: null, externals: false, allEdges: false },
+  overlay: null,
+  filters: { scopes: new Set(["main"]), externals: false },
 };
 const cardEls = new Map();
 let aggs = new Map();         // "a|b" -> aggregated visible edge
@@ -611,7 +595,7 @@ function renderLevel(ids, depth) {
 function overlayInfo(id) {
   if (!state.overlay) return null;
   const o = overlays.find(x => x.ov.id === state.overlay);
-  const choice = o.choices.find(c => c.key === state.overlayValue) || o.choices[0];
+  const choice = o.choices[0];
   if (!choice) return null;
   return { o, choice, value: choice.total(id), max: Math.max(1, ...ix.roots.map(r => choice.total(r) || 0)) };
 }
@@ -671,7 +655,7 @@ function tagColor(t) { let x = 0; for (const c of t) x = (x * 31 + c.charCodeAt(
 // ================================================================ edges
 function edgePasses(e) {
   const f = state.filters;
-  return f.origins.has(e.origin) && f.scopes.has(e.scope) && (!f.kinds || f.kinds.has(e.kind));
+  return f.scopes.has(e.scope);
 }
 /** Deepest rendered ancestor-or-self. */
 const rep = id => ix.ancestors(id).find(a => cardEls.has(a));
@@ -686,19 +670,17 @@ function aggregate() {
     if (e.origin === "declared" && e._used && (cardEls.get(a).classList.contains("expanded") || cardEls.get(b).classList.contains("expanded"))) continue;
     const key = a + "|" + b;
     let g = aggs.get(key);
-    if (!g) aggs.set(key, g = { key, a, b, edges: [], weight: 0, origins: new Set(), kinds: new Set(), scopes: new Set(), violation: null, undeclared: false });
+    if (!g) aggs.set(key, g = { key, a, b, edges: [], weight: 0, origins: new Set(), kinds: new Set(), scopes: new Set(), undeclared: false });
     g.edges.push(e);
     g.weight += e.weight || 0;
     g.origins.add(e.origin); g.kinds.add(e.kind); g.scopes.add(e.scope);
     if (e._undeclared) g.undeclared = true;
-    for (const v of e._violations) g.violation = worse(g.violation, v.status);
   }
   for (const g of aggs.values()) {
     g.unused = g.edges.every(e => e.origin === "declared" && !e._used) && ix.edges.some(e => e.origin === "observed");
     g.documented = g.edges.every(e => e.origin === "documented");
   }
 }
-const worse = (a, b) => { const r = { new: 3, known: 2, accepted: 1 }; return !a || r[b] > r[a] ? b : a; };
 
 function selectionScope() {
   const sel = state.selected || (state.hover ? { type: "node", id: state.hover } : null);
@@ -715,11 +697,10 @@ function classify() {
   const related = new Map(); // id -> Set(out|in)
   const mark = (id, c) => { if (!related.has(id)) related.set(id, new Set()); related.get(id).add(c); };
   if (!sc) {
-    if (state.filters.allEdges) for (const g of aggs.values()) drawn.push({ g, cls: "" });
+    // nothing selected or hovered: no edges
   } else if (sc.kind === "edge") {
     for (const g of aggs.values()) {
       if (g.key === sc.sel.a + "|" + sc.sel.b) { drawn.push({ g, cls: "focus" }); mark(g.a, "out"); mark(g.b, "in"); }
-      else if (state.filters.allEdges) drawn.push({ g, cls: "" });
     }
   } else {
     const inside = sc.inside;
@@ -728,33 +709,10 @@ function classify() {
       const ia = inside(g.a), ib = inside(g.b);
       if (ia && !ib) outs.push(g); else if (!ia && ib) ins.push(g); else if (ia && ib) inner.push(g);
     }
-    let tOut = [], tIn = [];
-    if (state.transitive) {
-      const walk = (start, fwd) => {
-        const seen = new Set(start.map(g => fwd ? g.b : g.a)), res = [], queue = [...seen];
-        while (queue.length) {
-          const x = queue.shift();
-          for (const g of aggs.values()) {
-            const from = fwd ? g.a : g.b, to = fwd ? g.b : g.a;
-            if (from === x && !inside(to)) { res.push(g); if (!seen.has(to)) { seen.add(to); queue.push(to); } }
-          }
-        }
-        return res;
-      };
-      tOut = walk(outs, true); tIn = walk(ins, false);
-    }
-    const drawnKeys = new Set();
-    const add = (g, cls) => { if (!drawnKeys.has(g.key)) { drawnKeys.add(g.key); drawn.push({ g, cls }); } };
-    const lit = new Set([...outs, ...ins, ...inner, ...tOut, ...tIn]);
-    if (state.filters.allEdges) for (const g of aggs.values()) if (!lit.has(g)) add(g, "");
-    tOut.forEach(g => { add(g, "out trans"); mark(g.b, "out"); });
-    tIn.forEach(g => { add(g, "in trans"); mark(g.a, "in"); });
-    inner.forEach(g => add(g, "inner"));
-    outs.forEach(g => { add(g, "out"); mark(g.b, "out"); });
-    ins.forEach(g => { add(g, "in"); mark(g.a, "in"); });
+    inner.forEach(g => drawn.push({ g, cls: "inner" }));
+    outs.forEach(g => { drawn.push({ g, cls: "out" }); mark(g.b, "out"); });
+    ins.forEach(g => { drawn.push({ g, cls: "in" }); mark(g.a, "in"); });
   }
-  // faint ones below the highlighted ones
-  drawn.sort((x, y) => (x.cls ? 1 : 0) - (y.cls ? 1 : 0));
   return { sc, related };
 }
 
@@ -787,7 +745,7 @@ function drawEdges() {
   svg.setAttribute("height", content.scrollHeight);
   svg.replaceChildren();
   const defs = s("defs");
-  for (const c of ["edge", "out", "in", "inner", "focus", "bad"]) {
+  for (const c of ["edge", "out", "in", "inner", "focus"]) {
     const m = s("marker", { id: `ah-${c}`, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse", markerUnits: "userSpaceOnUse" });
     m.append(s("path", { d: "M0,1 L10,5 L0,9 z", class: `arrow-${c}` }));
     defs.append(m);
@@ -837,10 +795,9 @@ function drawEdges() {
     else if (sa === "t" && sb === "b") { const dy = Math.max(28, (y1 - y2) * 0.45); path = `M${x1},${y1} C${x1},${y1 - dy} ${x2},${y2 + dy} ${x2},${y2 + 1}`; }
     else { const lift = 26 + Math.min(70, Math.abs(x2 - x1) * 0.12); const top = Math.min(y1, y2) - lift; path = `M${x1},${y1} C${x1},${top} ${x2},${top} ${x2},${y2 - 1}`; }
     const g = d.g;
-    const bad = g.violation === "new" || g.violation === "known";
-    const cls = ["edge", d.cls, bad && d.cls ? "bad" : "", g.unused ? "dashed" : "", g.documented ? "dotted" : ""].filter(Boolean).join(" ");
+    const cls = ["edge", d.cls, g.unused ? "dashed" : "", g.documented ? "dotted" : ""].filter(Boolean).join(" ");
     const width = d.cls ? Math.min(4, 1.3 + Math.log2(1 + (g.weight || 1)) * 0.45) : 1.1;
-    const arrow = !d.cls ? "edge" : bad ? "bad" : d.cls.split(" ")[0];
+    const arrow = !d.cls ? "edge" : d.cls.split(" ")[0];
     const vis = s("path", { d: path, class: cls, "stroke-width": width.toFixed(2), "marker-end": `url(#ah-${arrow})` });
     const hit = s("path", { d: path, class: "hit", "data-key": g.key });
     (d.cls ? strong : faint).append(vis, hit);
@@ -883,7 +840,6 @@ function edgeTip(g) {
   if (g.weight) bits.push(`${g.weight} class ${g.weight === 1 ? "dependency" : "dependencies"}`);
   if (g.unused) bits.push("declared, not used");
   if (g.undeclared) bits.push("partly undeclared");
-  if (g.violation) bits.push(`violation (${g.violation})`);
   return `<div class="t-title">${esc(label(g.a))} → ${esc(label(g.b))}</div><div class="t-sub">${esc(bits.join(" · "))}</div>`;
 }
 const label = id => { const n = ix.nodes.get(id); return n.parent ? id : n.name; };
@@ -969,7 +925,6 @@ function nodeRow(id, extra, color) {
 }
 function edgeRow(g, otherId, color) {
   const tags = [];
-  if (g.violation) tags.push(h("span", { class: "tag " + (g.violation === "accepted" ? "warn" : "bad") }, "rule"));
   if (g.unused) tags.push(h("span", { class: "tag warn" }, "unused"));
   if (g.undeclared) tags.push(h("span", { class: "tag warn" }, "undeclared"));
   if (g.documented) tags.push(h("span", { class: "tag" }, "doc"));
@@ -1025,7 +980,6 @@ function nodePanel(id) {
   }
   outs.sort((x, y) => y.weight - x.weight || x.b.localeCompare(y.b));
   ins.sort((x, y) => y.weight - x.weight || x.a.localeCompare(y.a));
-  const viol = ix.edges.filter(e => e._violations.length && (ix.isUnder(e.from, id) || ix.isUnder(e.to, id)));
   const kids = ix.children.get(id) || [];
   return [
     crumbs.length ? h("div", { class: "crumbs" }, crumbs.map((c, i) => [h("a", { onclick: () => select({ type: "node", id: c }) }, ix.nodes.get(c).name), " / "])) : null,
@@ -1042,7 +996,6 @@ function nodePanel(id) {
     overlayBlock(id),
     sec("Depends on", outs.length, outs.length ? h("div", { class: "rows" }, outs.map(g => edgeRow(g, g.b, "var(--c-out)"))) : h("div", { class: "note" }, "Nothing visible with the current filters.")),
     sec("Used by", ins.length, ins.length ? h("div", { class: "rows" }, ins.map(g => edgeRow(g, g.a, "var(--c-in)"))) : h("div", { class: "note" }, "Nothing visible with the current filters.")),
-    viol.length ? sec("Violations", viol.length, violationRows(viol)) : null,
     n.description ? sec("Description", null, h("div", { class: "md", html: md(n.description) })) : null,
     kids.length && !state.expanded.has(id) ? sec("Contains", kids.length, h("div", { class: "rows" }, kids.map(k => nodeRow(k, metricTotals.classes ? fmt(metricTotals.classes(k)) : null)))) : null,
     n.links?.length ? sec("Links", null, h("div", { class: "rows", style: "gap:6px" }, n.links.map(linkEl))) : null,
@@ -1053,15 +1006,6 @@ function attrs(x) {
   const a = x.attributes;
   if (!a || !Object.keys(a).length) return null;
   return sec("Attributes", null, h("dl", { class: "kv" }, Object.entries(a).map(([k, v]) => [h("dt", {}, k), h("dd", {}, typeof v === "object" ? JSON.stringify(v) : String(v))])));
-}
-function violationRows(edges) {
-  return h("div", { class: "rows" }, edges.flatMap(e => e._violations.map(v => {
-    const row = h("div", { class: "row", onclick: () => { reveal(e.from, false); reveal(e.to, false); select({ type: "edge", a: rep(e.from), b: rep(e.to) }); } },
-      h("span", { class: "tag " + (v.status === "accepted" ? "warn" : "bad") }, v.status),
-      h("span", { class: "name" }, `${e.from} → ${e.to}`));
-    row.title = v._rule?.summary || v.rule;
-    return row;
-  })));
 }
 
 function edgePanel(a, b) {
@@ -1079,10 +1023,6 @@ function edgePanel(a, b) {
       [...g.origins].map(o => pill(o)), [...g.scopes].map(x => pill(x)),
       g.unused ? pill("declared, not used", "color:var(--c-in)") : null,
       g.undeclared ? pill("partly undeclared", "color:var(--c-in)") : null) : h("p", { class: "note" }, "Hidden by the current filters."),
-    all.some(e => e._violations.length) ? sec("Violations", null, all.flatMap(e => e._violations.map(v =>
-      h("div", { class: "ev" }, h("div", { class: "ev-head" }, h("span", { class: "tag " + (v.status === "accepted" ? "warn" : "bad") }, v.status), h("b", {}, v._rule?.summary || v.rule)),
-        h("div", { class: "note mono" }, `${e.from} → ${e.to}`), v.note ? h("div", { class: "md", html: md(v.note) }) : null,
-        v.links?.length ? h("div", {}, v.links.map(linkEl)) : null)))) : null,
     byOrigin.map(list => sec(list[0].origin, list.length, list.slice(0, 60).map(edgeCard),
       list.length > 60 ? h("div", { class: "note" }, `${list.length - 60} more`) : null)),
   ];
@@ -1122,7 +1062,6 @@ function systemPanel() {
   const m = ix.model, sys = m.system, pv = sys.provenance || {};
   const kindCounts = {};
   for (const n of ix.nodes.values()) kindCounts[n.kind] = (kindCounts[n.kind] || 0) + 1;
-  const viol = ix.edges.filter(e => e._violations.length);
   const unused = ix.edges.filter(e => e.origin === "declared" && !e._used && ix.edges.some(o => o.origin === "observed"));
   const undeclared = ix.edges.filter(e => e._undeclared && e.scope === "main");
   const o = state.overlay && overlays.find(x => x.ov.id === state.overlay);
@@ -1135,12 +1074,6 @@ function systemPanel() {
       Object.entries(kindCounts).map(([k, c]) => h("div", { class: "metric" }, h("b", {}, c), h("span", {}, m.kinds.nodes[k]?.label || k))),
       h("div", { class: "metric" }, h("b", {}, ix.edges.length), h("span", {}, "Edges")))),
     o ? sec(o.ov.label, null, overlaySummary(o)) : null,
-    viol.length ? sec("Violations", viol.reduce((a, e) => a + e._violations.length, 0), violationRows(viol)) : null,
-    (m.rules || []).length ? sec("Rules", m.rules.length, m.rules.map(r => h("div", { class: "ev" },
-      h("div", { class: "ev-head" }, h("b", {}, r.summary), h("span", { class: "tag" }, r.effect || "deny"),
-        h("span", { class: "tag" + (viol.some(e => e._violations.some(v => v.rule === r.id)) ? " bad" : "") },
-          `${viol.reduce((a, e) => a + e._violations.filter(v => v.rule === r.id).length, 0)} violations`)),
-      r.description ? h("div", { class: "md", html: md(r.description) }) : null))) : null,
     unused.length ? sec("Declared, not used", unused.length, h("div", { class: "rows" }, unused.map(e =>
       h("div", { class: "row", onclick: () => select({ type: "edge", a: rep(e.from) || e.from, b: rep(e.to) || e.to }) },
         h("span", { class: "name" }, `${e.from} → ${e.to}`), h("span", { class: "w" }, e.scope !== "main" ? e.scope : ""))))) : null,
@@ -1149,11 +1082,11 @@ function systemPanel() {
         h("span", { class: "name" }, `${e.from} → ${e.to}`), h("span", { class: "w" }, String(e.weight || "")))))) : null,
     sys.description ? sec("About", null, h("div", { class: "md", html: md(sys.description) })) : null,
     sys.links?.length ? sec("Links", null, sys.links.map(linkEl)) : null,
-    sec("Keys", null, h("div", { class: "note", html: "<kbd>/</kbd> search · <kbd>e</kbd> expand · <kbd>t</kbd> transitive · <kbd>Esc</kbd> clear · double-click a node to expand it" })),
+    sec("Keys", null, h("div", { class: "note", html: "<kbd>/</kbd> search · <kbd>e</kbd> expand · <kbd>Esc</kbd> clear · double-click a node to expand it" })),
   ];
 }
 function overlaySummary(o) {
-  const choice = o.choices.find(c => c.key === state.overlayValue) || o.choices[0];
+  const choice = o.choices[0];
   const top = [...ix.nodes.keys()].filter(id => !ix.nodes.get(id).parent).map(id => [id, choice.total(id)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
   const un = o.ov.unassigned;
   return [
@@ -1168,19 +1101,12 @@ function overlaySummary(o) {
 function renderFilters() {
   const f = state.filters;
   const scopes = [...new Set(ix.edges.map(e => e.scope))];
-  const kinds = Object.entries(ix.model.kinds.edges || {});
   const cb = (labelText, checked, onchange) => h("label", {}, h("input", { type: "checkbox", checked, onchange: ev => { onchange(ev.target.checked); writeHash(); } }), labelText);
   const setToggle = (set, v) => on => { on ? set.add(v) : set.delete(v); scheduleRefresh(); renderPanel(); };
   fill($("#filters"),
-    h("h4", {}, "Origin"),
-    ["declared", "observed", "documented"].filter(o => ix.edges.some(e => e.origin === o)).map(o => cb(o, f.origins.has(o), setToggle(f.origins, o))),
     h("h4", {}, "Scope"), scopes.map(x => cb(x, f.scopes.has(x), setToggle(f.scopes, x))),
-    kinds.length > 1 ? [h("h4", {}, "Kind"), kinds.map(([k, d]) => cb(d.label, !f.kinds || f.kinds.has(k), on => {
-      f.kinds ||= new Set(kinds.map(x => x[0])); on ? f.kinds.add(k) : f.kinds.delete(k); scheduleRefresh(); renderPanel();
-    }))] : null,
     h("h4", {}, "Show"),
-    cb("External nodes", f.externals, on => { f.externals = on; render(); renderPanel(); }),
-    cb("All edges, faint", f.allEdges, on => { f.allEdges = on; scheduleRefresh(); }));
+    cb("External nodes", f.externals, on => { f.externals = on; render(); renderPanel(); }));
 }
 
 function initToolbar() {
@@ -1193,28 +1119,17 @@ function initToolbar() {
   $(".brand").style.cursor = "pointer";
   $(".brand").onclick = () => select(null);
 
-  const ovSel = $("#overlay"), valSel = $("#overlay-value");
+  const ovSel = $("#overlay");
   fill(ovSel, h("option", { value: "" }, "No overlay"), overlays.map(o => h("option", { value: o.ov.id }, o.ov.label)));
   ovSel.hidden = !overlays.length;
   const syncValues = () => {
     const o = overlays.find(x => x.ov.id === state.overlay);
-    valSel.hidden = !o || o.choices.length < 2;
-    if (o) {
-      fill(valSel, o.choices.map(c => h("option", { value: c.key }, c.label)));
-      if (!o.choices.some(c => c.key === state.overlayValue)) state.overlayValue = o.choices[0]?.key;
-      valSel.value = state.overlayValue;
-    }
     ovSel.classList.toggle("on", !!o);
   };
   ovSel.onchange = () => { state.overlay = ovSel.value || null; syncValues(); writeHash(); render(); renderPanel(); };
-  valSel.onchange = () => { state.overlayValue = valSel.value; writeHash(); render(); renderPanel(); };
   ovSel.value = state.overlay || "";
   syncValues();
 
-  const trans = $("#b-trans");
-  const syncTrans = () => trans.classList.toggle("on", state.transitive);
-  trans.onclick = () => { state.transitive = !state.transitive; syncTrans(); writeHash(); scheduleRefresh(); };
-  syncTrans();
   const pop = $("#filters");
   $("#b-filter").onclick = ev => { ev.stopPropagation(); pop.classList.toggle("open"); $("#b-filter").classList.toggle("on", pop.classList.contains("open")); };
   document.addEventListener("click", ev => { if (!pop.contains(ev.target) && ev.target !== $("#b-filter")) { pop.classList.remove("open"); $("#b-filter").classList.remove("on"); } });
@@ -1269,7 +1184,6 @@ document.addEventListener("keydown", ev => {
   if (ev.key === "/") { ev.preventDefault(); $("#q").focus(); }
   else if (ev.key === "Escape") select(null);
   else if (ev.key === "e" && state.selected?.type === "node") toggle(state.selected.id);
-  else if (ev.key === "t") $("#b-trans").click();
 });
 
 // ================================================================ URL state
@@ -1280,10 +1194,8 @@ function writeHash() {
   if (sel?.type === "group") p.set("group", sel.id);
   if (sel?.type === "edge") p.set("edge", sel.a + ">" + sel.b);
   if (state.expanded.size) p.set("open", [...state.expanded].join(","));
-  if (state.overlay) p.set("overlay", state.overlay + (state.overlayValue ? ":" + state.overlayValue : ""));
-  if (state.transitive) p.set("transitive", "1");
+  if (state.overlay) p.set("overlay", state.overlay);
   if (state.filters.externals) p.set("externals", "1");
-  if (state.filters.allEdges) p.set("edges", "all");
   if (state.filters.scopes.size !== 1 || !state.filters.scopes.has("main")) p.set("scopes", [...state.filters.scopes].join(","));
   const hash = p.toString().replace(/%2F/g, "/").replace(/%2C/g, ",").replace(/%3A/g, ":").replace(/%3E/g, ">");
   history.replaceState(null, "", hash ? "#" + hash : location.pathname + location.search);
@@ -1291,10 +1203,8 @@ function writeHash() {
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   for (const id of (p.get("open") || "").split(",")) if (ix.nodes.has(id)) state.expanded.add(id);
-  if (p.get("overlay")) { const [o, v] = p.get("overlay").split(":"); if (overlays.some(x => x.ov.id === o)) { state.overlay = o; state.overlayValue = v || null; } }
-  state.transitive = p.get("transitive") === "1";
+  if (overlays.some(x => x.ov.id === p.get("overlay"))) state.overlay = p.get("overlay");
   state.filters.externals = p.get("externals") === "1";
-  state.filters.allEdges = p.get("edges") === "all";
   if (p.get("scopes")) state.filters.scopes = new Set(p.get("scopes").split(","));
   if (p.get("node") && ix.nodes.has(p.get("node"))) state.selected = { type: "node", id: p.get("node") };
   if (p.get("group") && ix.groups.has(p.get("group"))) state.selected = { type: "group", id: p.get("group") };

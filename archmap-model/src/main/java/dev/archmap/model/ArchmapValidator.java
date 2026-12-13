@@ -20,8 +20,8 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * Checks documents against the JSON Schemas of the format and against the rules of {@code
- * doc/format.md} that a schema cannot express: references between nodes, kinds, groups, metrics,
- * edges, rules and violations.
+ * doc/format.md} that a schema cannot express: references between nodes, kinds, groups, metrics and
+ * edges.
  */
 public final class ArchmapValidator {
   public static final String COMMON_ID = "urn:archmap:schema:common:1";
@@ -138,21 +138,6 @@ public final class ArchmapValidator {
       }
       if (isAncestorOrSelf(nodes, e.from(), e.to()) || isAncestorOrSelf(nodes, e.to(), e.from())) {
         problems.add(new Problem(where, "between a node and itself or its ancestor"));
-      }
-    }
-    Set<String> rules = new HashSet<>();
-    for (Rule r : model.rules()) {
-      if (!rules.add(r.id())) {
-        problems.add(new Problem("rule " + r.id(), "duplicate id"));
-      }
-    }
-    for (Violation v : model.violations()) {
-      String where = "violation of " + v.rule();
-      if (!rules.contains(v.rule())) {
-        problems.add(new Problem(where, "unknown rule"));
-      }
-      if (model.edges().stream().noneMatch(v.edge()::matches)) {
-        problems.add(new Problem(where, "no edge " + v.edge().from() + " -> " + v.edge().to()));
       }
     }
     return problems;

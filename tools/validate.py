@@ -79,15 +79,6 @@ for e in model.get("edges", []):
     if e["from"] in set(ancestors(e["to"])) or e["to"] in set(ancestors(e["from"])):
         err(f"edge {key}: between a node and its ancestor")
 
-rules = {r["id"] for r in model.get("rules", [])}
-for v in model.get("violations", []):
-    if v["rule"] not in rules:
-        err(f"violation: unknown rule {v['rule']}")
-    ref = v["edge"]
-    if not any(k[0] == ref["from"] and k[1] == ref["to"] and ref.get("kind", k[2]) == k[2]
-               and ref.get("origin", k[3]) == k[3] and ref.get("scope", k[4]) == k[4] for k in edge_keys):
-        err(f"violation of {v['rule']}: no edge {ref}")
-
 for op in overlay_paths:
     overlay = json.loads(op.read_text())
     check_schema("overlay", overlay, op)

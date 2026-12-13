@@ -1454,7 +1454,7 @@
       "name": "inventory",
       "group": "domain",
       "summary": "Stock per warehouse and bin, reservations and stock counts",
-      "description": "Stock per warehouse and bin: what is there, what is reserved for orders, and the movements in between.\n\n### Rules\n\n- Every change of stock is a movement; the stock levels are derived from them.\n- Other modules reserve and release stock through the port `StockReservations`, never by writing the tables.\n\n### Known violations\n\n- `model.stock` publishes its own change events directly, so the model depends on `infrastructure.events`; to be replaced by domain events collected in the application layer.",
+      "description": "Stock per warehouse and bin: what is there, what is reserved for orders, and the movements in between.\n\n### Rules\n\n- Every change of stock is a movement; the stock levels are derived from them.\n- Other modules reserve and release stock through the port `StockReservations`, never by writing the tables.",
       "tags": [
         "db"
       ],
@@ -2047,7 +2047,7 @@
       "name": "shipping",
       "group": "domain",
       "summary": "Packing, dispatch and tracking of parcels with the carriers",
-      "description": "Packing, dispatch and tracking of parcels, with an adapter per carrier.\n\n### Rules\n\n- One adapter per carrier in `infrastructure.carriers`; the application layer sees only the port.\n- Labels are rendered by documents, never by the carrier adapters.\n\n### Known violations\n\n- `application.pack` uses the order state machine in `orders.application.internal` to check that an order can be packed; to be replaced by a query of orders.",
+      "description": "Packing, dispatch and tracking of parcels, with an adapter per carrier.\n\n### Rules\n\n- One adapter per carrier in `infrastructure.carriers`; the application layer sees only the port.\n- Labels are rendered by documents, never by the carrier adapters.",
       "tags": [
         "db"
       ],
@@ -2631,7 +2631,7 @@
       "name": "returns",
       "group": "domain",
       "summary": "Return requests, inspection of the goods and refunds",
-      "description": "Return requests, the inspection of the returned goods and the refunds.\n\n### Known violations\n\n- A refund writes the payment of the refund directly into billing's table `PAYMENT`, in the same transaction as the return; accepted until billing offers refunds through a port.",
+      "description": "Return requests, the inspection of the returned goods and the refunds.",
       "tags": [
         "db"
       ],
@@ -20076,29 +20076,11 @@
       ]
     },
     {
-      "from": "fleet/model/route",
-      "to": "fleet/application/assign",
-      "kind": "depends",
-      "origin": "observed",
-      "weight": 1,
-      "evidence": [
-        {
-          "from": "com.example.harbor.fleet.model.route.RouteSummaryId",
-          "to": "com.example.harbor.fleet.application.assign.AssignLineService",
-          "detail": "imports",
-          "location": {
-            "path": "fleet/src/main/java/com/example/harbor/fleet/model/route/RouteSummaryId.java",
-            "line": 212
-          }
-        }
-      ]
-    },
-    {
       "from": "legacy-backoffice/dao",
       "to": "orders/tables/SALES_ORDER",
       "kind": "uses-table",
       "origin": "observed",
-      "weight": 5,
+      "weight": 4,
       "evidence": [
         {
           "from": "com.example.harbor.legacybackoffice.dao.DaoEvent",
@@ -20106,7 +20088,7 @@
           "detail": "uses",
           "location": {
             "path": "legacy-backoffice/src/main/java/com/example/harbor/legacybackoffice/dao/DaoEvent.java",
-            "line": 136
+            "line": 17
           }
         },
         {
@@ -20115,7 +20097,7 @@
           "detail": "uses",
           "location": {
             "path": "legacy-backoffice/src/main/java/com/example/harbor/legacybackoffice/dao/DaoEventReport.java",
-            "line": 227
+            "line": 208
           }
         },
         {
@@ -20124,16 +20106,7 @@
           "detail": "uses",
           "location": {
             "path": "legacy-backoffice/src/main/java/com/example/harbor/legacybackoffice/dao/DaoEventTask.java",
-            "line": 231
-          }
-        },
-        {
-          "from": "com.example.harbor.legacybackoffice.dao.DaoLine",
-          "to": "com.example.harbor.orders.infrastructure.sql.tables.SALES_ORDER",
-          "detail": "uses",
-          "location": {
-            "path": "legacy-backoffice/src/main/java/com/example/harbor/legacybackoffice/dao/DaoLine.java",
-            "line": 204
+            "line": 156
           }
         },
         {
@@ -20142,7 +20115,7 @@
           "detail": "uses",
           "location": {
             "path": "legacy-backoffice/src/main/java/com/example/harbor/legacybackoffice/dao/DaoViewReport.java",
-            "line": 204
+            "line": 233
           }
         }
       ]
@@ -20152,23 +20125,32 @@
       "to": "billing/tables/INVOICE",
       "kind": "uses-table",
       "origin": "observed",
-      "weight": 2,
+      "weight": 3,
       "evidence": [
         {
-          "from": "com.example.harbor.legacybackoffice.reports.ReportsEvent",
+          "from": "com.example.harbor.legacybackoffice.reports.Reports",
           "to": "com.example.harbor.billing.infrastructure.sql.tables.INVOICE",
           "detail": "uses",
           "location": {
-            "path": "legacy-backoffice/src/main/java/com/example/harbor/legacybackoffice/reports/ReportsEvent.java",
+            "path": "legacy-backoffice/src/main/java/com/example/harbor/legacybackoffice/reports/Reports.java",
+            "line": 132
+          }
+        },
+        {
+          "from": "com.example.harbor.legacybackoffice.reports.ReportsLineTask",
+          "to": "com.example.harbor.billing.infrastructure.sql.tables.INVOICE",
+          "detail": "uses",
+          "location": {
+            "path": "legacy-backoffice/src/main/java/com/example/harbor/legacybackoffice/reports/ReportsLineTask.java",
             "line": 120
           }
         },
         {
-          "from": "com.example.harbor.legacybackoffice.reports.ReportsView",
+          "from": "com.example.harbor.legacybackoffice.reports.ReportsRules",
           "to": "com.example.harbor.billing.infrastructure.sql.tables.INVOICE",
           "detail": "uses",
           "location": {
-            "path": "legacy-backoffice/src/main/java/com/example/harbor/legacybackoffice/reports/ReportsView.java",
+            "path": "legacy-backoffice/src/main/java/com/example/harbor/legacybackoffice/reports/ReportsRules.java",
             "line": 164
           }
         }
@@ -20187,123 +20169,6 @@
           "href": "returns/src/main/java/com/example/harbor/returns/package-info.java"
         }
       ]
-    }
-  ],
-  "rules": [
-    {
-      "id": "model-is-pure",
-      "summary": "The model uses no application or infrastructure code",
-      "from": {
-        "ids": [
-          "*/model/**"
-        ]
-      },
-      "to": {
-        "ids": [
-          "*/application/**",
-          "*/infrastructure/**"
-        ]
-      },
-      "edgeKinds": [
-        "depends"
-      ],
-      "scopes": [
-        "main"
-      ]
-    },
-    {
-      "id": "application-without-infrastructure",
-      "summary": "The application layer uses no infrastructure",
-      "from": {
-        "ids": [
-          "*/application/**"
-        ]
-      },
-      "to": {
-        "ids": [
-          "*/infrastructure/**"
-        ]
-      },
-      "edgeKinds": [
-        "depends"
-      ],
-      "scopes": [
-        "main"
-      ]
-    },
-    {
-      "id": "internal-is-private",
-      "summary": "No module uses the internal packages of another",
-      "to": {
-        "tags": [
-          "module-private"
-        ]
-      },
-      "relation": {
-        "kind": "module",
-        "same": false
-      }
-    },
-    {
-      "id": "owner-writes-tables",
-      "summary": "Only the owner writes its tables",
-      "edgeKinds": [
-        "writes"
-      ],
-      "to": {
-        "kinds": [
-          "table"
-        ]
-      },
-      "relation": {
-        "kind": "module",
-        "same": false
-      },
-      "description": "Other modules may read a table with the generated code, but only its owner writes it."
-    }
-  ],
-  "violations": [
-    {
-      "rule": "model-is-pure",
-      "edge": {
-        "from": "inventory/model/stock",
-        "to": "inventory/infrastructure/events",
-        "kind": "depends",
-        "origin": "observed"
-      },
-      "status": "known",
-      "note": "Documented in the module docs of inventory."
-    },
-    {
-      "rule": "internal-is-private",
-      "edge": {
-        "from": "shipping/application/pack",
-        "to": "orders/application/internal",
-        "kind": "depends",
-        "origin": "observed"
-      },
-      "status": "known",
-      "note": "Documented in the module docs of shipping; to be replaced by a query of orders."
-    },
-    {
-      "rule": "model-is-pure",
-      "edge": {
-        "from": "fleet/model/route",
-        "to": "fleet/application/assign",
-        "kind": "depends",
-        "origin": "observed"
-      }
-    },
-    {
-      "rule": "owner-writes-tables",
-      "edge": {
-        "from": "returns/infrastructure/sql",
-        "to": "billing/tables/PAYMENT",
-        "kind": "writes",
-        "origin": "documented"
-      },
-      "status": "accepted",
-      "note": "Accepted until billing offers refunds through a port."
     }
   ]
 }

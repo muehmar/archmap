@@ -15,7 +15,6 @@ import dev.archmap.model.Model;
 import dev.archmap.model.Node;
 import dev.archmap.model.Origin;
 import dev.archmap.model.Provenance;
-import dev.archmap.model.Rule;
 import dev.archmap.model.Source;
 import dev.archmap.model.SystemInfo;
 import dev.archmap.model.ValueDefinition;
@@ -43,8 +42,7 @@ import lombok.Singular;
 
 /**
  * Generates the model of a system from its modules: nodes from the packages, observed dependencies
- * from the bytecode, descriptions from {@code package-info.java}, metrics from the sources,
- * violations from the rules.
+ * from the bytecode, descriptions from {@code package-info.java}, metrics from the sources.
  *
  * <pre>{@code
  * Model model = ArchmapGenerator.builder()
@@ -83,8 +81,6 @@ public final class ArchmapGenerator {
   private final String librariesGroup;
 
   @Singular private final List<DeclaredDependency> declaredDependencies;
-  @Singular private final List<Rule> rules;
-  @Singular private final List<KnownViolation> knownViolations;
 
   /** Nodes no generator step finds, e.g. tables; their kinds go into {@code extraNodeKinds}. */
   @Singular private final List<Node> extraNodes;
@@ -124,8 +120,6 @@ public final class ArchmapGenerator {
       addLibraries();
       extraNodes.forEach(n -> nodes.put(n.id(), n));
       edges.addAll(extraEdges);
-      Map<String, Node> all = Map.copyOf(nodes);
-      var violations = new Rules(all).violations(edges, rules, knownViolations);
       return Model.builder()
           .schema(null)
           .system(
@@ -142,8 +136,6 @@ public final class ArchmapGenerator {
           .groups(groups)
           .nodes(List.copyOf(nodes.values()))
           .edges(edges)
-          .rules(rules)
-          .violations(violations)
           .build();
     }
 

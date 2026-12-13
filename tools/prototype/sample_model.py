@@ -7,7 +7,6 @@ generated deterministically, so the example can be regenerated when the format c
 usage: sample_model.py OUT_DIR
 """
 import json, os, random, sys
-from fnmatch import fnmatchcase
 
 OUT = sys.argv[1]
 PKG = "com.example.harbor"
@@ -134,11 +133,7 @@ The catalogue is the most central domain concept: stock, orders, shipping and bi
 ### Rules
 
 - Every change of stock is a movement; the stock levels are derived from them.
-- Other modules reserve and release stock through the port `StockReservations`, never by writing the tables.
-
-### Known violations
-
-- `model.stock` publishes its own change events directly, so the model depends on `infrastructure.events`; to be replaced by domain events collected in the application layer.""",
+- Other modules reserve and release stock through the port `StockReservations`, never by writing the tables.""",
     "orders": """Sales orders from placing to fulfilment: their lines, their status and the events of their life cycle.
 
 ### Rules
@@ -151,22 +146,14 @@ The catalogue is the most central domain concept: stock, orders, shipping and bi
 ### Rules
 
 - One adapter per carrier in `infrastructure.carriers`; the application layer sees only the port.
-- Labels are rendered by documents, never by the carrier adapters.
-
-### Known violations
-
-- `application.pack` uses the order state machine in `orders.application.internal` to check that an order can be packed; to be replaced by a query of orders.""",
+- Labels are rendered by documents, never by the carrier adapters.""",
     "billing": """Invoices, payments and dunning.
 
 ### Rules
 
 - An invoice is immutable once issued; corrections are credit notes.
 - Only billing writes the payment tables.""",
-    "returns": """Return requests, the inspection of the returned goods and the refunds.
-
-### Known violations
-
-- A refund writes the payment of the refund directly into billing's table `PAYMENT`, in the same transaction as the return; accepted until billing offers refunds through a port.""",
+    "returns": """Return requests, the inspection of the returned goods and the refunds.""",
     "legacy-backoffice": """The old back office: nightly batches, reports and the data access they need, from before the modules existed.
 
 Shrinks as its parts move into the modules; nothing new goes here.""",
@@ -375,78 +362,12 @@ for mid, group, summary, layout, tables, deps, libs in M:
 observe("returns/application/refund", "catalog/model/product", n=4)                  # catalog not declared by returns
 observe("inventory/model/stock", "inventory/infrastructure/events", n=2)             # model uses infrastructure
 observe("shipping/application/pack", "orders/application/internal", n=3)             # internal of another module
-observe("fleet/model/route", "fleet/application/assign", n=1)                        # a new violation
 observe("legacy-backoffice/dao", "orders/tables/SALES_ORDER", "uses-table", n=5, target_class="SALES_ORDER")
 observe("legacy-backoffice/reports", "billing/tables/INVOICE", "uses-table", n=3, target_class="INVOICE")
 edges.append({"from": "returns/infrastructure/sql", "to": "billing/tables/PAYMENT", "kind": "writes", "origin": "documented",
               "summary": "A refund inserts its payment directly into billing's table, in the transaction of the return",
               "links": [{"label": "returns module docs", "kind": "doc",
                          "href": f"returns/src/main/java/{PKG.replace('.', '/')}/returns/package-info.java"}]})
-
-# ------------------------------------------------------------------------------------------- rules
-RULES = [
-    {"id": "model-is-pure", "summary": "The model uses no application or infrastructure code",
-     "from": {"ids": ["*/model/**"]}, "to": {"ids": ["*/application/**", "*/infrastructure/**"]},
-     "edgeKinds": ["depends"], "scopes": ["main"]},
-    {"id": "application-without-infrastructure", "summary": "The application layer uses no infrastructure",
-     "from": {"ids": ["*/application/**"]}, "to": {"ids": ["*/infrastructure/**"]}, "edgeKinds": ["depends"], "scopes": ["main"]},
-    {"id": "internal-is-private", "summary": "No module uses the internal packages of another",
-     "to": {"tags": ["module-private"]}, "relation": {"kind": "module", "same": False}},
-    {"id": "owner-writes-tables", "summary": "Only the owner writes its tables",
-     "edgeKinds": ["writes"], "to": {"kinds": ["table"]}, "relation": {"kind": "module", "same": False},
-     "description": "Other modules may read a table with the generated code, but only its owner writes it."},
-]
-STATUS = {("internal-is-private", "shipping/application/pack"): ("known", "Documented in the module docs of shipping; to be replaced by a query of orders."),
-          ("owner-writes-tables", "returns/infrastructure/sql"): ("accepted", "Accepted until billing offers refunds through a port."),
-          ("model-is-pure", "inventory/model/stock"): ("known", "Documented in the module docs of inventory.")}
-
-
-def ancestors(i):
-    out = []
-    while i in by_id:
-        out.append(i)
-        i = by_id[i].get("parent")
-    return out
-
-
-def glob(pattern, node_id):
-    def match(p, i):
-        if not p:
-            return not i
-        if p[0] == "**":
-            return any(match(p[1:], i[k:]) for k in range(len(i) + 1))
-        return bool(i) and fnmatchcase(i[0], p[0]) and match(p[1:], i[1:])
-    return match(pattern.split("/"), node_id.split("/"))
-
-
-def selects(sel, node_id):
-    n = by_id[node_id]
-    return (("ids" not in sel or any(glob(p, node_id) for p in sel["ids"]))
-            and ("kinds" not in sel or n["kind"] in sel["kinds"])
-            and ("tags" not in sel or set(n.get("tags", [])) & set(sel["tags"])))
-
-
-def module_of(i):
-    return next(a for a in ancestors(i) if by_id[a]["kind"] in ("module", "library"))
-
-
-violations = []
-for e in edges:
-    if e["origin"] == "declared":
-        continue
-    for r in RULES:
-        if "edgeKinds" in r and e["kind"] not in r["edgeKinds"]:
-            continue
-        if "scopes" in r and e.get("scope", "main") not in r["scopes"]:
-            continue
-        if not selects(r.get("from", {}), e["from"]) or not selects(r.get("to", {}), e["to"]):
-            continue
-        if "relation" in r and (module_of(e["from"]) == module_of(e["to"])) != r["relation"]["same"]:
-            continue
-        v = {"rule": r["id"], "edge": {"from": e["from"], "to": e["to"], "kind": e["kind"], "origin": e["origin"]}}
-        if (r["id"], e["from"]) in STATUS:
-            v["status"], v["note"] = STATUS[(r["id"], e["from"])]
-        violations.append(v)
 
 model = {
     "$schema": "../../schema/model.schema.json",
@@ -485,8 +406,6 @@ model = {
     "groups": GROUPS,
     "nodes": nodes,
     "edges": edges,
-    "rules": RULES,
-    "violations": violations,
 }
 
 # ------------------------------------------------------------------------------------------- change overlay
@@ -539,4 +458,4 @@ for name, doc in [("model.json", model), ("change-overlay.json", overlay)]:
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as fh:
         json.dump(doc, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
-print(f"{len(nodes)} nodes, {len(edges)} edges, {len(violations)} violations")
+print(f"{len(nodes)} nodes, {len(edges)} edges")

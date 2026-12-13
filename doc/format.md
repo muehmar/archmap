@@ -7,7 +7,7 @@ Gradle, Java or any module scheme.
 There are two documents:
 
 - **model** (`archmap-model/1`, [schema](../schema/model.schema.json)): the structure of one
-  revision: nodes, edges, rules, violations, metrics.
+  revision: nodes, groups, edges, metrics.
 - **overlay** (`archmap-overlay/1`, [schema](../schema/overlay.schema.json)): annotations on the
   nodes and edges of a model: the changes of a diff, coverage, churn, ….
 
@@ -21,8 +21,7 @@ validators of the libraries.
 
 A node id is unique in its model. The viewer treats it as opaque, but generators build it as a
 path of segments (`orders/infrastructure/sql`): the parent's id, `/`, the node's own segment.
-This keeps ids stable between revisions, which the structural diff relies on, and lets rules
-select nodes by globs.
+This keeps ids stable between revisions, which the structural diff relies on.
 
 ## Nodes and kinds
 
@@ -93,22 +92,6 @@ report. A `path` ending in `/` is a directory and covers everything below it, ot
 a `package` covers its subpackages. The most specific match wins: the longest path, the longest
 package. Paths are relative to the repository root, with `/`.
 
-## Rules and violations
-
-A rule selects edges: `from` and `to` select their end nodes, `edgeKinds`, `origins` and `scopes`
-restrict the edges, `relation` restricts them to edges whose ends have the same (or a different)
-nearest ancestor-or-self of a kind; a missing condition matches everything.
-
-A selector matches a node if all its given properties match (AND), and within a property any entry
-(OR). In `ids` globs, `*` matches one segment and `**` any number of segments, none included, so
-`*/model/**` matches `orders/model` and `orders/model/x`.
-
-A `deny` rule (default) forbids the edges it matches, unless an `allow` rule matches them as well.
-
-The generator evaluates the rules and lists the violations; the viewer only shows them. Each
-violation names its rule and an existing edge (by `edgeRef`); `status` tells whether it is
-`new`, `known` (documented, to be fixed) or `accepted` (an intended exception).
-
 ## Overlays
 
 An overlay has a `kind`: what it shows. The viewer may offer a special presentation for kinds it
@@ -128,8 +111,7 @@ The changes between `base` and the model's revision. Conventions:
   of the models;
 - items are the changed files with their own status (`renamed` with `previousPath`).
 
-The architectural side of a change (nodes and edges added or removed, new violations, changed
-metrics) is not in the overlay: the viewer compares the two models, nodes by id and edges by key.
+The architectural side of a change (nodes and edges added or removed, changed metrics) is not in the overlay: the viewer compares the two models, nodes by id and edges by key.
 
 ## Versions
 
@@ -139,6 +121,8 @@ version it writes; the viewer ignores properties it does not know.
 
 ## Open points
 
+- Rules over edges (e.g. "the model uses no infrastructure") and their violations, known or
+  accepted ones marked; left out until needed.
 - Presets of views (a named selection of nodes, collapsed levels, overlays) in the model, or in a
   separate view document.
 - Renamed or moved nodes: their id changes, so the structural diff sees one removed and one added

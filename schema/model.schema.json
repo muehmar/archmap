@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:archmap:schema:model:1",
   "title": "archmap model",
-  "description": "The structure of one revision of a system: a tree of typed nodes, typed edges between nodes of any level, rules and their violations. Rules the schema cannot express are in doc/format.md.",
+  "description": "The structure of one revision of a system: a tree of typed nodes, typed edges between nodes of any level, groups and metrics. Rules the schema cannot express are in doc/format.md.",
   "type": "object",
   "required": [
     "format",
@@ -45,18 +45,6 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/edge"
-      }
-    },
-    "rules": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/rule"
-      }
-    },
-    "violations": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/violation"
       }
     }
   },
@@ -382,148 +370,6 @@
               "minimum": 1
             }
           }
-        }
-      }
-    },
-    "selector": {
-      "description": "Selects nodes; all given properties must match (AND), within an array any entry (OR). An empty selector matches every node.",
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "ids": {
-          "description": "Globs over node ids: '*' matches one segment, '**' any number of segments (including none).",
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "kinds": {
-          "type": "array",
-          "items": {
-            "$ref": "urn:archmap:schema:common:1#/$defs/key"
-          }
-        },
-        "tags": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    "rule": {
-      "description": "A rule over edges. A 'deny' rule forbids the edges it matches unless an 'allow' rule matches them too. The generator checks the rules and writes the violations; the viewer shows the rules but does not evaluate them.",
-      "type": "object",
-      "required": [
-        "id",
-        "summary"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "id": {
-          "$ref": "urn:archmap:schema:common:1#/$defs/key"
-        },
-        "summary": {
-          "type": "string",
-          "minLength": 1
-        },
-        "description": {
-          "$ref": "urn:archmap:schema:common:1#/$defs/markdown"
-        },
-        "effect": {
-          "enum": [
-            "deny",
-            "allow"
-          ],
-          "default": "deny"
-        },
-        "severity": {
-          "enum": [
-            "error",
-            "warning",
-            "info"
-          ],
-          "default": "error"
-        },
-        "from": {
-          "$ref": "#/$defs/selector"
-        },
-        "to": {
-          "$ref": "#/$defs/selector"
-        },
-        "edgeKinds": {
-          "description": "Edge kinds the rule applies to; absent: all.",
-          "type": "array",
-          "items": {
-            "$ref": "urn:archmap:schema:common:1#/$defs/key"
-          }
-        },
-        "origins": {
-          "description": "Origins the rule applies to; absent: all.",
-          "type": "array",
-          "items": {
-            "$ref": "urn:archmap:schema:common:1#/$defs/origin"
-          }
-        },
-        "scopes": {
-          "description": "Edge scopes the rule applies to; absent: all.",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "relation": {
-          "description": "Restricts the rule to edges whose ends have the same, or different, nearest ancestor-or-self of the given kind (e.g. kind 'module', same false: only edges between modules).",
-          "type": "object",
-          "required": [
-            "kind",
-            "same"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "$ref": "urn:archmap:schema:common:1#/$defs/key"
-            },
-            "same": {
-              "type": "boolean"
-            }
-          }
-        },
-        "links": {
-          "$ref": "urn:archmap:schema:common:1#/$defs/links"
-        }
-      }
-    },
-    "violation": {
-      "description": "An edge that breaks a rule.",
-      "type": "object",
-      "required": [
-        "rule",
-        "edge"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "rule": {
-          "$ref": "urn:archmap:schema:common:1#/$defs/key"
-        },
-        "edge": {
-          "$ref": "urn:archmap:schema:common:1#/$defs/edgeRef"
-        },
-        "status": {
-          "description": "'new' (default): not known before; 'known': documented, to be fixed; 'accepted': a documented, intended exception.",
-          "enum": [
-            "new",
-            "known",
-            "accepted"
-          ],
-          "default": "new"
-        },
-        "note": {
-          "$ref": "urn:archmap:schema:common:1#/$defs/markdown"
-        },
-        "links": {
-          "$ref": "urn:archmap:schema:common:1#/$defs/links"
         }
       }
     }

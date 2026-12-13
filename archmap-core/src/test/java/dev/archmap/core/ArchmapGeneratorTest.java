@@ -8,11 +8,6 @@ import dev.archmap.model.Group;
 import dev.archmap.model.Model;
 import dev.archmap.model.Node;
 import dev.archmap.model.Origin;
-import dev.archmap.model.Relation;
-import dev.archmap.model.Rule;
-import dev.archmap.model.Selector;
-import dev.archmap.model.Violation;
-import dev.archmap.model.ViolationStatus;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -52,28 +47,7 @@ class ArchmapGeneratorTest {
             .declaredDependency(DeclaredDependency.of("orders", "kernel"))
             .declaredDependency(DeclaredDependency.of("orders", "catalog"))
             .declaredDependency(DeclaredDependency.of("shipping", "orders"))
-            .declaredDependency(DeclaredDependency.of("shipping", "catalog"))
-            .rule(
-                Rule.builder()
-                    .id("model-is-pure")
-                    .summary("The model uses no application or infrastructure code")
-                    .from(Selector.ids("*/model/**"))
-                    .to(Selector.ids("*/application/**", "*/infrastructure/**"))
-                    .build())
-            .rule(
-                Rule.builder()
-                    .id("internal-is-private")
-                    .summary("No module uses the internal packages of another")
-                    .to(Selector.ids("*/*/internal/**"))
-                    .relation(new Relation("module", false))
-                    .build())
-            .knownViolation(
-                new KnownViolation(
-                    "internal-is-private",
-                    "shipping/**",
-                    "orders/**",
-                    ViolationStatus.KNOWN,
-                    "To be replaced."));
+            .declaredDependency(DeclaredDependency.of("shipping", "catalog"));
     for (String m : List.of("kernel", "catalog", "orders", "shipping")) {
       builder.module(
           ModuleSpec.builder()
@@ -178,17 +152,6 @@ class ArchmapGeneratorTest {
   }
 
   @Test
-  void violationsOfTheRules() {
-    assertThat(model.violations())
-        .extracting(
-            v -> v.rule() + " " + v.edge().from() + " -> " + v.edge().to() + " " + v.status())
-        .containsExactlyInAnyOrder(
-            "model-is-pure orders/model/order -> orders/infrastructure/log null",
-            "internal-is-private shipping/application/pack -> orders/application/internal KNOWN");
-    assertThat(model.violations()).extracting(Violation::note).contains("To be replaced.");
-  }
-
-  @Test
   void theOutputIsTheSameEveryTime() {
     assertThat(dev.archmap.model.ArchmapJson.toJson(generator().build().generate()))
         .isEqualTo(dev.archmap.model.ArchmapJson.toJson(model));
@@ -207,15 +170,6 @@ class ArchmapGeneratorTest {
             page.indexOf("id=\"archmap-model\">"),
             page.indexOf("</script>", page.indexOf("id=\"archmap-model\">")));
     assertThat(data).doesNotContain("</");
-  }
-
-  @Test
-  void globs() {
-    assertThat(Globs.matches("*/model/**", "orders/model")).isTrue();
-    assertThat(Globs.matches("*/model/**", "orders/model/order")).isTrue();
-    assertThat(Globs.matches("*/model/**", "orders/application")).isFalse();
-    assertThat(Globs.matches("app:*", "app:core")).isTrue();
-    assertThat(Globs.matches("**", "a/b/c")).isTrue();
   }
 
   static Node node(String id) {

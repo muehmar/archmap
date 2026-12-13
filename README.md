@@ -1,8 +1,8 @@
 # archmap
 
 Interactive maps of the module structure of a system: modules, their components and
-subcomponents, the dependencies between them on every level, descriptions, rules and their
-violations, metrics, and overlays such as the changes of a diff.
+subcomponents, the dependencies between them on every level, descriptions, metrics, and
+overlays such as the changes of a diff.
 
 Generators read a code base and write an intermediate format; a standalone HTML viewer shows it.
 A different module scheme needs a different generator, not a different viewer.
@@ -25,7 +25,7 @@ Without embedded data it loads them from URLs: `archmap.html?model=model.json&ov
   follows the dependencies further. Click an edge: the class dependencies behind it.
 - Expand a node (chevron, double-click or `e`) to see its components and the edges between the
   components of different modules.
-- The details panel: description, metrics, dependencies, violations, links; declared but unused
+- The details panel: description, metrics, dependencies, links; declared but unused
   and used but undeclared dependencies.
 - Overlays colour the nodes, e.g. by the lines changed in a diff.
 - The URL keeps the selection and the expanded nodes, so a link shows the same view.
@@ -35,15 +35,15 @@ Without embedded data it loads them from URLs: `archmap.html?model=model.json&ov
 Two libraries, Java 21, built with `./gradlew build`:
 
 - `archmap-model`: the format as Java records (`Model`, `Overlay`, …), reading and writing JSON
-  (`ArchmapJson`, Jackson 3) and validation against the schemas and the rules of the format
+  (`ArchmapJson`, Jackson 3) and validation against the schemas and the semantics of the format
   (`ArchmapValidator`).
 - `archmap-core`: the generator and the page.
   - `ArchmapGenerator` takes the modules of a system (`ModuleSpec`: class and source directories
     per scope, root package) and derives the nodes from the packages below the root (their kinds
     from `NodeKinds`, e.g. `layered()`), the observed dependencies from the bytecode with
     ArchUnit (with evidence: class, kind of use, file and line), descriptions from
-    `package-info.java` and metrics from the sources. Declared dependencies, groups, libraries,
-    rules and known violations are configuration; it writes the violations of the rules.
+    `package-info.java` and metrics from the sources. Declared dependencies, groups and libraries
+    are configuration.
   - `GitChangeOverlay` maps a `git diff` to the nodes of a model.
   - `HtmlPage` embeds a model and overlays into the viewer.
 
