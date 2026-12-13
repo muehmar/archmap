@@ -10,7 +10,7 @@ tasks.processResources {
 }
 
 // the page of the Harbor example, for the website (see .github/workflows/gradle.yml)
-val harborPage by tasks.registering(JavaExec::class) {
+tasks.register<JavaExec>("harborPage") {
     group = "site"
     description = "Writes the page of the Harbor example to build/site/harbor.html."
     val harbor = rootProject.layout.projectDirectory.dir("examples/harbor")

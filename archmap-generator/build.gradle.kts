@@ -3,8 +3,8 @@ plugins { id("archmap.java-publish") }
 description = "The archmap generator: the model of a system from its classes and sources (ArchUnit), the change overlay from git"
 
 // a small made-up system the tests generate a model of
-val sample: SourceSet by sourceSets.creating
-val sampleTest: SourceSet by sourceSets.creating { compileClasspath += sample.output }
+val sample: SourceSet = sourceSets.create("sample")
+val sampleTest: SourceSet = sourceSets.create("sampleTest") { compileClasspath += sample.output }
 
 dependencies {
     api(project(":archmap-model"))

@@ -71,6 +71,8 @@ archmap {
 Modules are named by their project path without the leading colon (`app:core`). External
 libraries are not shown yet.
 
+Requirements: Gradle 8.12 or newer, running on Java 21 or newer.
+
 | Task | Output in `build/archmap/` |
 |---|---|
 | `archmapModel` | `model.json` |
@@ -127,6 +129,19 @@ HtmlPage.write(root.resolve("build/archmap.html"), model,
   page of the Harbor example
 - [`tools/`](tools/): Python stand-ins from before the Java libraries: the validator, the
   generator of the Harbor example and a change overlay from `git diff`
+
+## Releasing
+
+```bash
+./gradlew release                      # version, tag v{version}, next snapshot; pushes main and the tag
+git checkout v0.1.0
+./gradlew publishToMavenCentral        # archmap-model, archmap-html, archmap-generator
+./gradlew publishPlugins               # the Gradle plugin, once the libraries are on Maven Central
+git checkout main
+```
+
+Needs `mavenCentralUsername`, `mavenCentralPassword`, the `signing.*` properties and
+`gradle.publish.key`/`gradle.publish.secret` in `~/.gradle/gradle.properties`.
 
 ## Planned
 
