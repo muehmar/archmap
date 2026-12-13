@@ -2,6 +2,8 @@
 
 [![build](https://github.com/muehmar/archmap/actions/workflows/gradle.yml/badge.svg)](https://github.com/muehmar/archmap/actions/workflows/gradle.yml)
 
+**Live demo:** [Harbor](https://muehmar.github.io/archmap/harbor.html), a made-up warehouse platform.
+
 Interactive maps of the module structure of a system: modules, their components and
 subcomponents, the dependencies between them on every level, descriptions, metrics, and
 overlays such as the changes of a diff.
@@ -12,13 +14,15 @@ A different module scheme needs a different generator, not a different viewer.
 ## Viewer
 
 `viewer/archmap.html` is the viewer: one HTML file without dependencies. Embedded data makes it a
-standalone page that works offline and in an iframe of any documentation:
+standalone page that works offline and in an iframe of any documentation. From Java:
+`HtmlPage.write(file, model, overlays)`; from the command line (archmap-html and its dependencies
+on the class path):
 
 ```bash
-python3 tools/embed.py viewer/archmap.html examples/harbor/harbor.html examples/harbor/model.json examples/harbor/change-overlay.json
+java io.github.muehmar.archmap.html.HtmlPage page.html model.json change-overlay.json
 ```
 
-From Java: `HtmlPage.write(file, model, overlays)`.
+The page of the Harbor example: `./gradlew :archmap-html:harborPage` (`build/site/harbor.html`).
 
 Without embedded data it loads them from URLs: `archmap.html?model=model.json&overlay=change.json`.
 
@@ -111,9 +115,11 @@ HtmlPage.write(root.resolve("build/archmap.html"), model,
 - [`archmap-gradle-plugin/`](archmap-gradle-plugin/): the Gradle plugin; its tests run it on a
   small build with Gradle TestKit
 - [`examples/harbor/`](examples/harbor/): a made-up system, Harbor (a warehouse and fulfilment
-  platform): its model, the changes of a branch, and the page with both
+  platform): its model and the changes of a branch; the page is on the website
+- [`site/`](site/): the index of the website; GitHub Actions deploys it to GitHub Pages with the
+  page of the Harbor example
 - [`tools/`](tools/): Python stand-ins from before the Java libraries: the validator, the
-  embedding, the generator of the Harbor example and a change overlay from `git diff`
+  generator of the Harbor example and a change overlay from `git diff`
 
 ## Planned
 

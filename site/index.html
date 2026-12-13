@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>archmap</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f4f6fa; --card: #fff; --text: #0f172a; --muted: #64748b; --line: rgba(15,23,42,.12); --accent: #2563eb; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0a0d14; --card: #131a28; --text: #e6eaf2; --muted: #8b95a7; --line: rgba(255,255,255,.12); --accent: #8ab4ff; } }
+  body { margin: 0; font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 760px; margin: 0 auto; padding: 64px 24px; }
+  h1 { font: 700 30px ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: -.02em; margin: 0 0 8px; }
+  p.lead { color: var(--muted); font-size: 17px; margin: 0 0 36px; }
+  a.card { display: block; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; transition: border-color .15s, transform .15s; }
+  a.card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  a.card b { font: 600 16px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  a.card span { display: block; color: var(--muted); margin-top: 4px; }
+  footer { margin-top: 36px; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>archmap</h1>
+  <p class="lead">Interactive maps of the module structure of a Java build: modules and their components, the dependencies between them on every level, and the changes of a diff. Every map is one standalone HTML file.</p>
+  <a class="card" href="harbor.html"><b>Harbor</b><span>A made-up warehouse and fulfilment platform: 18 modules in groups, with the changes of a branch as overlay.</span></a>
+  <footer>Click a module to see what it depends on and what uses it, double-click to open it. Source and documentation on <a href="https://github.com/muehmar/archmap">GitHub</a>.</footer>
+</main>
+</body>
+</html>

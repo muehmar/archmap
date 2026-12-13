@@ -46,6 +46,18 @@ class HtmlPageTest {
   }
 
   @Test
+  void writesThePageFromTheCommandLine(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+      throws Exception {
+    var modelFile = dir.resolve("model.json");
+    io.github.muehmar.archmap.model.ArchmapJson.write(model, modelFile);
+
+    HtmlPage.main(new String[] {dir.resolve("page.html").toString(), modelFile.toString()});
+
+    assertThat(java.nio.file.Files.readString(dir.resolve("page.html")))
+        .contains("id=\"archmap-model\"");
+  }
+
+  @Test
   void embedsTheOverlays() {
     Overlay overlay = Overlay.builder().id("change").kind("change").label("main..HEAD").build();
 
