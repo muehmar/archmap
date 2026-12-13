@@ -4,6 +4,13 @@
 
 **Live demo:** [Harbor](https://muehmar.github.io/archmap/harbor.html), a made-up warehouse platform.
 
+<a href="https://muehmar.github.io/archmap/harbor.html#node=orders">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="doc/images/harbor-dark.png">
+    <img alt="The Harbor example in the viewer: the modules in groups, the module orders selected with what it depends on (blue) and what uses it (amber), and its details" src="doc/images/harbor-light.png">
+  </picture>
+</a>
+
 Interactive maps of the module structure of a system: modules, their components and
 subcomponents, the dependencies between them on every level, descriptions, metrics, and
 overlays such as the changes of a diff.
