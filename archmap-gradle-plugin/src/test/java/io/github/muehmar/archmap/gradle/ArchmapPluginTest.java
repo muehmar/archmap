@@ -162,6 +162,15 @@ class ArchmapPluginTest {
   }
 
   @Test
+  void listsTheTasksInTheirOwnGroup() {
+    assertThat(run("tasks", "--group", "archmap").getOutput())
+        .contains("Archmap tasks")
+        .contains("archmapModel - ")
+        .contains("archmapHtml - ")
+        .contains("archmapDiff - ");
+  }
+
+  @Test
   void warnsAboutUnknownModules() throws Exception {
     Files.writeString(
         build.resolve("build.gradle"),

@@ -21,7 +21,7 @@ import org.gradle.api.tasks.TaskProvider;
  * build.
  */
 public class ArchmapPlugin implements Plugin<Project> {
-  public static final String GROUP = "documentation";
+  public static final String GROUP = "archmap";
 
   @Override
   public void apply(Project project) {
