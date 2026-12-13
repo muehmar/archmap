@@ -1,6 +1,6 @@
-plugins { id("archmap.java-library") }
+plugins { id("archmap.java-publish") }
 
-description = "The archmap generator: structure, dependencies with ArchUnit, rules, change overlay, HTML page"
+description = "The archmap generator: structure, dependencies with ArchUnit, change overlay, HTML page"
 
 // a small made-up system the tests generate a model of
 val sample: SourceSet by sourceSets.creating
@@ -12,7 +12,7 @@ dependencies {
 }
 
 tasks.processResources {
-    from(rootProject.file("viewer/archmap.html")) { into("dev/archmap/core/viewer") }
+    from(rootProject.file("viewer/archmap.html")) { into("io/github/muehmar/archmap/core/viewer") }
 }
 
 tasks.test {

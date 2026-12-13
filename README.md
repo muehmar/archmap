@@ -32,7 +32,11 @@ Without embedded data it loads them from URLs: `archmap.html?model=model.json&ov
 
 ## Java
 
-Two libraries, Java 21, built with `./gradlew build`:
+Two libraries, Java 21, built with `./gradlew build`, published to Maven Central:
+
+```groovy
+implementation 'io.github.muehmar:archmap-core:0.1.0'   // with archmap-model
+```
 
 - `archmap-model`: the format as Java records (`Model`, `Overlay`, …), reading and writing JSON
   (`ArchmapJson`, Jackson 3) and validation against the schemas and the semantics of the format
