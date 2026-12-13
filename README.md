@@ -16,6 +16,8 @@ standalone page that works offline and in an iframe of any documentation:
 python3 tools/embed.py viewer/archmap.html examples/harbor/harbor.html examples/harbor/model.json examples/harbor/change-overlay.json
 ```
 
+From Java: `HtmlPage.write(file, model, overlays)`.
+
 Without embedded data it loads them from URLs: `archmap.html?model=model.json&overlay=change.json`.
 
 - Groups as bands, ordered by their tier; nodes placed by their dependencies.
@@ -28,30 +30,54 @@ Without embedded data it loads them from URLs: `archmap.html?model=model.json&ov
 - Overlays colour the nodes, e.g. by the lines changed in a diff.
 - The URL keeps the selection and the expanded nodes, so a link shows the same view.
 
+## Java
+
+Two libraries, Java 21, built with `./gradlew build`:
+
+- `archmap-model`: the format as Java records (`Model`, `Overlay`, …), reading and writing JSON
+  (`ArchmapJson`, Jackson 3) and validation against the schemas and the rules of the format
+  (`ArchmapValidator`).
+- `archmap-core`: the generator and the page.
+  - `ArchmapGenerator` takes the modules of a system (`ModuleSpec`: class and source directories
+    per scope, root package) and derives the nodes from the packages below the root (their kinds
+    from `NodeKinds`, e.g. `layered()`), the observed dependencies from the bytecode with
+    ArchUnit (with evidence: class, kind of use, file and line), descriptions from
+    `package-info.java` and metrics from the sources. Declared dependencies, groups, libraries,
+    rules and known violations are configuration; it writes the violations of the rules.
+  - `GitChangeOverlay` maps a `git diff` to the nodes of a model.
+  - `HtmlPage` embeds a model and overlays into the viewer.
+
+```java
+Model model = ArchmapGenerator.builder()
+    .systemId("shop").systemName("Shop")
+    .repository(root)
+    .nodeKinds(NodeKinds.layered())
+    .module(ModuleSpec.builder().id("orders").group("domain").rootPackage("com.example.orders")
+        .classes("main", List.of(root.resolve("orders/build/classes/java/main")))
+        .sources("main", List.of(root.resolve("orders/src/main/java")))
+        .build())
+    .declaredDependency(DeclaredDependency.of("orders", "catalog"))
+    .build()
+    .generate();
+HtmlPage.write(root.resolve("build/archmap.html"), model,
+    List.of(GitChangeOverlay.between(root, model, "main", null, 20)));
+```
+
 ## Contents
 
 - [`doc/format.md`](doc/format.md): the format and its semantics
 - [`schema/`](schema/): JSON Schemas (draft 2020-12) of the model and the overlay, with their
-  common definitions
-- [`viewer/`](viewer/): the viewer
+  common definitions; `archmap-model` carries a copy
+- [`viewer/`](viewer/): the viewer; `archmap-core` carries a copy
+- [`archmap-model/`](archmap-model/), [`archmap-core/`](archmap-core/): the Java libraries; the
+  tests of the core generate the model of a small system in `archmap-core/src/sample`
 - [`examples/harbor/`](examples/harbor/): a made-up system, Harbor (a warehouse and fulfilment
   platform): its model, the changes of a branch, and the page with both
-- [`tools/validate.py`](tools/validate.py): checks documents against the schemas and the semantic
-  rules
-- [`tools/embed.py`](tools/embed.py): embeds a model and overlays into the viewer
-- [`tools/prototype/`](tools/prototype/): stand-ins until the Java generators exist: the generator
-  of the Harbor example and a change overlay from `git diff`
-
-```bash
-python3 tools/validate.py schema examples/harbor/model.json examples/harbor/change-overlay.json
-```
-
-The Python tools are temporary; the Java library replaces them.
+- [`tools/`](tools/): Python stand-ins from before the Java libraries: the validator, the
+  embedding, the generator of the Harbor example and a change overlay from `git diff`
 
 ## Planned
 
-- `archmap-model`: Java records of the format, JSON reading, writing and validation
-- `archmap-core`: the generator pipeline (structure, dependencies with ArchUnit, classifier,
-  enrichers, change overlay from git) and the HTML renderer
-- `archmap-gradle-plugin`: declared dependencies from Gradle, tasks for model, HTML and diff
+- `archmap-gradle-plugin`: declared dependencies and the modules from Gradle, tasks for model,
+  page and diff
 - viewer: comparing two models (structural diff)

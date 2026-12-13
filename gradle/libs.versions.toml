@@ -1,0 +1,17 @@
+[versions]
+jackson = "3.1.8"
+jsonSchemaValidator = "3.0.9"
+archunit = "1.5.1"
+lombok = "1.18.42"
+junit = "6.0.3"
+assertj = "3.27.7"
+
+[libraries]
+jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson" }
+json-schema-validator = { module = "com.networknt:json-schema-validator", version.ref = "jsonSchemaValidator" }
+archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
