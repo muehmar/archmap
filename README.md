@@ -66,24 +66,20 @@ libraries are not shown yet.
 
 ## Java
 
-Two libraries, Java 21, built with `./gradlew build`, published to Maven Central:
+Three libraries, Java 21, built with `./gradlew build`, published to Maven Central. Use what you
+need: the generator without the page, or the page with a model from your own generator.
 
-```groovy
-implementation 'io.github.muehmar:archmap-core:0.1.0'   // with archmap-model
-```
+| Artifact | Contains | Depends on |
+|---|---|---|
+| `io.github.muehmar:archmap-model` | the format as Java records (`Model`, `Overlay`, …), JSON (`ArchmapJson`, Jackson 3), validation against the schemas and the semantics of the format (`ArchmapValidator`) | Jackson, json-schema-validator |
+| `io.github.muehmar:archmap-html` | `HtmlPage`: embeds a model and overlays into the viewer, whichever generator made them | `archmap-model` |
+| `io.github.muehmar:archmap-generator` | `ArchmapGenerator`: the model from the classes and sources of modules; `GitChangeOverlay`: a `git diff` mapped to the nodes | `archmap-model`, ArchUnit |
 
-- `archmap-model`: the format as Java records (`Model`, `Overlay`, …), reading and writing JSON
-  (`ArchmapJson`, Jackson 3) and validation against the schemas and the semantics of the format
-  (`ArchmapValidator`).
-- `archmap-core`: the generator and the page.
-  - `ArchmapGenerator` takes the modules of a system (`ModuleSpec`: class and source directories
-    per scope, root package) and derives the nodes from the packages below the root (their kinds
-    from `NodeKinds`, e.g. `layered()`), the observed dependencies from the bytecode with
-    ArchUnit (with evidence: class, kind of use, file and line), descriptions from
-    `package-info.java` and metrics from the sources. Declared dependencies, groups and libraries
-    are configuration.
-  - `GitChangeOverlay` maps a `git diff` to the nodes of a model.
-  - `HtmlPage` embeds a model and overlays into the viewer.
+`ArchmapGenerator` takes the modules of a system (`ModuleSpec`: class and source directories per
+scope, root package) and derives the nodes from the packages below the root (their kinds from
+`NodeKinds`, e.g. `layered()`), the observed dependencies from the bytecode with ArchUnit (with
+evidence: class, kind of use, file and line), descriptions from `package-info.java` and metrics
+from the sources. Declared dependencies, groups and libraries are configuration.
 
 ```java
 Model model = ArchmapGenerator.builder()
@@ -106,9 +102,10 @@ HtmlPage.write(root.resolve("build/archmap.html"), model,
 - [`doc/format.md`](doc/format.md): the format and its semantics
 - [`schema/`](schema/): JSON Schemas (draft 2020-12) of the model and the overlay, with their
   common definitions; `archmap-model` carries a copy
-- [`viewer/`](viewer/): the viewer; `archmap-core` carries a copy
-- [`archmap-model/`](archmap-model/), [`archmap-core/`](archmap-core/): the Java libraries; the
-  tests of the core generate the model of a small system in `archmap-core/src/sample`
+- [`viewer/`](viewer/): the viewer; `archmap-html` carries a copy
+- [`archmap-model/`](archmap-model/), [`archmap-html/`](archmap-html/),
+  [`archmap-generator/`](archmap-generator/): the Java libraries; the tests of the generator
+  generate the model of a small system in `archmap-generator/src/sample`
 - [`archmap-gradle-plugin/`](archmap-gradle-plugin/): the Gradle plugin; its tests run it on a
   small build with Gradle TestKit
 - [`examples/harbor/`](examples/harbor/): a made-up system, Harbor (a warehouse and fulfilment

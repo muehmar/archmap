@@ -1,9 +1,9 @@
 package io.github.muehmar.archmap.gradle;
 
-import io.github.muehmar.archmap.core.ArchmapGenerator;
-import io.github.muehmar.archmap.core.DeclaredDependency;
-import io.github.muehmar.archmap.core.ModuleSpec;
-import io.github.muehmar.archmap.core.NodeKinds;
+import io.github.muehmar.archmap.generator.ArchmapGenerator;
+import io.github.muehmar.archmap.generator.DeclaredDependency;
+import io.github.muehmar.archmap.generator.ModuleSpec;
+import io.github.muehmar.archmap.generator.NodeKinds;
 import io.github.muehmar.archmap.model.ArchmapJson;
 import io.github.muehmar.archmap.model.Group;
 import io.github.muehmar.archmap.model.Model;

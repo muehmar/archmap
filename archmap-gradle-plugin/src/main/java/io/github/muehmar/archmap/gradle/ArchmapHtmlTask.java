@@ -1,6 +1,6 @@
 package io.github.muehmar.archmap.gradle;
 
-import io.github.muehmar.archmap.core.HtmlPage;
+import io.github.muehmar.archmap.html.HtmlPage;
 import io.github.muehmar.archmap.model.ArchmapJson;
 import java.util.List;
 import org.gradle.api.DefaultTask;

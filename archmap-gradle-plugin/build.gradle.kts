@@ -6,7 +6,10 @@ plugins {
 
 description = "Gradle plugin of archmap: the module map of a multi-project build as a standalone page"
 
-dependencies { implementation(project(":archmap-core")) }
+dependencies {
+    implementation(project(":archmap-generator"))
+    implementation(project(":archmap-html"))
+}
 
 gradlePlugin {
     website = "https://github.com/muehmar/archmap"

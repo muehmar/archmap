@@ -1,7 +1,7 @@
 package io.github.muehmar.archmap.gradle;
 
-import io.github.muehmar.archmap.core.GitChangeOverlay;
-import io.github.muehmar.archmap.core.HtmlPage;
+import io.github.muehmar.archmap.generator.GitChangeOverlay;
+import io.github.muehmar.archmap.html.HtmlPage;
 import io.github.muehmar.archmap.model.ArchmapJson;
 import io.github.muehmar.archmap.model.Model;
 import io.github.muehmar.archmap.model.Overlay;
