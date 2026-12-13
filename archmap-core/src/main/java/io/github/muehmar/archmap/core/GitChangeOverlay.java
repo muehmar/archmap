@@ -182,8 +182,11 @@ public final class GitChangeOverlay {
 
   private static List<String> git(
       Path repository, String command, String option1, String option2, List<String> range) {
+    // --relative: paths relative to the repository directory given, as the model's sources are,
+    // also when it is a subdirectory of the git working tree
     List<String> cmd =
-        new ArrayList<>(List.of("git", "-C", repository.toString(), command, option1, option2));
+        new ArrayList<>(
+            List.of("git", "-C", repository.toString(), command, "--relative", option1, option2));
     cmd.addAll(range);
     try {
       Process p = new ProcessBuilder(cmd).redirectErrorStream(false).start();

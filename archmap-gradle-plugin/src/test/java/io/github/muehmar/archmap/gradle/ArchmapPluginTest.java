@@ -1,0 +1,214 @@
+package io.github.muehmar.archmap.gradle;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.github.muehmar.archmap.model.ArchmapJson;
+import io.github.muehmar.archmap.model.ArchmapValidator;
+import io.github.muehmar.archmap.model.Edge;
+import io.github.muehmar.archmap.model.Model;
+import io.github.muehmar.archmap.model.Node;
+import io.github.muehmar.archmap.model.NodeStatus;
+import io.github.muehmar.archmap.model.Origin;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import org.gradle.testkit.runner.BuildResult;
+import org.gradle.testkit.runner.GradleRunner;
+import org.gradle.testkit.runner.TaskOutcome;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Runs the plugin on a small multi-project build with Gradle TestKit. */
+class ArchmapPluginTest {
+  @TempDir Path build;
+
+  @BeforeEach
+  void writeBuild() throws Exception {
+    write(
+        "settings.gradle",
+        """
+        rootProject.name = 'shop'
+        include 'kernel', 'orders', 'app:web', 'tool'
+        """);
+    write(
+        "build.gradle",
+        """
+        plugins { id 'io.github.muehmar.archmap' }
+
+        archmap {
+            system { name = 'Shop'; summary = 'A small shop' }
+            nodeKinds = 'layered'
+            groups {
+                app        { label = 'Application'; tier = 30; modules 'app:web' }
+                domain     { label = 'Domain'; tier = 20; modules 'orders' }
+                foundation { label = 'Foundation'; tier = 10; modules 'kernel' }
+            }
+            modules {
+                'app:web' { status = 'legacy' }
+                orders { tags 'db' }
+            }
+            exclude 'tool'
+            diff { base = 'HEAD' }
+        }
+        """);
+    for (String p : List.of("kernel", "orders", "app/web", "tool")) {
+      write(p + "/build.gradle", "plugins { id 'java-library' }\n");
+    }
+    write(
+        "orders/build.gradle",
+        """
+        plugins { id 'java-library' }
+        dependencies { api project(':kernel') }
+        """);
+    write(
+        "app/web/build.gradle",
+        """
+        plugins { id 'java' }
+        dependencies {
+            implementation project(':orders')
+            implementation project(':kernel')
+            testImplementation project(':tool')
+        }
+        """);
+    write(
+        "kernel/src/main/java/shop/kernel/model/Money.java",
+        "package shop.kernel.model;\npublic record Money(long cents) {}\n");
+    write(
+        "orders/src/main/java/shop/orders/package-info.java",
+        "/** Orders of the shop. They use the kernel. */\npackage shop.orders;\n");
+    write(
+        "orders/src/main/java/shop/orders/model/Order.java",
+        "package shop.orders.model;\nimport shop.kernel.model.Money;\npublic record Order(Money total) {}\n");
+    write(
+        "app/web/src/main/java/shop/web/application/Checkout.java",
+        "package shop.web.application;\nimport shop.orders.model.Order;\npublic class Checkout { Order order; }\n");
+    write("tool/src/main/java/shop/tool/Tool.java", "package shop.tool;\npublic class Tool {}\n");
+  }
+
+  @Test
+  void generatesTheModel() throws Exception {
+    BuildResult result = run("archmapModel", "--configuration-cache");
+
+    assertThat(result.task(":archmapModel").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
+    Model model = ArchmapJson.readModel(build.resolve("build/archmap/model.json"));
+    assertThat(new ArchmapValidator().validateModel(model)).isEmpty();
+    assertThat(model.system().id()).isEqualTo("shop");
+    assertThat(model.system().name()).isEqualTo("Shop");
+    assertThat(model.groups())
+        .extracting(g -> g.id() + " " + g.label() + " " + g.tier())
+        .containsExactly("app Application 30", "domain Domain 20", "foundation Foundation 10");
+
+    assertThat(node(model, "app:web").status()).isEqualTo(NodeStatus.LEGACY);
+    assertThat(node(model, "app:web").group()).isEqualTo("app");
+    assertThat(node(model, "orders").tags()).containsExactly("db");
+    assertThat(node(model, "orders").summary()).isEqualTo("Orders of the shop.");
+    assertThat(node(model, "orders/model").kind()).isEqualTo("layer");
+    assertThat(model.nodes()).noneMatch(n -> n.id().startsWith("tool"));
+
+    assertThat(edges(model, Origin.DECLARED))
+        .containsExactlyInAnyOrder(
+            "orders -> kernel main api",
+            "app:web -> orders main implementation",
+            "app:web -> kernel main implementation");
+    assertThat(edges(model, Origin.OBSERVED))
+        .containsExactlyInAnyOrder(
+            "orders/model -> kernel/model main null",
+            "app:web/application -> orders/model main null");
+  }
+
+  @Test
+  void isUpToDateAndUsesTheConfigurationCache() throws Exception {
+    run("archmapModel", "--configuration-cache");
+    BuildResult again = run("archmapModel", "--configuration-cache");
+
+    assertThat(again.task(":archmapModel").getOutcome()).isEqualTo(TaskOutcome.UP_TO_DATE);
+    assertThat(again.getOutput()).contains("Reusing configuration cache");
+
+    write(
+        "kernel/src/main/java/shop/kernel/model/Currency.java",
+        "package shop.kernel.model;\npublic enum Currency { CHF }\n");
+    BuildResult changed = run("archmapModel", "--configuration-cache");
+
+    assertThat(changed.task(":archmapModel").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
+  }
+
+  @Test
+  void writesThePage() throws Exception {
+    BuildResult result = run("archmapHtml");
+
+    assertThat(result.task(":archmapModel").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
+    String page = Files.readString(build.resolve("build/archmap/archmap.html"));
+    assertThat(page).contains("id=\"archmap-model\"").contains("\"orders\"");
+  }
+
+  @Test
+  void writesTheChangesAgainstTheBase() throws Exception {
+    git("init", "-q", "-b", "main");
+    git("add", ".");
+    git("-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-q", "-m", "base");
+    write(
+        "orders/src/main/java/shop/orders/model/Order.java",
+        "package shop.orders.model;\nimport shop.kernel.model.Money;\npublic record Order(Money total, int count) {}\n");
+
+    BuildResult result = run("archmapDiff");
+
+    assertThat(result.task(":archmapDiff").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
+    var overlay = ArchmapJson.readOverlay(build.resolve("build/archmap/change-overlay.json"));
+    assertThat(overlay.nodes()).extracting(e -> e.id()).containsExactly("orders/model");
+    assertThat(Files.readString(build.resolve("build/archmap/archmap-diff.html")))
+        .contains("archmap-overlay");
+  }
+
+  @Test
+  void warnsAboutUnknownModules() throws Exception {
+    Files.writeString(
+        build.resolve("build.gradle"),
+        Files.readString(build.resolve("build.gradle"))
+            .replace("modules 'kernel'", "modules 'kernel', 'nope'"));
+
+    assertThat(run("archmapModel").getOutput())
+        .contains("archmap: group foundation names 'nope', which is no Java project");
+  }
+
+  private BuildResult run(String... args) {
+    List<String> arguments = new ArrayList<>(List.of(args));
+    arguments.add("--stacktrace");
+    return GradleRunner.create()
+        .withProjectDir(build.toFile())
+        .withArguments(arguments)
+        .withPluginClasspath()
+        .build();
+  }
+
+  private static Node node(Model model, String id) {
+    return model.nodes().stream()
+        .filter(n -> n.id().equals(id))
+        .findFirst()
+        .orElseThrow(() -> new AssertionError("no node " + id));
+  }
+
+  private static List<String> edges(Model model, Origin origin) {
+    return model.edges().stream()
+        .filter(e -> e.origin() == origin)
+        .map(e -> e.from() + " -> " + e.to() + " " + e.scopeOrMain() + " " + configuration(e))
+        .toList();
+  }
+
+  private static Object configuration(Edge e) {
+    return e.attributes().get("configuration");
+  }
+
+  private void write(String path, String content) throws Exception {
+    Path p = build.resolve(path);
+    Files.createDirectories(p.getParent());
+    Files.writeString(p, content);
+  }
+
+  private void git(String... args) throws Exception {
+    var cmd = new ArrayList<>(List.of("git", "-C", build.toString()));
+    cmd.addAll(List.of(args));
+    assertThat(new ProcessBuilder(cmd).inheritIO().start().waitFor()).isZero();
+  }
+}

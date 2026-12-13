@@ -1,3 +1,3 @@
 rootProject.name = "archmap"
 
-include("archmap-model", "archmap-core")
+include("archmap-model", "archmap-core", "archmap-gradle-plugin")

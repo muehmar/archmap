@@ -30,6 +30,40 @@ Without embedded data it loads them from URLs: `archmap.html?model=model.json&ov
 - Overlays colour the nodes, e.g. by the lines changed in a diff.
 - The URL keeps the selection and the expanded nodes, so a link shows the same view.
 
+## Gradle plugin
+
+Applied to the root project of a multi-project build, it maps the Java projects: their packages,
+their project dependencies (declared) and the dependencies of their classes (observed).
+
+```groovy
+plugins { id 'io.github.muehmar.archmap' version '0.1.0' }
+
+archmap {
+    system { name = 'Shop'; summary = 'A small shop' }   // id defaults to the root project's name
+    nodeKinds = 'layered'                                 // or 'byDepth' (default)
+    groups {
+        app        { label = 'Application'; tier = 30; modules 'web' }
+        domain     { label = 'Domain';      tier = 20; modules 'orders', 'catalog' }
+        foundation { label = 'Foundation';  tier = 10; modules 'kernel' }
+    }
+    modules {
+        web    { status = 'legacy' }                      // active, legacy, deprecated, planned
+        orders { tags 'db' }
+    }
+    exclude 'codegen'                                     // leave modules out
+    diff { base = 'main' }
+}
+```
+
+Modules are named by their project path without the leading colon (`app:core`). External
+libraries are not shown yet.
+
+| Task | Output in `build/archmap/` |
+|---|---|
+| `archmapModel` | `model.json` |
+| `archmapHtml` | `archmap.html`, the page to open |
+| `archmapDiff` (`--base=main`) | `change-overlay.json` and `archmap-diff.html`: the changes of the working tree against the base |
+
 ## Java
 
 Two libraries, Java 21, built with `./gradlew build`, published to Maven Central:
@@ -75,6 +109,8 @@ HtmlPage.write(root.resolve("build/archmap.html"), model,
 - [`viewer/`](viewer/): the viewer; `archmap-core` carries a copy
 - [`archmap-model/`](archmap-model/), [`archmap-core/`](archmap-core/): the Java libraries; the
   tests of the core generate the model of a small system in `archmap-core/src/sample`
+- [`archmap-gradle-plugin/`](archmap-gradle-plugin/): the Gradle plugin; its tests run it on a
+  small build with Gradle TestKit
 - [`examples/harbor/`](examples/harbor/): a made-up system, Harbor (a warehouse and fulfilment
   platform): its model, the changes of a branch, and the page with both
 - [`tools/`](tools/): Python stand-ins from before the Java libraries: the validator, the
@@ -82,6 +118,4 @@ HtmlPage.write(root.resolve("build/archmap.html"), model,
 
 ## Planned
 
-- `archmap-gradle-plugin`: declared dependencies and the modules from Gradle, tasks for model,
-  page and diff
 - viewer: comparing two models (structural diff)

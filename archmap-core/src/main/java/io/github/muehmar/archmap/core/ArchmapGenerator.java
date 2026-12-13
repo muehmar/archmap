@@ -207,7 +207,16 @@ public final class ArchmapGenerator {
           }
         }
       }
-      return String.join(".", java.util.Arrays.copyOf(packages.get(0), n));
+      String[] common = java.util.Arrays.copyOf(packages.get(0), n);
+      // a module with classes in one subpackage only would get that subpackage as root; if the
+      // module's name is a segment of the common package, the root ends there
+      String name = m.id().substring(m.id().lastIndexOf(':') + 1).replaceAll("[^A-Za-z0-9]", "");
+      for (int i = common.length - 1; i >= 0; i--) {
+        if (common[i].equalsIgnoreCase(name)) {
+          return String.join(".", java.util.Arrays.copyOf(common, i + 1));
+        }
+      }
+      return String.join(".", common);
     }
 
     // ---------------------------------------------------------------------------------- nodes

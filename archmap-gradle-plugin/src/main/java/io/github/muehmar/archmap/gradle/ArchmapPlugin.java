@@ -1,0 +1,185 @@
+package io.github.muehmar.archmap.gradle;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.gradle.api.GradleException;
+import org.gradle.api.Plugin;
+import org.gradle.api.Project;
+import org.gradle.api.artifacts.Configuration;
+import org.gradle.api.artifacts.ProjectDependency;
+import org.gradle.api.plugins.JavaPluginExtension;
+import org.gradle.api.tasks.SourceSet;
+import org.gradle.api.tasks.TaskProvider;
+
+/**
+ * {@code io.github.muehmar.archmap}: applied to the root project, it maps the Java projects of the
+ * build.
+ */
+public class ArchmapPlugin implements Plugin<Project> {
+  public static final String GROUP = "documentation";
+
+  @Override
+  public void apply(Project project) {
+    if (project != project.getRootProject()) {
+      throw new GradleException("archmap: apply the plugin to the root project");
+    }
+    ArchmapExtension ext = project.getExtensions().create("archmap", ArchmapExtension.class);
+    ext.getSystem().getId().convention(project.getName());
+    ext.getSystem().getName().convention(ext.getSystem().getId());
+    var out = project.getLayout().getBuildDirectory().dir("archmap");
+    String root = project.getProjectDir().getAbsolutePath();
+
+    TaskProvider<ArchmapModelTask> model =
+        project
+            .getTasks()
+            .register(
+                "archmapModel",
+                ArchmapModelTask.class,
+                t -> {
+                  t.setGroup(GROUP);
+                  t.setDescription("Generates the archmap model of the build.");
+                  t.getRootDirectory().set(root);
+                  t.getSystemId().set(ext.getSystem().getId());
+                  t.getSystemName().set(ext.getSystem().getName());
+                  t.getSystemSummary().set(ext.getSystem().getSummary());
+                  t.getNodeKinds().set(ext.getNodeKinds());
+                  t.getDepth().set(ext.getDepth());
+                  t.getModelFile().set(out.map(d -> d.file("model.json")));
+                });
+    project
+        .getTasks()
+        .register(
+            "archmapHtml",
+            ArchmapHtmlTask.class,
+            t -> {
+              t.setGroup(GROUP);
+              t.setDescription("Writes the archmap page of the build.");
+              t.getModelFile().set(model.flatMap(ArchmapModelTask::getModelFile));
+              t.getHtmlFile().set(out.map(d -> d.file("archmap.html")));
+            });
+    project
+        .getTasks()
+        .register(
+            "archmapDiff",
+            ArchmapDiffTask.class,
+            t -> {
+              t.setGroup(GROUP);
+              t.setDescription(
+                  "Writes the archmap page with the changes against a git revision (--base).");
+              t.getBase().convention(ext.getDiff().getBase());
+              t.getRootDirectory().set(root);
+              t.getModelFile().set(model.flatMap(ArchmapModelTask::getModelFile));
+              t.getOverlayFile().set(out.map(d -> d.file("change-overlay.json")));
+              t.getHtmlFile().set(out.map(d -> d.file("archmap-diff.html")));
+            });
+
+    // the projects are read once all are configured
+    project.getGradle().projectsEvaluated(g -> model.configure(t -> readProjects(project, ext, t)));
+  }
+
+  private static void readProjects(Project root, ArchmapExtension ext, ArchmapModelTask task) {
+    Set<String> excludes = new LinkedHashSet<>(ext.getExcludes().get());
+    Set<String> found = new LinkedHashSet<>();
+    for (Project p : root.getAllprojects()) {
+      JavaPluginExtension java = p.getExtensions().findByType(JavaPluginExtension.class);
+      String id = id(p);
+      if (java == null || id.isEmpty() && p == root && !hasSources(java)) {
+        continue;
+      }
+      found.add(id);
+      if (excludes.contains(id)) {
+        continue;
+      }
+      Map<String, List<String>> classes = new LinkedHashMap<>();
+      Map<String, List<String>> sources = new LinkedHashMap<>();
+      List<ModuleInput.Declared> declared = new ArrayList<>();
+      for (SourceSet s : java.getSourceSets()) {
+        classes.put(s.getName(), paths(s.getOutput().getClassesDirs().getFiles()));
+        sources.put(s.getName(), paths(s.getJava().getSrcDirs()));
+        task.getClassFiles().from(s.getOutput().getClassesDirs());
+        task.getSourceFiles().from(s.getJava().getSourceDirectories());
+        declared.addAll(declared(p, s, id));
+      }
+      task.getModules()
+          .add(
+              new ModuleInput(
+                  id.isEmpty() ? p.getName() : id,
+                  p.getProjectDir().getAbsolutePath(),
+                  classes,
+                  sources,
+                  declared));
+    }
+    for (GroupSpec g : ext.getGroups()) {
+      task.getGroups()
+          .add(
+              new GroupInput(
+                  g.getName(),
+                  g.getLabel().getOrElse(g.getName()),
+                  g.getTier().getOrNull(),
+                  g.getSummary().getOrNull(),
+                  g.getModules().get()));
+      warnUnknown(root, found, g.getModules().get(), "group " + g.getName());
+    }
+    for (ModuleSettings m : ext.getModules()) {
+      task.getSettings()
+          .add(
+              new SettingsInput(
+                  m.getName(), m.getStatus().getOrNull(), List.copyOf(m.getTags().get())));
+    }
+    warnUnknown(root, found, ext.getModules().getNames(), "modules");
+    warnUnknown(root, found, excludes, "exclude");
+  }
+
+  /** The project dependencies of a source set, by the configurations one declares them in. */
+  private static List<ModuleInput.Declared> declared(Project p, SourceSet s, String id) {
+    List<ModuleInput.Declared> out = new ArrayList<>();
+    Set<String> seen = new LinkedHashSet<>();
+    for (String name :
+        List.of(
+            s.getApiConfigurationName(),
+            s.getImplementationConfigurationName(),
+            s.getCompileOnlyApiConfigurationName(),
+            s.getCompileOnlyConfigurationName(),
+            s.getRuntimeOnlyConfigurationName())) {
+      Configuration c = p.getConfigurations().findByName(name);
+      if (c == null) {
+        continue;
+      }
+      for (ProjectDependency d : c.getDependencies().withType(ProjectDependency.class)) {
+        String to = d.getPath().replaceFirst("^:", "");
+        if (!to.equals(id) && seen.add(to)) {
+          out.add(new ModuleInput.Declared(to, s.getName(), name));
+        }
+      }
+    }
+    return out;
+  }
+
+  private static void warnUnknown(
+      Project root, Set<String> found, Iterable<String> names, String where) {
+    for (String n : names) {
+      if (!found.contains(n)) {
+        root.getLogger().warn("archmap: {} names '{}', which is no Java project", where, n);
+      }
+    }
+  }
+
+  private static boolean hasSources(JavaPluginExtension java) {
+    return java.getSourceSets().stream()
+        .anyMatch(s -> s.getJava().getSrcDirs().stream().anyMatch(File::isDirectory));
+  }
+
+  /** The project path without the leading colon; empty for the root project. */
+  private static String id(Project p) {
+    return p.getPath().replaceFirst("^:", "");
+  }
+
+  private static List<String> paths(Set<File> files) {
+    return files.stream().map(File::getAbsolutePath).sorted().toList();
+  }
+}
