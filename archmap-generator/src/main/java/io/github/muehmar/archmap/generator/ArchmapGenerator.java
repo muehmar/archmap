@@ -189,12 +189,20 @@ public final class ArchmapGenerator {
       }
     }
 
+    private List<String[]> packagesOf(ModuleSpec m, String scope) {
+      return owners.entrySet().stream()
+          .filter(e -> e.getValue().module() == m)
+          .filter(e -> scope == null || e.getValue().scope().equals(scope))
+          .map(e -> packageOf(e.getKey()).split("\\."))
+          .toList();
+    }
+
     private String commonPackage(ModuleSpec m) {
-      List<String[]> packages =
-          owners.entrySet().stream()
-              .filter(e -> e.getValue().module() == m)
-              .map(e -> packageOf(e.getKey()).split("\\."))
-              .toList();
+      // the main classes decide; test code (e.g. fixtures in other packages) only without them
+      List<String[]> packages = packagesOf(m, "main");
+      if (packages.isEmpty()) {
+        packages = packagesOf(m, null);
+      }
       if (packages.isEmpty()) {
         return "";
       }
