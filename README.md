@@ -1,5 +1,7 @@
 # archmap
 
+[![build](https://github.com/muehmar/archmap/actions/workflows/gradle.yml/badge.svg)](https://github.com/muehmar/archmap/actions/workflows/gradle.yml)
+
 Interactive maps of the module structure of a system: modules, their components and
 subcomponents, the dependencies between them on every level, descriptions, metrics, and
 overlays such as the changes of a diff.
