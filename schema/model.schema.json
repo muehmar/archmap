@@ -1,0 +1,531 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:archmap:schema:model:1",
+  "title": "archmap model",
+  "description": "The structure of one revision of a system: a tree of typed nodes, typed edges between nodes of any level, rules and their violations. Rules the schema cannot express are in doc/format.md.",
+  "type": "object",
+  "required": [
+    "format",
+    "system",
+    "kinds",
+    "nodes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": "archmap-model/1"
+    },
+    "system": {
+      "$ref": "#/$defs/system"
+    },
+    "kinds": {
+      "$ref": "#/$defs/kinds"
+    },
+    "metrics": {
+      "description": "The metrics the nodes carry.",
+      "$ref": "urn:archmap:schema:common:1#/$defs/valueDefinitions"
+    },
+    "groups": {
+      "description": "Groups of sibling nodes, e.g. 'domain' or 'foundation'. The viewer draws the members of a group together, the groups as bands ordered by their tier.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/group"
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/violation"
+      }
+    }
+  },
+  "$defs": {
+    "system": {
+      "description": "The system the model describes.",
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string"
+        },
+        "description": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/markdown"
+        },
+        "provenance": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/provenance"
+        },
+        "links": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/links"
+        },
+        "attributes": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/attributes"
+        }
+      }
+    },
+    "kinds": {
+      "description": "The kinds of nodes and edges this model uses. Each generator defines its own (e.g. module, layer, feature); the viewer knows none in advance.",
+      "type": "object",
+      "required": [
+        "nodes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "urn:archmap:schema:common:1#/$defs/key"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/kind"
+          }
+        },
+        "edges": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "urn:archmap:schema:common:1#/$defs/key"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/kind"
+          }
+        }
+      }
+    },
+    "kind": {
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/markdown"
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "required": [
+        "id",
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/key"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string"
+        },
+        "description": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/markdown"
+        },
+        "tier": {
+          "description": "Groups of a higher tier are drawn above those of a lower one; equal tiers keep the order of the list.",
+          "type": "integer"
+        },
+        "links": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/links"
+        }
+      }
+    },
+    "node": {
+      "description": "An element of the structure: a module, a component of it, a subcomponent, a library, a table, … The tree comes from 'parent' alone.",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/id"
+        },
+        "parent": {
+          "description": "Id of the parent node; absent for a top-level node.",
+          "$ref": "urn:archmap:schema:common:1#/$defs/id"
+        },
+        "kind": {
+          "description": "Key of a node kind in 'kinds.nodes'.",
+          "$ref": "urn:archmap:schema:common:1#/$defs/key"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "description": "One line, for tooltips and lists.",
+          "type": "string"
+        },
+        "description": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/markdown"
+        },
+        "status": {
+          "description": "Life cycle: 'active' (default), 'legacy' (still used, to be replaced), 'deprecated' (to be removed), 'planned' (not there yet).",
+          "enum": [
+            "active",
+            "legacy",
+            "deprecated",
+            "planned"
+          ],
+          "default": "active"
+        },
+        "external": {
+          "description": "Not part of the system itself, e.g. a library or a framework.",
+          "type": "boolean",
+          "default": false
+        },
+        "group": {
+          "description": "Key of a group in 'groups'; meaningful among siblings.",
+          "$ref": "urn:archmap:schema:common:1#/$defs/key"
+        },
+        "tier": {
+          "description": "Layout hint among siblings that are not grouped: nodes of a higher tier are drawn above those of a lower one. Without it the layout follows the edges.",
+          "type": "integer"
+        },
+        "order": {
+          "description": "Layout hint within a group or tier: lower values are drawn first (left). Without it the viewer orders by the edges, then by name.",
+          "type": "number"
+        },
+        "tags": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/tags"
+        },
+        "metrics": {
+          "description": "Values of the metrics defined in 'metrics'.",
+          "$ref": "urn:archmap:schema:common:1#/$defs/values"
+        },
+        "sources": {
+          "description": "Where the node's code is: maps files (e.g. of a diff) and classes (e.g. of a coverage report) to nodes; the most specific match wins.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "links": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/links"
+        },
+        "attributes": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/attributes"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "path": {
+          "description": "Path relative to the repository root, with '/'. Ending in '/' it is a directory and covers everything below it, otherwise a single file.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^/]"
+        },
+        "package": {
+          "description": "A package (or namespace) of the language; covers its subpackages too.",
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "description": "What the code is for, e.g. 'main', 'test', 'testFixtures'. Absent: 'main'.",
+          "type": "string"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "path"
+          ]
+        },
+        {
+          "required": [
+            "package"
+          ]
+        }
+      ]
+    },
+    "edge": {
+      "description": "A directed relation from one node to another, on any level. The viewer derives the relations between ancestors itself; generators write edges on the finest level they know.",
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "kind",
+        "origin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/id"
+        },
+        "to": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/id"
+        },
+        "kind": {
+          "description": "Key of an edge kind in 'kinds.edges'.",
+          "$ref": "urn:archmap:schema:common:1#/$defs/key"
+        },
+        "origin": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/origin"
+        },
+        "scope": {
+          "description": "What code the relation is for, e.g. 'main', 'test', 'testFixtures'. Absent: 'main'.",
+          "type": "string"
+        },
+        "weight": {
+          "description": "How strong the relation is, e.g. the number of class dependencies behind it.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "summary": {
+          "type": "string"
+        },
+        "description": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/markdown"
+        },
+        "evidence": {
+          "description": "What causes the relation, at most as many items as the generator is configured for.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "evidenceOmitted": {
+          "description": "Number of evidence items left out.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "tags": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/tags"
+        },
+        "links": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/links"
+        },
+        "attributes": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/attributes"
+        }
+      }
+    },
+    "evidence": {
+      "description": "One cause of an edge, e.g. a class using another.",
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "description": "The using element, e.g. a class or method name.",
+          "type": "string"
+        },
+        "to": {
+          "description": "The used element.",
+          "type": "string"
+        },
+        "detail": {
+          "description": "How it is used, e.g. 'calls method', 'field type', 'extends'.",
+          "type": "string"
+        },
+        "location": {
+          "type": "object",
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "line": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "selector": {
+      "description": "Selects nodes; all given properties must match (AND), within an array any entry (OR). An empty selector matches every node.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ids": {
+          "description": "Globs over node ids: '*' matches one segment, '**' any number of segments (including none).",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:archmap:schema:common:1#/$defs/key"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "rule": {
+      "description": "A rule over edges. A 'deny' rule forbids the edges it matches unless an 'allow' rule matches them too. The generator checks the rules and writes the violations; the viewer shows the rules but does not evaluate them.",
+      "type": "object",
+      "required": [
+        "id",
+        "summary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/key"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/markdown"
+        },
+        "effect": {
+          "enum": [
+            "deny",
+            "allow"
+          ],
+          "default": "deny"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ],
+          "default": "error"
+        },
+        "from": {
+          "$ref": "#/$defs/selector"
+        },
+        "to": {
+          "$ref": "#/$defs/selector"
+        },
+        "edgeKinds": {
+          "description": "Edge kinds the rule applies to; absent: all.",
+          "type": "array",
+          "items": {
+            "$ref": "urn:archmap:schema:common:1#/$defs/key"
+          }
+        },
+        "origins": {
+          "description": "Origins the rule applies to; absent: all.",
+          "type": "array",
+          "items": {
+            "$ref": "urn:archmap:schema:common:1#/$defs/origin"
+          }
+        },
+        "scopes": {
+          "description": "Edge scopes the rule applies to; absent: all.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "relation": {
+          "description": "Restricts the rule to edges whose ends have the same, or different, nearest ancestor-or-self of the given kind (e.g. kind 'module', same false: only edges between modules).",
+          "type": "object",
+          "required": [
+            "kind",
+            "same"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "$ref": "urn:archmap:schema:common:1#/$defs/key"
+            },
+            "same": {
+              "type": "boolean"
+            }
+          }
+        },
+        "links": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/links"
+        }
+      }
+    },
+    "violation": {
+      "description": "An edge that breaks a rule.",
+      "type": "object",
+      "required": [
+        "rule",
+        "edge"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rule": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/key"
+        },
+        "edge": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/edgeRef"
+        },
+        "status": {
+          "description": "'new' (default): not known before; 'known': documented, to be fixed; 'accepted': a documented, intended exception.",
+          "enum": [
+            "new",
+            "known",
+            "accepted"
+          ],
+          "default": "new"
+        },
+        "note": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/markdown"
+        },
+        "links": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/links"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:archmap:schema:overlay:1",
+  "title": "archmap overlay",
+  "description": "Annotations on the nodes and edges of a model without changing it: the changes of a diff, test coverage, churn, ownership, … The viewer rolls the values up the node tree as their definitions say.",
+  "type": "object",
+  "required": [
+    "format",
+    "id",
+    "kind",
+    "label"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": "archmap-overlay/1"
+    },
+    "id": {
+      "description": "Unique among the overlays shown together.",
+      "$ref": "urn:archmap:schema:common:1#/$defs/key"
+    },
+    "kind": {
+      "description": "What the overlay shows, e.g. 'change', 'coverage', 'churn'. The viewer may offer a special presentation for kinds it knows and shows the values of any other kind generically.",
+      "$ref": "urn:archmap:schema:common:1#/$defs/key"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string"
+    },
+    "description": {
+      "$ref": "urn:archmap:schema:common:1#/$defs/markdown"
+    },
+    "provenance": {
+      "$ref": "urn:archmap:schema:common:1#/$defs/provenance"
+    },
+    "model": {
+      "description": "The model the overlay belongs to.",
+      "type": "object",
+      "required": [
+        "system"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/id"
+        },
+        "revision": {
+          "type": "string"
+        }
+      }
+    },
+    "base": {
+      "description": "For an overlay comparing two revisions (e.g. kind 'change'): the revision compared against; the model's revision is the newer one.",
+      "$ref": "urn:archmap:schema:common:1#/$defs/revision"
+    },
+    "values": {
+      "description": "The values the entries carry.",
+      "$ref": "urn:archmap:schema:common:1#/$defs/valueDefinitions"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/nodeEntry"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edgeEntry"
+      }
+    },
+    "unassigned": {
+      "description": "What maps to no node of the model, e.g. changed build files.",
+      "$ref": "#/$defs/entryContent",
+      "unevaluatedProperties": false
+    },
+    "links": {
+      "$ref": "urn:archmap:schema:common:1#/$defs/links"
+    },
+    "attributes": {
+      "$ref": "urn:archmap:schema:common:1#/$defs/attributes"
+    }
+  },
+  "$defs": {
+    "status": {
+      "description": "Change of an element between the base and the model revision.",
+      "enum": [
+        "added",
+        "removed",
+        "modified",
+        "renamed",
+        "unchanged"
+      ]
+    },
+    "entryContent": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "values": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/values"
+        },
+        "note": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/markdown"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "itemsOmitted": {
+          "description": "Number of items left out.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "nodeEntry": {
+      "description": "Annotation of a node. The id may name a node that is only in the base model (e.g. a removed one).",
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "unevaluatedProperties": false,
+      "allOf": [
+        {
+          "$ref": "#/$defs/entryContent"
+        }
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/id"
+        }
+      }
+    },
+    "edgeEntry": {
+      "description": "Annotation of an edge, or of every edge between two nodes if the reference names no kind.",
+      "type": "object",
+      "required": [
+        "edge"
+      ],
+      "unevaluatedProperties": false,
+      "allOf": [
+        {
+          "$ref": "#/$defs/entryContent"
+        }
+      ],
+      "properties": {
+        "edge": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/edgeRef"
+        }
+      }
+    },
+    "item": {
+      "description": "A detail of an entry, e.g. a changed file or an uncovered class.",
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "description": "Path relative to the repository root.",
+          "type": "string"
+        },
+        "previousPath": {
+          "description": "For status 'renamed': the path in the base revision.",
+          "type": "string"
+        },
+        "href": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "values": {
+          "$ref": "urn:archmap:schema:common:1#/$defs/values"
+        }
+      }
+    }
+  }
+}

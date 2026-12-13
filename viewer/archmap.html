@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>archmap</title>
+<style>
+:root {
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --radius: 10px;
+  --panel-w: 400px;
+}
+:root, [data-theme="dark"] {
+  --bg: #0a0d14;
+  --bg-grad: radial-gradient(1200px 600px at 20% -10%, #16203a55, transparent 60%), radial-gradient(900px 500px at 110% 10%, #2a1a4033, transparent 60%);
+  --surface: #0f141f;
+  --header: rgba(10, 13, 20, .78);
+  --band: rgba(255, 255, 255, .018);
+  --band-line: rgba(255, 255, 255, .065);
+  --card: #131a28;
+  --card-hover: #172033;
+  --inset: rgba(0, 0, 0, .22);
+  --line: rgba(255, 255, 255, .09);
+  --line-strong: rgba(255, 255, 255, .14);
+  --text: #e6eaf2;
+  --text-2: #aab3c5;
+  --muted: #7b8599;
+  --faint: #4b5468;
+  --accent: #8ab4ff;
+  --c-out: #5b9cff;
+  --c-in: #f5a524;
+  --c-edge: #8090b0;
+  --c-bad: #ff5c72;
+  --c-ok: #3ccf91;
+  --c-ov: #2dd4bf;
+  --chip: rgba(255, 255, 255, .06);
+  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 6px 20px -8px rgba(0,0,0,.6);
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #f4f6fa;
+  --bg-grad: radial-gradient(1200px 600px at 20% -10%, #dfe8ff88, transparent 60%), radial-gradient(900px 500px at 110% 10%, #f1e4ff77, transparent 60%);
+  --surface: #ffffff;
+  --header: rgba(255, 255, 255, .8);
+  --band: rgba(255, 255, 255, .6);
+  --band-line: rgba(15, 23, 42, .08);
+  --card: #ffffff;
+  --card-hover: #f8faff;
+  --inset: rgba(15, 23, 42, .035);
+  --line: rgba(15, 23, 42, .1);
+  --line-strong: rgba(15, 23, 42, .16);
+  --text: #0f172a;
+  --text-2: #334155;
+  --muted: #64748b;
+  --faint: #a3adbd;
+  --accent: #2563eb;
+  --c-out: #2f74f5;
+  --c-in: #e08a00;
+  --c-edge: #6b7a99;
+  --c-bad: #e11d48;
+  --c-ok: #059669;
+  --c-ov: #0d9488;
+  --chip: rgba(15, 23, 42, .055);
+  --shadow: 0 1px 2px rgba(15,23,42,.06), 0 8px 24px -12px rgba(15,23,42,.18);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  font: 13px/1.45 var(--font); color: var(--text); background: var(--bg); background-image: var(--bg-grad);
+  background-attachment: fixed; display: grid; grid-template-rows: 56px 1fr; grid-template-columns: 1fr var(--panel-w);
+  overflow: hidden; -webkit-font-smoothing: antialiased;
+}
+body.panel-hidden { grid-template-columns: 1fr 0; }
+button, input, select { font: inherit; color: inherit; }
+code, .mono { font-family: var(--mono); font-size: .92em; }
+
+/* ---------- header ---------- */
+header.top {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 0 16px;
+  background: var(--header); backdrop-filter: blur(14px) saturate(140%); border-bottom: 1px solid var(--line); z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo { width: 26px; height: 26px; border-radius: 8px; background: conic-gradient(from 200deg, var(--c-out), var(--c-ov), var(--c-in), var(--c-out)); box-shadow: 0 0 0 1px var(--line-strong) inset; flex: none; position: relative; }
+.logo::after { content: ""; position: absolute; inset: 7px; border-radius: 3px; background: var(--bg); }
+.brand-name { font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 999px; background: var(--chip); color: var(--text-2); font-size: 11px; white-space: nowrap; }
+.chip.mono { font-family: var(--mono); font-size: 10.5px; }
+.spacer { flex: 1; }
+.search { position: relative; width: min(360px, 32vw); }
+.search input {
+  width: 100%; height: 34px; padding: 0 12px 0 32px; border-radius: 9px; border: 1px solid var(--line);
+  background: var(--chip); outline: none; transition: border-color .15s, background .15s;
+}
+.search input:focus { border-color: var(--accent); background: var(--surface); }
+.search svg { position: absolute; left: 10px; top: 10px; opacity: .55; }
+.search kbd { position: absolute; right: 8px; top: 8px; }
+kbd { font: 10.5px var(--mono); padding: 1px 5px; border-radius: 5px; border: 1px solid var(--line-strong); color: var(--muted); }
+.results {
+  position: absolute; top: 40px; left: 0; right: 0; background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: 10px; box-shadow: 0 20px 50px -12px rgba(0,0,0,.5); padding: 4px; display: none; max-height: 60vh; overflow: auto;
+}
+.results.open { display: block; }
+.results button { display: flex; width: 100%; text-align: left; gap: 8px; align-items: baseline; padding: 6px 8px; border: 0; background: none; border-radius: 7px; cursor: pointer; }
+.results button:hover, .results button.active { background: var(--chip); }
+.results .r-path { color: var(--muted); font-size: 11px; font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tools { display: flex; align-items: center; gap: 6px; }
+.btn {
+  height: 32px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--chip);
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: background .15s, border-color .15s;
+}
+.btn:hover { border-color: var(--line-strong); background: var(--card-hover); }
+.btn.on { border-color: color-mix(in oklab, var(--accent) 60%, transparent); background: color-mix(in oklab, var(--accent) 16%, transparent); color: var(--text); }
+.btn.icon { width: 32px; padding: 0; justify-content: center; }
+select.btn {
+  appearance: none; -webkit-appearance: none; padding-right: 28px; max-width: 220px; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+}
+select.btn option { background: var(--surface); color: var(--text); }
+.popover {
+  position: absolute; top: 50px; right: 16px; width: 280px; background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: 12px; box-shadow: 0 24px 60px -16px rgba(0,0,0,.55); padding: 12px 14px; display: none; z-index: 30;
+}
+.popover.open { display: block; }
+.popover h4 { margin: 10px 0 6px; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.popover h4:first-child { margin-top: 0; }
+.popover label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+.popover input[type=checkbox] { accent-color: var(--accent); }
+
+/* ---------- canvas ---------- */
+main { overflow: auto; position: relative; min-width: 0; }
+#content { position: relative; padding: 18px 20px 80px; min-width: 720px; }
+#edges { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 5; }
+.level { display: flex; flex-direction: column; gap: 12px; }
+.band { border: 1px solid var(--band-line); background: var(--band); border-radius: 14px; padding: 12px 14px 14px; }
+.band-head { display: flex; align-items: baseline; gap: 12px; margin: 0 2px 10px; cursor: pointer; }
+.band-title { font: 600 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--text); }
+.band-sum { color: var(--muted); font-size: 12px; }
+.band.sel { border-color: color-mix(in oklab, var(--accent) 50%, transparent); }
+.band-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 10px; }
+.level.nested { gap: 8px; }
+.level.nested .band { border: 0; background: none; padding: 0; border-radius: 0; }
+.level.nested .band + .band { border-top: 1px dashed var(--line); padding-top: 8px; }
+.level.nested .band-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+
+.card {
+  position: relative; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow); min-width: 0; transition: border-color .15s, background .15s, transform .15s, opacity .2s, box-shadow .2s;
+  outline: none;
+}
+.card.expanded { grid-column: 1 / -1; }
+.card-main { padding: 9px 11px 9px; cursor: pointer; transition: opacity .2s; }
+.card:not(.expanded):hover { background: var(--card-hover); border-color: color-mix(in oklab, var(--text) 25%, transparent); transform: translateY(-1px); }
+.card-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.card-name { font: 600 12.5px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; letter-spacing: -.01em; }
+.card-sum { margin-top: 4px; color: var(--text-2); font-size: 12px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-meta { margin-top: 6px; display: flex; gap: 8px; align-items: center; color: var(--muted); font: 10.5px var(--mono); flex-wrap: wrap; }
+.chev {
+  width: 18px; height: 18px; flex: none; border-radius: 5px; border: 0; background: var(--chip); cursor: pointer; display: grid; place-items: center;
+  color: var(--muted); transition: transform .18s, background .15s; padding: 0;
+}
+.chev:hover { background: var(--line-strong); color: var(--text); }
+.expanded > .card-main .chev { transform: rotate(90deg); }
+.badge { font: 600 9.5px var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 1px 5px; border-radius: 4px; border: 1px solid currentColor; opacity: .85; flex: none; }
+.card-body { padding: 0 10px 10px; }
+.card-body > .level { background: var(--inset); border-radius: 8px; padding: 8px; }
+.card.k-nested .card-main { padding: 7px 9px; }
+.card.k-nested .card-name { font-size: 11.5px; font-weight: 550; }
+.card.external { border-style: dashed; box-shadow: none; }
+.card.external .card-name { color: var(--text-2); }
+.card.st-legacy > .card-main { background: repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in oklab, var(--c-in) 7%, transparent) 9px 10px); border-radius: var(--radius); }
+.card.st-planned { border-style: dashed; opacity: .75; }
+.card.st-deprecated .card-name { text-decoration: line-through; text-decoration-color: var(--c-bad); }
+
+.card.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 5px color-mix(in oklab, var(--accent) 18%, transparent), var(--shadow); }
+.card.r-out { border-color: color-mix(in oklab, var(--c-out) 75%, transparent); }
+.card.r-in { border-color: color-mix(in oklab, var(--c-in) 75%, transparent); }
+.card.r-out.r-in { border-color: var(--c-out); box-shadow: 0 0 0 1px var(--c-in), var(--shadow); }
+.card.match { box-shadow: 0 0 0 2px color-mix(in oklab, var(--c-ov) 70%, transparent), var(--shadow); }
+.card.dim > .card-main { opacity: .26; }
+.card.dim:not(.expanded) { box-shadow: none; }
+.card.dim.expanded { border-color: var(--line); }
+
+/* overlay heat */
+.card.ov-hot { background: color-mix(in oklab, var(--c-ov) calc(var(--heat) * 26%), var(--card)); border-color: color-mix(in oklab, var(--c-ov) calc(30% + var(--heat) * 50%), transparent); }
+.card.ov-hot.expanded { background: var(--card); }
+.card.ov-cold:not(.sel) > .card-main { opacity: .38; }
+.ov-val { font: 600 10.5px var(--mono); display: inline-flex; gap: 5px; }
+.ov-add { color: var(--c-ok); } .ov-del { color: var(--c-bad); } .ov-n { color: var(--c-ov); }
+
+/* edges */
+.edge { fill: none; stroke: var(--c-edge); stroke-opacity: .16; stroke-width: 1.2; transition: stroke-opacity .2s; }
+.edge.out { stroke: var(--c-out); stroke-opacity: .9; }
+.edge.in { stroke: var(--c-in); stroke-opacity: .9; }
+.edge.inner { stroke: var(--c-edge); stroke-opacity: .55; }
+.edge.trans { stroke-opacity: .38; }
+.edge.focus { stroke: var(--accent); stroke-opacity: 1; }
+.edge.bad { stroke: var(--c-bad) !important; stroke-opacity: .95; }
+.edge.dashed { stroke-dasharray: 5 4; }
+.edge.dotted { stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+.edge.hover { stroke-opacity: 1; stroke-width: 2.6 !important; }
+.hit { fill: none; stroke: transparent; stroke-width: 9; pointer-events: stroke; cursor: pointer; }
+.arrow-edge { fill: var(--c-edge); opacity: .35; } .arrow-out { fill: var(--c-out); } .arrow-in { fill: var(--c-in); }
+.arrow-inner { fill: var(--c-edge); } .arrow-focus { fill: var(--accent); } .arrow-bad { fill: var(--c-bad); }
+
+.tooltip {
+  position: fixed; z-index: 50; pointer-events: none; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 9px;
+  padding: 7px 10px; box-shadow: 0 16px 40px -12px rgba(0,0,0,.55); font-size: 12px; max-width: 360px; display: none;
+}
+.tooltip .t-title { font: 600 12px var(--mono); }
+.tooltip .t-sub { color: var(--muted); margin-top: 2px; }
+
+.legend {
+  position: fixed; left: 16px; bottom: 14px; z-index: 15; display: flex; gap: 14px; align-items: center; padding: 7px 12px;
+  background: var(--header); backdrop-filter: blur(12px); border: 1px solid var(--line); border-radius: 999px; color: var(--text-2); font-size: 11.5px;
+}
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend i { width: 18px; height: 0; border-top: 2px solid; display: inline-block; }
+
+/* ---------- panel ---------- */
+aside {
+  border-left: 1px solid var(--line); background: color-mix(in oklab, var(--surface) 88%, transparent); overflow: auto; min-width: 0;
+  backdrop-filter: blur(10px);
+}
+body.panel-hidden aside { display: none; }
+.p { padding: 18px 20px 40px; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; color: var(--muted); font: 11px var(--mono); margin-bottom: 8px; }
+.crumbs a { color: var(--muted); cursor: pointer; text-decoration: none; }
+.crumbs a:hover { color: var(--text); }
+.p h2 { margin: 0; font: 650 20px var(--mono); letter-spacing: -.02em; word-break: break-word; }
+.p .pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.p .lead { font-size: 13.5px; color: var(--text-2); margin: 12px 0 0; }
+.sec { margin-top: 22px; }
+.sec > h3 { font: 600 10.5px var(--font); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.sec > h3 .count { color: var(--faint); font-weight: 500; letter-spacing: 0; }
+.sec > h3::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.metric { background: var(--chip); border-radius: 9px; padding: 8px 10px; }
+.metric b { display: block; font: 650 17px var(--mono); letter-spacing: -.02em; }
+.metric span { color: var(--muted); font-size: 11px; }
+.rows { display: flex; flex-direction: column; gap: 2px; }
+.row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 7px; cursor: pointer; min-width: 0; }
+.row:hover { background: var(--chip); }
+.row .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.row .name { font: 12px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.row .path { color: var(--muted); }
+.row .w { margin-left: auto; color: var(--muted); font: 11px var(--mono); flex: none; display: flex; gap: 6px; align-items: center; }
+.tag { font: 600 9.5px var(--mono); text-transform: uppercase; letter-spacing: .04em; padding: 0 5px; border-radius: 4px; background: var(--chip); color: var(--text-2); }
+.tag.bad { background: color-mix(in oklab, var(--c-bad) 18%, transparent); color: var(--c-bad); }
+.tag.warn { background: color-mix(in oklab, var(--c-in) 18%, transparent); color: var(--c-in); }
+.md { color: var(--text-2); font-size: 13px; }
+.md p { margin: 0 0 9px; }
+.md h4 { margin: 16px 0 6px; font-size: 12.5px; color: var(--text); }
+.md ul { margin: 0 0 9px; padding-left: 18px; }
+.md li { margin: 3px 0; }
+.md code { background: var(--chip); padding: 0 4px; border-radius: 4px; color: var(--text); }
+.md a, a.lnk { color: var(--accent); }
+.ev { border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; margin-bottom: 8px; }
+.ev-head { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
+.ev-item { font: 11px var(--mono); padding: 3px 0; border-top: 1px dashed var(--line); word-break: break-all; }
+.ev-item:first-of-type { border-top: 0; }
+.ev-item .arrow { color: var(--muted); }
+.ev-item .loc { color: var(--muted); display: block; }
+.copy { cursor: pointer; border: 0; background: var(--chip); border-radius: 6px; padding: 2px 7px; font: 11px var(--mono); color: var(--text-2); text-align: left; word-break: break-all; }
+.copy:hover { color: var(--text); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 12px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; font-family: var(--mono); font-size: 11.5px; word-break: break-all; }
+.note { color: var(--muted); font-size: 12px; }
+.files .row { cursor: default; }
+.st-added { color: var(--c-ok); } .st-removed { color: var(--c-bad); } .st-modified { color: var(--c-ov); } .st-renamed { color: var(--c-in); }
+.empty { color: var(--muted); padding: 60px 20px; text-align: center; }
+.err { margin: 60px auto; max-width: 520px; padding: 20px; border: 1px solid var(--c-bad); border-radius: 12px; }
+@media (max-width: 1000px) { :root { --panel-w: 340px; } .legend { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo"></div><span class="brand-name" id="sys-name">archmap</span><span class="chip mono" id="sys-rev"></span></div>
+  <div class="spacer"></div>
+  <div class="search">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" placeholder="Search nodes" autocomplete="off" spellcheck="false"><kbd>/</kbd>
+    <div class="results" id="results"></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="tools">
+    <select class="btn" id="overlay" title="Overlay"></select>
+    <select class="btn" id="overlay-value" title="Value of the overlay" hidden></select>
+    <button class="btn" id="b-trans" title="Show transitive dependencies (t)">Transitive</button>
+    <button class="btn" id="b-filter" title="Filters">Filters</button>
+    <button class="btn icon" id="b-expand" title="Expand one level">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="btn icon" id="b-collapse" title="Collapse all">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+    <button class="btn icon" id="b-theme" title="Light or dark">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button class="btn icon" id="b-panel" title="Show or hide the details">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
+  </div>
+  <div class="popover" id="filters"></div>
+</header>
+<main id="main"><div id="content"></div></main>
+<aside id="panel"></aside>
+<div class="legend" id="legend">
+  <span><i style="border-color:var(--c-out)"></i>depends on</span>
+  <span><i style="border-color:var(--c-in)"></i>used by</span>
+  <span><i style="border-color:var(--c-bad)"></i>violation</span>
+  <span><i style="border-color:var(--c-edge);border-top-style:dashed"></i>declared, unused</span>
+  <span><i style="border-color:var(--c-edge);border-top-style:dotted"></i>documented</span>
+</div>
+<div class="tooltip" id="tip"></div>
+<!--ARCHMAP-DATA-->
+<script>
+(() => {
+"use strict";
+
+// ================================================================ helpers
+const $ = (s, el = document) => el.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "style") el.style.cssText = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "html") el.innerHTML = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c.nodeType ? c : String(c));
+  return el;
+}
+/** Replaces the children of el; nested arrays are flattened, null and false skipped. */
+const fill = (el, ...kids) => el.replaceChildren(...kids.flat(Infinity).filter(k => k != null && k !== false));
+const svgNS = "http://www.w3.org/2000/svg";
+function s(tag, attrs) {
+  const el = document.createElementNS(svgNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) el.setAttribute(k, v);
+  return el;
+}
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function fmt(n) {
+  if (n == null) return "–";
+  const a = Math.abs(n);
+  if (a >= 1e6) return (n / 1e6).toFixed(a >= 1e7 ? 0 : 1) + "M";
+  if (a >= 1e4) return Math.round(n / 1e3) + "k";
+  if (a >= 1e3) return (n / 1e3).toFixed(1) + "k";
+  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+const safeUrl = u => /^(https?:|mailto:)/i.test(u) || !/^[a-z][a-z0-9+.-]*:/i.test(u);
+const isAbsolute = u => /^(https?:|mailto:)/i.test(u);
+
+/** CommonMark subset: headings, lists, paragraphs, code, bold, italic, links. */
+function md(src) {
+  if (!src) return "";
+  const inline = text => {
+    const codes = [];
+    let t = text.replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
+    t = esc(t)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g, "$1<em>$2</em>")
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, url) => safeUrl(url) ? `<a href="${url}" target="_blank" rel="noopener">${label}</a>` : label);
+    return t.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[i])}</code>`);
+  };
+  const out = [];
+  let list = null, para = [];
+  const flushPara = () => { if (para.length) out.push(`<p>${inline(para.join(" "))}</p>`); para = []; };
+  const flushList = () => { if (list) out.push(`<ul>${list.map(i => `<li>${inline(i)}</li>`).join("")}</ul>`); list = null; };
+  for (const raw of src.split("\n")) {
+    const line = raw.trim();
+    const hm = line.match(/^#{1,6}\s+(.*)$/);
+    if (!line) { flushPara(); flushList(); }
+    else if (hm) { flushPara(); flushList(); out.push(`<h4>${inline(hm[1])}</h4>`); }
+    else if (/^[-*]\s+/.test(line)) { flushPara(); (list ||= []).push(line.replace(/^[-*]\s+/, "")); }
+    else if (list && /^\s{2,}/.test(raw)) list[list.length - 1] += " " + line;
+    else { flushList(); para.push(line); }
+  }
+  flushPara(); flushList();
+  return out.join("");
+}
+
+// ================================================================ data
+async function loadData() {
+  const embedded = document.getElementById("archmap-model");
+  if (embedded && embedded.textContent.trim()) {
+    return {
+      model: JSON.parse(embedded.textContent),
+      overlays: [...document.querySelectorAll("script.archmap-overlay")].map(x => JSON.parse(x.textContent)),
+    };
+  }
+  const p = new URLSearchParams(location.search);
+  if (!p.get("model")) throw new Error("No model: embed one, or open this page with ?model=URL[&overlay=URL].");
+  const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); };
+  return { model: await get(p.get("model")), overlays: await Promise.all(p.getAll("overlay").map(get)) };
+}
+
+function buildIndex(model) {
+  const nodes = new Map(), children = new Map(), roots = [];
+  model.nodes.forEach((n, i) => nodes.set(n.id, { ...n, _i: i }));
+  for (const n of nodes.values()) {
+    if (n.parent && nodes.has(n.parent)) {
+      if (!children.has(n.parent)) children.set(n.parent, []);
+      children.get(n.parent).push(n.id);
+    } else roots.push(n.id);
+  }
+  const anc = new Map();
+  const ancestors = id => {
+    if (anc.has(id)) return anc.get(id);
+    const n = nodes.get(id);
+    const a = n ? [id, ...(n.parent && nodes.has(n.parent) ? ancestors(n.parent) : [])] : [];
+    anc.set(id, a);
+    return a;
+  };
+  const isUnder = (id, root) => ancestors(id).includes(root);
+  const edges = (model.edges || []).map((e, i) => ({ ...e, scope: e.scope || "main", _i: i, _violations: [] }));
+
+  // violations onto their edges
+  const rules = new Map((model.rules || []).map(r => [r.id, r]));
+  for (const v of model.violations || []) {
+    const r = v.edge;
+    for (const e of edges) {
+      if (e.from === r.from && e.to === r.to && (!r.kind || r.kind === e.kind) && (!r.origin || r.origin === e.origin)
+          && (!r.scope || r.scope === e.scope)) e._violations.push({ ...v, status: v.status || "new", _rule: rules.get(v.rule) });
+    }
+  }
+
+  // declared edges: used? observed edges: undeclared?
+  const declared = edges.filter(e => e.origin === "declared");
+  const observed = edges.filter(e => e.origin === "observed");
+  const scopeCovers = (d, o) => d === o || (d === "main" && o !== "main");
+  for (const d of declared) {
+    d._used = observed.some(o => o.kind === d.kind && o.scope === d.scope && isUnder(o.from, d.from) && isUnder(o.to, d.to));
+  }
+  // only kinds the build declares can be undeclared
+  const declaredKinds = new Set(declared.map(d => d.kind));
+  const declaring = new Set(declared.map(d => d.from));
+  for (const o of observed) {
+    if (!declaredKinds.has(o.kind)) continue;
+    const a = ancestors(o.from).find(x => declaring.has(x));
+    if (!a || isUnder(o.to, a)) continue;
+    o._undeclared = !declared.some(d => d.from === a && d.kind === o.kind && scopeCovers(d.scope, o.scope) && isUnder(o.to, d.to));
+  }
+
+  const depth = id => ancestors(id).length - 1;
+  const groups = new Map((model.groups || []).map((g, i) => [g.id, { ...g, _i: i }]));
+  return { model, nodes, children, roots, ancestors, isUnder, edges, rules, groups, depth };
+}
+
+/** Rolls values up the node tree: own(id) is the node's own value. */
+function rollup(ix, own, def) {
+  const agg = (def && def.aggregate) || "sum";
+  const memo = new Map();
+  const total = id => {
+    if (memo.has(id)) return memo.get(id);
+    const o = own(id);
+    let v = o;
+    if (agg !== "none") {
+      const vals = (ix.children.get(id) || []).map(total).filter(x => x != null);
+      if (o != null) vals.push(o);
+      v = !vals.length ? null : agg === "max" ? Math.max(...vals) : agg === "min" ? Math.min(...vals) : vals.reduce((a, b) => a + b, 0);
+    }
+    memo.set(id, v);
+    return v;
+  };
+  return total;
+}
+
+function indexOverlay(ix, ov) {
+  const entries = new Map((ov.nodes || []).map(e => [e.id, e]));
+  const defs = { ...(ov.values || {}) };
+  const totals = {};
+  const keys = Object.keys(defs);
+  for (const k of keys) totals[k] = rollup(ix, id => entries.get(id)?.values?.[k], defs[k]);
+  const choices = keys.map(k => ({ key: k, label: defs[k].label, total: totals[k] }));
+  if (defs["lines-added"] && defs["lines-removed"]) {
+    const t = id => { const a = totals["lines-added"](id), r = totals["lines-removed"](id); return a == null && r == null ? null : (a || 0) + (r || 0); };
+    choices.unshift({ key: "lines-changed", label: "Lines changed", total: t });
+  }
+  return { ov, entries, defs, totals, choices };
+}
+
+// ================================================================ state
+let ix, overlays = [], metricTotals = {};
+const state = {
+  expanded: new Set(),
+  selected: null,             // {type: node|edge|group, id | a,b}
+  hover: null,
+  transitive: false,
+  overlay: null, overlayValue: null,
+  filters: { origins: new Set(["declared", "observed", "documented"]), scopes: new Set(["main"]), kinds: null, externals: false, allEdges: false },
+};
+const cardEls = new Map();
+let aggs = new Map();         // "a|b" -> aggregated visible edge
+let drawn = [];               // [{agg, cls}]
+
+const content = $("#content"), panel = $("#panel"), tip = $("#tip");
+
+// ================================================================ layout
+const visibleNode = id => { const n = ix.nodes.get(id); return !(n.external && !state.filters.externals); };
+const visibleKids = id => (ix.children.get(id) || []).filter(visibleNode);
+/** The edges the layout follows: those of the build and the code, main scope. */
+const layoutEdges = () => ix.edges.filter(e => e.scope === "main" && e.origin !== "documented");
+
+/** Rank of each id among ids by the edges between them: 0 = depends on none of them.
+ *  The members of a cycle get the same rank. */
+function ranks(ids) {
+  const set = new Set(ids), out = new Map(ids.map(i => [i, new Set()]));
+  const repIn = id => ix.ancestors(id).find(x => set.has(x));
+  for (const e of layoutEdges()) {
+    const a = repIn(e.from), b = repIn(e.to);
+    if (a && b && a !== b) out.get(a).add(b);
+  }
+  // Tarjan: strongly connected components
+  let index = 0;
+  const idx = new Map(), low = new Map(), stack = [], onStack = new Set(), comp = new Map();
+  const strong = v => {
+    idx.set(v, index); low.set(v, index); index++; stack.push(v); onStack.add(v);
+    for (const w of out.get(v)) {
+      if (!idx.has(w)) { strong(w); low.set(v, Math.min(low.get(v), low.get(w))); }
+      else if (onStack.has(w)) low.set(v, Math.min(low.get(v), idx.get(w)));
+    }
+    if (low.get(v) === idx.get(v)) {
+      let w;
+      do { w = stack.pop(); onStack.delete(w); comp.set(w, v); } while (w !== v);
+    }
+  };
+  ids.forEach(v => { if (!idx.has(v)) strong(v); });
+  const compOut = new Map();
+  for (const [v, targets] of out) for (const w of targets) {
+    const cv = comp.get(v), cw = comp.get(w);
+    if (cv === cw) continue;
+    if (!compOut.has(cv)) compOut.set(cv, new Set());
+    compOut.get(cv).add(cw);
+  }
+  const cr = new Map();
+  const crank = c => {
+    if (cr.has(c)) return cr.get(c);
+    let r = 0;
+    for (const t of compOut.get(c) || []) r = Math.max(r, crank(t) + 1);
+    cr.set(c, r);
+    return r;
+  };
+  return new Map(ids.map(i => [i, crank(comp.get(i))]));
+}
+
+function sortWithin(ids) {
+  const r = ranks(ids);
+  return [...ids].sort((a, b) => {
+    const na = ix.nodes.get(a), nb = ix.nodes.get(b);
+    return (na.order ?? Infinity) - (nb.order ?? Infinity) || r.get(a) - r.get(b) || na.name.localeCompare(nb.name);
+  });
+}
+
+function bands(ids) {
+  if (ids.some(id => ix.nodes.get(id).group)) {
+    const by = new Map();
+    for (const id of ids) {
+      const g = ix.nodes.get(id).group || "";
+      if (!by.has(g)) by.set(g, []);
+      by.get(g).push(id);
+    }
+    const order = [...ix.groups.values()].sort((a, b) => (b.tier ?? 0) - (a.tier ?? 0) || a._i - b._i);
+    const out = order.filter(g => by.has(g.id)).map(g => ({ group: g, ids: sortWithin(by.get(g.id)) }));
+    if (by.has("")) out.push({ group: { id: "", label: "Other" }, ids: sortWithin(by.get("")) });
+    for (const [g, m] of by) if (g && !ix.groups.has(g)) out.push({ group: { id: g, label: g }, ids: sortWithin(m) });
+    return out;
+  }
+  const hasTier = ids.some(id => ix.nodes.get(id).tier != null);
+  const r = hasTier ? null : ranks(ids);
+  const level = id => hasTier ? (ix.nodes.get(id).tier ?? 0) : r.get(id);
+  const by = new Map();
+  for (const id of ids) { const l = level(id); if (!by.has(l)) by.set(l, []); by.get(l).push(id); }
+  return [...by.keys()].sort((a, b) => b - a).map(l => ({ ids: sortWithin(by.get(l)) }));
+}
+
+// ================================================================ render cards
+function render() {
+  cardEls.clear();
+  content.replaceChildren();
+  const svg = s("svg", { id: "edges" });
+  content.append(svg, renderLevel(ix.roots.filter(visibleNode), 0));
+  // a selected node hidden by collapsing passes the selection to its visible ancestor
+  const sel = state.selected;
+  if (sel?.type === "node" && !cardEls.has(sel.id)) {
+    const r = rep(sel.id);
+    state.selected = r ? { type: "node", id: r } : null;
+    writeHash();
+    renderPanel();
+  }
+  scheduleRefresh();
+}
+
+function renderLevel(ids, depth) {
+  const wrap = h("div", { class: depth ? "level nested" : "level top" });
+  for (const band of bands(ids)) {
+    const sel = state.selected?.type === "group" && band.group && state.selected.id === band.group.id;
+    const sec = h("section", { class: "band" + (sel ? " sel" : "") });
+    if (band.group && depth === 0) {
+      sec.append(h("div", { class: "band-head", onclick: () => select({ type: "group", id: band.group.id }) },
+        h("span", { class: "band-title" }, band.group.label),
+        band.group.summary && h("span", { class: "band-sum" }, band.group.summary)));
+    }
+    sec.append(h("div", { class: "band-grid" }, band.ids.map(id => renderCard(id, depth))));
+    wrap.append(sec);
+  }
+  return wrap;
+}
+
+function overlayInfo(id) {
+  if (!state.overlay) return null;
+  const o = overlays.find(x => x.ov.id === state.overlay);
+  const choice = o.choices.find(c => c.key === state.overlayValue) || o.choices[0];
+  if (!choice) return null;
+  return { o, choice, value: choice.total(id), max: Math.max(1, ...ix.roots.map(r => choice.total(r) || 0)) };
+}
+
+function renderCard(id, depth) {
+  const n = ix.nodes.get(id);
+  const kids = visibleKids(id);
+  const expanded = state.expanded.has(id) && kids.length > 0;
+  const cls = ["card", `k-${n.kind}`, depth ? "k-nested" : "", n.status ? `st-${n.status}` : "", n.external ? "external" : "", expanded ? "expanded" : ""];
+  const badges = [];
+  if (n.status && n.status !== "active") badges.push(h("span", { class: "badge", style: `color:${n.status === "planned" ? "var(--accent)" : n.status === "deprecated" ? "var(--c-bad)" : "var(--c-in)"}` }, n.status));
+  for (const t of n.tags || []) badges.push(h("span", { class: "badge", style: `color:${tagColor(t)}` }, t));
+  const meta = [];
+  const keys = Object.keys(ix.model.metrics || {});
+  for (const k of keys.slice(0, 2)) {
+    const v = metricTotals[k](id);
+    if (v) meta.push(h("span", { title: ix.model.metrics[k].label }, `${fmt(v)} ${shortLabel(ix.model.metrics[k])}`));
+  }
+  const oi = overlayInfo(id);
+  let style = "";
+  if (oi) {
+    if (oi.value) {
+      cls.push("ov-hot");
+      const rootMax = depth ? Math.max(1, ...siblingsOf(id).map(x => oi.choice.total(x) || 0)) : oi.max;
+      style = `--heat:${(Math.log1p(oi.value) / Math.log1p(rootMax)).toFixed(3)}`;
+      meta.push(ovBadge(oi, id));
+    } else cls.push("ov-cold");
+  }
+  const card = h("div", { class: cls.filter(Boolean).join(" "), "data-id": id, tabindex: 0, style },
+    h("div", { class: "card-main" },
+      h("div", { class: "card-head" },
+        kids.length ? h("button", { class: "chev", title: "Expand (e)", "data-chev": "1" },
+          h("span", { html: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m9 6 6 6-6 6"/></svg>' })) : null,
+        h("span", { class: "card-name", title: n.id }, n.name), badges),
+      n.summary && (depth === 0 || !expanded) ? h("div", { class: "card-sum" }, n.summary) : null,
+      meta.length ? h("div", { class: "card-meta" }, meta) : null),
+    expanded ? h("div", { class: "card-body" }, renderLevel(kids, depth + 1)) : null);
+  cardEls.set(id, card);
+  return card;
+}
+
+function siblingsOf(id) {
+  const p = ix.nodes.get(id).parent;
+  return p ? visibleKids(p) : ix.roots.filter(visibleNode);
+}
+function ovBadge(oi, id) {
+  if (oi.choice.key === "lines-changed") {
+    const a = oi.o.totals["lines-added"](id) || 0, r = oi.o.totals["lines-removed"](id) || 0;
+    return h("span", { class: "ov-val" }, h("span", { class: "ov-add" }, "+" + fmt(a)), h("span", { class: "ov-del" }, "−" + fmt(r)));
+  }
+  return h("span", { class: "ov-val ov-n" }, `${fmt(oi.value)} ${oi.choice.label.toLowerCase()}`);
+}
+const shortLabel = d => d.unit || d.label.toLowerCase();
+const TAG_COLORS = ["#60a5fa", "#34d399", "#f472b6", "#a78bfa", "#fbbf24", "#22d3ee", "#fb7185", "#a3e635"];
+function tagColor(t) { let x = 0; for (const c of t) x = (x * 31 + c.charCodeAt(0)) >>> 0; return TAG_COLORS[x % TAG_COLORS.length]; }
+
+// ================================================================ edges
+function edgePasses(e) {
+  const f = state.filters;
+  return f.origins.has(e.origin) && f.scopes.has(e.scope) && (!f.kinds || f.kinds.has(e.kind));
+}
+/** Deepest rendered ancestor-or-self. */
+const rep = id => ix.ancestors(id).find(a => cardEls.has(a));
+
+function aggregate() {
+  aggs = new Map();
+  for (const e of ix.edges) {
+    if (!edgePasses(e)) continue;
+    const a = rep(e.from), b = rep(e.to);
+    if (!a || !b || a === b || ix.isUnder(a, b) || ix.isUnder(b, a)) continue;
+    // a used declaration is shown by the observed edges inside an expanded node
+    if (e.origin === "declared" && e._used && (cardEls.get(a).classList.contains("expanded") || cardEls.get(b).classList.contains("expanded"))) continue;
+    const key = a + "|" + b;
+    let g = aggs.get(key);
+    if (!g) aggs.set(key, g = { key, a, b, edges: [], weight: 0, origins: new Set(), kinds: new Set(), scopes: new Set(), violation: null, undeclared: false });
+    g.edges.push(e);
+    g.weight += e.weight || 0;
+    g.origins.add(e.origin); g.kinds.add(e.kind); g.scopes.add(e.scope);
+    if (e._undeclared) g.undeclared = true;
+    for (const v of e._violations) g.violation = worse(g.violation, v.status);
+  }
+  for (const g of aggs.values()) {
+    g.unused = g.edges.every(e => e.origin === "declared" && !e._used) && ix.edges.some(e => e.origin === "observed");
+    g.documented = g.edges.every(e => e.origin === "documented");
+  }
+}
+const worse = (a, b) => { const r = { new: 3, known: 2, accepted: 1 }; return !a || r[b] > r[a] ? b : a; };
+
+function selectionScope() {
+  const sel = state.selected || (state.hover ? { type: "node", id: state.hover } : null);
+  if (!sel) return null;
+  if (sel.type === "node") return { kind: "node", inside: id => ix.isUnder(id, sel.id), sel };
+  if (sel.type === "group") return { kind: "node", inside: id => ix.ancestors(id).some(a => ix.nodes.get(a).group === sel.id && !ix.nodes.get(a).parent), sel };
+  if (sel.type === "edge") return { kind: "edge", sel };
+  return null;
+}
+
+function classify() {
+  drawn = [];
+  const sc = selectionScope();
+  const related = new Map(); // id -> Set(out|in)
+  const mark = (id, c) => { if (!related.has(id)) related.set(id, new Set()); related.get(id).add(c); };
+  if (!sc) {
+    if (state.filters.allEdges) for (const g of aggs.values()) drawn.push({ g, cls: "" });
+  } else if (sc.kind === "edge") {
+    for (const g of aggs.values()) {
+      if (g.key === sc.sel.a + "|" + sc.sel.b) { drawn.push({ g, cls: "focus" }); mark(g.a, "out"); mark(g.b, "in"); }
+      else if (state.filters.allEdges) drawn.push({ g, cls: "" });
+    }
+  } else {
+    const inside = sc.inside;
+    const outs = [], ins = [], inner = [];
+    for (const g of aggs.values()) {
+      const ia = inside(g.a), ib = inside(g.b);
+      if (ia && !ib) outs.push(g); else if (!ia && ib) ins.push(g); else if (ia && ib) inner.push(g);
+    }
+    let tOut = [], tIn = [];
+    if (state.transitive) {
+      const walk = (start, fwd) => {
+        const seen = new Set(start.map(g => fwd ? g.b : g.a)), res = [], queue = [...seen];
+        while (queue.length) {
+          const x = queue.shift();
+          for (const g of aggs.values()) {
+            const from = fwd ? g.a : g.b, to = fwd ? g.b : g.a;
+            if (from === x && !inside(to)) { res.push(g); if (!seen.has(to)) { seen.add(to); queue.push(to); } }
+          }
+        }
+        return res;
+      };
+      tOut = walk(outs, true); tIn = walk(ins, false);
+    }
+    const drawnKeys = new Set();
+    const add = (g, cls) => { if (!drawnKeys.has(g.key)) { drawnKeys.add(g.key); drawn.push({ g, cls }); } };
+    const lit = new Set([...outs, ...ins, ...inner, ...tOut, ...tIn]);
+    if (state.filters.allEdges) for (const g of aggs.values()) if (!lit.has(g)) add(g, "");
+    tOut.forEach(g => { add(g, "out trans"); mark(g.b, "out"); });
+    tIn.forEach(g => { add(g, "in trans"); mark(g.a, "in"); });
+    inner.forEach(g => add(g, "inner"));
+    outs.forEach(g => { add(g, "out"); mark(g.b, "out"); });
+    ins.forEach(g => { add(g, "in"); mark(g.a, "in"); });
+  }
+  // faint ones below the highlighted ones
+  drawn.sort((x, y) => (x.cls ? 1 : 0) - (y.cls ? 1 : 0));
+  return { sc, related };
+}
+
+function applyClasses({ sc, related }) {
+  const sel = state.selected;
+  const context = new Set();
+  for (const id of related.keys()) ix.ancestors(id).forEach(a => context.add(a));
+  if (sel?.type === "node") ix.ancestors(sel.id).forEach(a => context.add(a));
+  for (const [id, el] of cardEls) {
+    el.classList.toggle("sel", sel?.type === "node" && sel.id === id);
+    const r = related.get(id);
+    el.classList.toggle("r-out", !!r && r.has("out") && !(sel?.type === "node" && sel.id === id));
+    el.classList.toggle("r-in", !!r && r.has("in") && !(sel?.type === "node" && sel.id === id));
+    let dim = false;
+    if (sel && sc) {
+      const inside = sc.kind === "node" ? sc.inside(id) : false;
+      dim = !inside && !context.has(id) && !(sel.type === "node" && ix.isUnder(sel.id, id));
+    }
+    el.classList.toggle("dim", dim);
+  }
+  for (const b of content.querySelectorAll(".band")) b.classList.remove("sel");
+}
+
+// ---------------------------------------------------------------- geometry
+function drawEdges() {
+  const svg = $("#edges");
+  if (!svg) return;
+  const base = content.getBoundingClientRect();
+  svg.setAttribute("width", content.scrollWidth);
+  svg.setAttribute("height", content.scrollHeight);
+  svg.replaceChildren();
+  const defs = s("defs");
+  for (const c of ["edge", "out", "in", "inner", "focus", "bad"]) {
+    const m = s("marker", { id: `ah-${c}`, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse", markerUnits: "userSpaceOnUse" });
+    m.append(s("path", { d: "M0,1 L10,5 L0,9 z", class: `arrow-${c}` }));
+    defs.append(m);
+  }
+  svg.append(defs);
+  const rect = id => { const r = cardEls.get(id).getBoundingClientRect(); return { l: r.left - base.left, t: r.top - base.top, r: r.right - base.left, b: r.bottom - base.top, w: r.width, h: r.height }; };
+  const rects = new Map();
+  const R = id => rects.get(id) || (rects.set(id, rect(id)), rects.get(id));
+
+  // sides and ports
+  const plans = drawn.map(d => {
+    const A = R(d.g.a), B = R(d.g.b);
+    let sa, sb;
+    if (B.t >= A.b - 4) { sa = "b"; sb = "t"; }
+    else if (B.b <= A.t + 4) { sa = "t"; sb = "b"; }
+    else { sa = "t"; sb = "t"; }
+    return { d, A, B, sa, sb };
+  });
+  const ports = new Map();
+  const port = (id, side, otherX, plan, end) => {
+    const k = id + side;
+    if (!ports.has(k)) ports.set(k, []);
+    ports.get(k).push({ otherX, plan, end });
+  };
+  for (const p of plans) {
+    port(p.d.g.a, p.sa, (p.B.l + p.B.r) / 2, p, "a");
+    port(p.d.g.b, p.sb, (p.A.l + p.A.r) / 2, p, "b");
+  }
+  for (const [k, list] of ports) {
+    const id = k.slice(0, -1);
+    const r = R(id);
+    list.sort((x, y) => x.otherX - y.otherX);
+    const span = Math.min(r.w * 0.7, list.length * 14);
+    list.forEach((p, i) => {
+      const x = (r.l + r.r) / 2 - span / 2 + (list.length === 1 ? span / 2 : span * i / (list.length - 1));
+      p.plan[p.end + "x"] = x;
+    });
+  }
+  const faint = s("g"), strong = s("g");
+  svg.append(faint, strong);
+  for (const p of plans) {
+    const { d, A, B, sa, sb } = p;
+    const x1 = p.ax, x2 = p.bx;
+    const y1 = sa === "b" ? A.b : A.t, y2 = sb === "t" ? B.t : B.b;
+    let path;
+    if (sa === "b") { const dy = Math.max(28, (y2 - y1) * 0.45); path = `M${x1},${y1} C${x1},${y1 + dy} ${x2},${y2 - dy} ${x2},${y2 - 1}`; }
+    else if (sa === "t" && sb === "b") { const dy = Math.max(28, (y1 - y2) * 0.45); path = `M${x1},${y1} C${x1},${y1 - dy} ${x2},${y2 + dy} ${x2},${y2 + 1}`; }
+    else { const lift = 26 + Math.min(70, Math.abs(x2 - x1) * 0.12); const top = Math.min(y1, y2) - lift; path = `M${x1},${y1} C${x1},${top} ${x2},${top} ${x2},${y2 - 1}`; }
+    const g = d.g;
+    const bad = g.violation === "new" || g.violation === "known";
+    const cls = ["edge", d.cls, bad && d.cls ? "bad" : "", g.unused ? "dashed" : "", g.documented ? "dotted" : ""].filter(Boolean).join(" ");
+    const width = d.cls ? Math.min(4, 1.3 + Math.log2(1 + (g.weight || 1)) * 0.45) : 1.1;
+    const arrow = !d.cls ? "edge" : bad ? "bad" : d.cls.split(" ")[0];
+    const vis = s("path", { d: path, class: cls, "stroke-width": width.toFixed(2), "marker-end": `url(#ah-${arrow})` });
+    const hit = s("path", { d: path, class: "hit", "data-key": g.key });
+    (d.cls ? strong : faint).append(vis, hit);
+    hit.addEventListener("mouseenter", ev => { vis.classList.add("hover"); showTip(ev, edgeTip(g)); });
+    hit.addEventListener("mousemove", moveTip);
+    hit.addEventListener("mouseleave", () => { vis.classList.remove("hover"); hideTip(); });
+    hit.addEventListener("click", ev => { ev.stopPropagation(); select({ type: "edge", a: g.a, b: g.b }); });
+  }
+}
+
+let raf = 0, panelPending = false;
+function scheduleRefresh() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    aggregate(); applyClasses(classify()); drawEdges(); markBands();
+    if (panelPending) { panelPending = false; renderPanelNow(); }
+  });
+}
+/** The panel lists the visible edges, so it is rendered after they are computed. */
+function renderPanel() { panelPending = true; scheduleRefresh(); }
+function markBands() {
+  if (state.selected?.type !== "group") return;
+  for (const head of content.querySelectorAll(".band-head")) {
+    const label = head.querySelector(".band-title").textContent;
+    head.parentElement.classList.toggle("sel", label === ix.groups.get(state.selected.id)?.label);
+  }
+}
+
+// ================================================================ tooltip
+function showTip(ev, html) { tip.innerHTML = html; tip.style.display = "block"; moveTip(ev); }
+function moveTip(ev) {
+  const w = tip.offsetWidth, hgt = tip.offsetHeight;
+  tip.style.left = Math.min(ev.clientX + 14, innerWidth - w - 8) + "px";
+  tip.style.top = Math.min(ev.clientY + 14, innerHeight - hgt - 8) + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+function edgeTip(g) {
+  const kinds = [...g.kinds].map(k => ix.model.kinds.edges?.[k]?.label || k).join(", ");
+  const bits = [kinds, [...g.origins].join(" + ")];
+  if (g.weight) bits.push(`${g.weight} class ${g.weight === 1 ? "dependency" : "dependencies"}`);
+  if (g.unused) bits.push("declared, not used");
+  if (g.undeclared) bits.push("partly undeclared");
+  if (g.violation) bits.push(`violation (${g.violation})`);
+  return `<div class="t-title">${esc(label(g.a))} → ${esc(label(g.b))}</div><div class="t-sub">${esc(bits.join(" · "))}</div>`;
+}
+const label = id => { const n = ix.nodes.get(id); return n.parent ? id : n.name; };
+
+// ================================================================ selection, expansion
+function select(sel) {
+  state.selected = sel;
+  state.hover = null;
+  if (sel?.type === "node") reveal(sel.id, false);
+  writeHash();
+  scheduleRefresh();
+  renderPanel();
+}
+function sameSel(a, b) { return a && b && a.type === b.type && a.id === b.id && a.a === b.a && a.b === b.b; }
+
+function reveal(id, scroll = true) {
+  let changed = false;
+  for (const a of ix.ancestors(id).slice(1)) if (!state.expanded.has(a)) { state.expanded.add(a); changed = true; }
+  if (ix.nodes.get(id).external && !state.filters.externals) { state.filters.externals = true; changed = true; renderFilters(); }
+  if (changed) render();
+  if (scroll) requestAnimationFrame(() => cardEls.get(id)?.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" }));
+}
+function toggle(id) {
+  if (state.expanded.has(id)) {
+    state.expanded.delete(id);
+    for (const x of [...state.expanded]) if (ix.isUnder(x, id)) state.expanded.delete(x);
+  } else state.expanded.add(id);
+  writeHash();
+  render();
+}
+
+content.addEventListener("click", ev => {
+  const card = ev.target.closest(".card");
+  if (!card) { if (!ev.target.closest(".band-head")) select(null); return; }
+  const id = card.dataset.id;
+  if (ev.target.closest("[data-chev]")) { toggle(id); return; }
+  if (!ev.target.closest(".card-main")) return;
+  select(sameSel(state.selected, { type: "node", id }) ? null : { type: "node", id });
+});
+content.addEventListener("dblclick", ev => {
+  const card = ev.target.closest(".card");
+  if (card && ev.target.closest(".card-main") && visibleKids(card.dataset.id).length) toggle(card.dataset.id);
+});
+content.addEventListener("mouseover", ev => {
+  const card = ev.target.closest(".card-main")?.parentElement;
+  const id = card?.dataset.id || null;
+  if (state.selected || id === state.hover) return;
+  state.hover = id;
+  scheduleRefresh();
+});
+content.addEventListener("mouseleave", () => { if (state.hover) { state.hover = null; scheduleRefresh(); } });
+content.addEventListener("keydown", ev => {
+  const card = ev.target.closest(".card");
+  if (card && ev.key === "Enter") select({ type: "node", id: card.dataset.id });
+});
+
+// ================================================================ panel
+function renderPanelNow() {
+  const sel = state.selected;
+  let body;
+  if (!sel) body = systemPanel();
+  else if (sel.type === "node" && ix.nodes.has(sel.id)) body = nodePanel(sel.id);
+  else if (sel.type === "edge") body = edgePanel(sel.a, sel.b);
+  else if (sel.type === "group") body = groupPanel(sel.id);
+  else body = systemPanel();
+  panel.replaceChildren(h("div", { class: "p" }, body));
+  panel.scrollTop = 0;
+}
+const sec = (title, count, ...kids) => h("div", { class: "sec" }, h("h3", {}, title, count != null ? h("span", { class: "count" }, String(count)) : null), kids);
+const pill = (text, style) => h("span", { class: "chip", style }, text);
+function linkEl(l) {
+  if (isAbsolute(l.href)) return h("a", { class: "lnk", href: l.href, target: "_blank", rel: "noopener" }, l.label);
+  return h("button", { class: "copy", title: "Copy the path", onclick: () => copy(l.href) }, `${l.label} · ${l.href}`);
+}
+function copy(t) { navigator.clipboard?.writeText(t); }
+function nodeRow(id, extra, color) {
+  const n = ix.nodes.get(id);
+  const parent = n.parent ? n.parent + "/" : "";
+  return h("div", { class: "row", onclick: () => select({ type: "node", id }) },
+    color ? h("span", { class: "dot", style: `background:${color}` }) : null,
+    h("span", { class: "name" }, parent ? h("span", { class: "path" }, parent) : null, n.name),
+    extra ? h("span", { class: "w" }, extra) : null);
+}
+function edgeRow(g, otherId, color) {
+  const tags = [];
+  if (g.violation) tags.push(h("span", { class: "tag " + (g.violation === "accepted" ? "warn" : "bad") }, "rule"));
+  if (g.unused) tags.push(h("span", { class: "tag warn" }, "unused"));
+  if (g.undeclared) tags.push(h("span", { class: "tag warn" }, "undeclared"));
+  if (g.documented) tags.push(h("span", { class: "tag" }, "doc"));
+  const row = nodeRow(otherId, [tags, g.weight ? String(g.weight) : "decl"], color);
+  row.onclick = () => select({ type: "edge", a: g.a, b: g.b });
+  row.title = [...g.kinds].join(", ") + " · " + [...g.origins].join(" + ");
+  return row;
+}
+function metricsBlock(id) {
+  const defs = ix.model.metrics || {};
+  const items = Object.entries(defs).map(([k, d]) => {
+    const total = metricTotals[k](id);
+    if (total == null) return null;
+    const own = ix.nodes.get(id).metrics?.[k];
+    return h("div", { class: "metric", title: d.description || "" }, h("b", {}, fmt(total)), h("span", {}, d.label + (own != null && own !== total ? ` · ${fmt(own)} own` : "")));
+  }).filter(Boolean);
+  return items.length ? sec("Metrics", null, h("div", { class: "metrics" }, items)) : null;
+}
+function overlayBlock(id) {
+  if (!state.overlay) return null;
+  const o = overlays.find(x => x.ov.id === state.overlay);
+  const ids = [...o.entries.keys()].filter(e => ix.nodes.has(e) ? ix.isUnder(e, id) : false);
+  if (!ids.length) return sec(o.ov.label, null, h("div", { class: "note" }, "No entries."));
+  const vals = Object.entries(o.defs).map(([k, d]) => h("div", { class: "metric" }, h("b", {}, fmt(o.totals[k](id))), h("span", {}, d.label)));
+  const files = [];
+  let omitted = 0;
+  for (const e of ids.map(x => o.entries.get(x))) {
+    for (const it of e.items || []) files.push(fileRow(it));
+    omitted += e.itemsOmitted || 0;
+  }
+  return sec(o.ov.label, null, h("div", { class: "metrics" }, vals),
+    h("div", { class: "rows files", style: "margin-top:8px" }, files.slice(0, 40)),
+    files.length > 40 || omitted ? h("div", { class: "note" }, `${Math.max(0, files.length - 40) + omitted} more`) : null);
+}
+function fileRow(it) {
+  const v = it.values || {};
+  const add = v["lines-added"], del = v["lines-removed"];
+  return h("div", { class: "row", title: it.path || "" },
+    h("span", { class: `tag st-${it.status || "modified"}` }, (it.status || "mod").slice(0, 3)),
+    h("span", { class: "name" }, it.label),
+    h("span", { class: "w" }, add != null ? h("span", { class: "ov-add" }, "+" + add) : null, del != null ? h("span", { class: "ov-del" }, "−" + del) : null));
+}
+
+function nodePanel(id) {
+  const n = ix.nodes.get(id);
+  const kind = ix.model.kinds.nodes[n.kind]?.label || n.kind;
+  const crumbs = ix.ancestors(id).slice(1).reverse();
+  const group = n.group && ix.groups.get(n.group);
+  const outs = [], ins = [], inner = [];
+  for (const g of aggs.values()) {
+    const ia = ix.isUnder(g.a, id), ib = ix.isUnder(g.b, id);
+    if (ia && !ib) outs.push(g); else if (!ia && ib) ins.push(g);
+  }
+  outs.sort((x, y) => y.weight - x.weight || x.b.localeCompare(y.b));
+  ins.sort((x, y) => y.weight - x.weight || x.a.localeCompare(y.a));
+  const viol = ix.edges.filter(e => e._violations.length && (ix.isUnder(e.from, id) || ix.isUnder(e.to, id)));
+  const kids = ix.children.get(id) || [];
+  return [
+    crumbs.length ? h("div", { class: "crumbs" }, crumbs.map((c, i) => [h("a", { onclick: () => select({ type: "node", id: c }) }, ix.nodes.get(c).name), " / "])) : null,
+    h("h2", {}, n.name),
+    h("div", { class: "pills" },
+      pill(kind),
+      group ? h("span", { class: "chip", style: "cursor:pointer", onclick: () => select({ type: "group", id: group.id }) }, group.label) : null,
+      n.status && n.status !== "active" ? pill(n.status, "color:var(--c-in)") : null,
+      n.external ? pill("external") : null,
+      (n.tags || []).map(t => pill(t, `color:${tagColor(t)}`)),
+      kids.length ? h("button", { class: "chip", style: "border:0;cursor:pointer", onclick: () => toggle(id) }, state.expanded.has(id) ? "Collapse" : `Expand (${kids.length})`) : null),
+    n.summary ? h("p", { class: "lead" }, n.summary) : null,
+    metricsBlock(id),
+    overlayBlock(id),
+    sec("Depends on", outs.length, outs.length ? h("div", { class: "rows" }, outs.map(g => edgeRow(g, g.b, "var(--c-out)"))) : h("div", { class: "note" }, "Nothing visible with the current filters.")),
+    sec("Used by", ins.length, ins.length ? h("div", { class: "rows" }, ins.map(g => edgeRow(g, g.a, "var(--c-in)"))) : h("div", { class: "note" }, "Nothing visible with the current filters.")),
+    viol.length ? sec("Violations", viol.length, violationRows(viol)) : null,
+    n.description ? sec("Description", null, h("div", { class: "md", html: md(n.description) })) : null,
+    kids.length && !state.expanded.has(id) ? sec("Contains", kids.length, h("div", { class: "rows" }, kids.map(k => nodeRow(k, metricTotals.classes ? fmt(metricTotals.classes(k)) : null)))) : null,
+    n.links?.length ? sec("Links", null, h("div", { class: "rows", style: "gap:6px" }, n.links.map(linkEl))) : null,
+    attrs(n),
+  ];
+}
+function attrs(x) {
+  const a = x.attributes;
+  if (!a || !Object.keys(a).length) return null;
+  return sec("Attributes", null, h("dl", { class: "kv" }, Object.entries(a).map(([k, v]) => [h("dt", {}, k), h("dd", {}, typeof v === "object" ? JSON.stringify(v) : String(v))])));
+}
+function violationRows(edges) {
+  return h("div", { class: "rows" }, edges.flatMap(e => e._violations.map(v => {
+    const row = h("div", { class: "row", onclick: () => { reveal(e.from, false); reveal(e.to, false); select({ type: "edge", a: rep(e.from), b: rep(e.to) }); } },
+      h("span", { class: "tag " + (v.status === "accepted" ? "warn" : "bad") }, v.status),
+      h("span", { class: "name" }, `${e.from} → ${e.to}`));
+    row.title = v._rule?.summary || v.rule;
+    return row;
+  })));
+}
+
+function edgePanel(a, b) {
+  let g = aggs.get(a + "|" + b);
+  if (!ix.nodes.has(a) || !ix.nodes.has(b)) return systemPanel();
+  const all = g ? g.edges : ix.edges.filter(e => ix.isUnder(e.from, a) && ix.isUnder(e.to, b));
+  const byOrigin = ["declared", "observed", "documented"].map(o => all.filter(e => e.origin === o)).filter(x => x.length);
+  return [
+    h("div", { class: "crumbs" }, "dependency"),
+    h("h2", {}, h("a", { onclick: () => select({ type: "node", id: a }), style: "cursor:pointer" }, label(a))),
+    h("div", { style: "color:var(--muted);margin:2px 0" }, "↓ " + [...new Set(all.map(e => ix.model.kinds.edges?.[e.kind]?.label || e.kind))].join(", ")),
+    h("h2", {}, h("a", { onclick: () => select({ type: "node", id: b }), style: "cursor:pointer" }, label(b))),
+    g ? h("div", { class: "pills" },
+      g.weight ? pill(`${g.weight} class ${g.weight === 1 ? "dependency" : "dependencies"}`) : null,
+      [...g.origins].map(o => pill(o)), [...g.scopes].map(x => pill(x)),
+      g.unused ? pill("declared, not used", "color:var(--c-in)") : null,
+      g.undeclared ? pill("partly undeclared", "color:var(--c-in)") : null) : h("p", { class: "note" }, "Hidden by the current filters."),
+    all.some(e => e._violations.length) ? sec("Violations", null, all.flatMap(e => e._violations.map(v =>
+      h("div", { class: "ev" }, h("div", { class: "ev-head" }, h("span", { class: "tag " + (v.status === "accepted" ? "warn" : "bad") }, v.status), h("b", {}, v._rule?.summary || v.rule)),
+        h("div", { class: "note mono" }, `${e.from} → ${e.to}`), v.note ? h("div", { class: "md", html: md(v.note) }) : null,
+        v.links?.length ? h("div", {}, v.links.map(linkEl)) : null)))) : null,
+    byOrigin.map(list => sec(list[0].origin, list.length, list.slice(0, 60).map(edgeCard),
+      list.length > 60 ? h("div", { class: "note" }, `${list.length - 60} more`) : null)),
+  ];
+}
+function edgeCard(e) {
+  const pills = [h("span", { class: "tag" }, e.kind)];
+  if (e.scope !== "main") pills.push(h("span", { class: "tag" }, e.scope));
+  if (e.weight) pills.push(h("span", { class: "tag" }, `×${e.weight}`));
+  if (e.origin === "declared" && !e._used) pills.push(h("span", { class: "tag warn" }, "unused"));
+  if (e._undeclared) pills.push(h("span", { class: "tag warn" }, "undeclared"));
+  if (e.attributes?.configuration) pills.push(h("span", { class: "tag" }, e.attributes.configuration));
+  return h("div", { class: "ev" },
+    h("div", { class: "ev-head" }, h("span", { class: "mono", style: "font-size:11.5px" }, `${e.from} → ${e.to}`), pills),
+    e.summary ? h("div", { class: "note" }, e.summary) : null,
+    (e.evidence || []).map(x => h("div", { class: "ev-item" }, x.from.split(".").pop(), h("span", { class: "arrow" }, " → "), x.to.split(".").pop(),
+      x.detail ? h("span", { class: "arrow" }, ` (${x.detail})`) : null,
+      x.location ? h("span", { class: "loc", title: x.from + " → " + x.to }, `${x.location.path}${x.location.line ? ":" + x.location.line : ""}`) : null)),
+    e.evidenceOmitted ? h("div", { class: "note" }, `${e.evidenceOmitted} more`) : null,
+    e.links?.length ? h("div", {}, e.links.map(linkEl)) : null);
+}
+
+function groupPanel(gid) {
+  const g = ix.groups.get(gid);
+  if (!g) return systemPanel();
+  const members = ix.roots.filter(id => ix.nodes.get(id).group === gid);
+  return [
+    h("div", { class: "crumbs" }, "group"),
+    h("h2", {}, g.label),
+    g.summary ? h("p", { class: "lead" }, g.summary) : null,
+    g.description ? sec("Description", null, h("div", { class: "md", html: md(g.description) })) : null,
+    sec("Members", members.length, h("div", { class: "rows" }, sortWithin(members).map(id => nodeRow(id, metricTotals.classes ? fmt(metricTotals.classes(id)) : null)))),
+    g.links?.length ? sec("Links", null, g.links.map(linkEl)) : null,
+  ];
+}
+
+function systemPanel() {
+  const m = ix.model, sys = m.system, pv = sys.provenance || {};
+  const kindCounts = {};
+  for (const n of ix.nodes.values()) kindCounts[n.kind] = (kindCounts[n.kind] || 0) + 1;
+  const viol = ix.edges.filter(e => e._violations.length);
+  const unused = ix.edges.filter(e => e.origin === "declared" && !e._used && ix.edges.some(o => o.origin === "observed"));
+  const undeclared = ix.edges.filter(e => e._undeclared && e.scope === "main");
+  const o = state.overlay && overlays.find(x => x.ov.id === state.overlay);
+  return [
+    h("div", { class: "crumbs" }, "system"),
+    h("h2", {}, sys.name),
+    sys.summary ? h("p", { class: "lead" }, sys.summary) : null,
+    h("div", { class: "pills" }, pv.revision ? pill(pv.revision, "font-family:var(--mono)") : null, pv.branch ? pill(pv.branch) : null),
+    sec("Contents", null, h("div", { class: "metrics" },
+      Object.entries(kindCounts).map(([k, c]) => h("div", { class: "metric" }, h("b", {}, c), h("span", {}, m.kinds.nodes[k]?.label || k))),
+      h("div", { class: "metric" }, h("b", {}, ix.edges.length), h("span", {}, "Edges")))),
+    o ? sec(o.ov.label, null, overlaySummary(o)) : null,
+    viol.length ? sec("Violations", viol.reduce((a, e) => a + e._violations.length, 0), violationRows(viol)) : null,
+    (m.rules || []).length ? sec("Rules", m.rules.length, m.rules.map(r => h("div", { class: "ev" },
+      h("div", { class: "ev-head" }, h("b", {}, r.summary), h("span", { class: "tag" }, r.effect || "deny"),
+        h("span", { class: "tag" + (viol.some(e => e._violations.some(v => v.rule === r.id)) ? " bad" : "") },
+          `${viol.reduce((a, e) => a + e._violations.filter(v => v.rule === r.id).length, 0)} violations`)),
+      r.description ? h("div", { class: "md", html: md(r.description) }) : null))) : null,
+    unused.length ? sec("Declared, not used", unused.length, h("div", { class: "rows" }, unused.map(e =>
+      h("div", { class: "row", onclick: () => select({ type: "edge", a: rep(e.from) || e.from, b: rep(e.to) || e.to }) },
+        h("span", { class: "name" }, `${e.from} → ${e.to}`), h("span", { class: "w" }, e.scope !== "main" ? e.scope : ""))))) : null,
+    undeclared.length ? sec("Used, not declared", undeclared.length, h("div", { class: "rows" }, undeclared.slice(0, 50).map(e =>
+      h("div", { class: "row", onclick: () => { reveal(e.from, false); select({ type: "edge", a: rep(e.from), b: rep(e.to) }); } },
+        h("span", { class: "name" }, `${e.from} → ${e.to}`), h("span", { class: "w" }, String(e.weight || "")))))) : null,
+    sys.description ? sec("About", null, h("div", { class: "md", html: md(sys.description) })) : null,
+    sys.links?.length ? sec("Links", null, sys.links.map(linkEl)) : null,
+    sec("Keys", null, h("div", { class: "note", html: "<kbd>/</kbd> search · <kbd>e</kbd> expand · <kbd>t</kbd> transitive · <kbd>Esc</kbd> clear · double-click a node to expand it" })),
+  ];
+}
+function overlaySummary(o) {
+  const choice = o.choices.find(c => c.key === state.overlayValue) || o.choices[0];
+  const top = [...ix.nodes.keys()].filter(id => !ix.nodes.get(id).parent).map(id => [id, choice.total(id)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  const un = o.ov.unassigned;
+  return [
+    o.ov.summary ? h("div", { class: "note" }, o.ov.summary) : null,
+    h("div", { class: "rows", style: "margin-top:6px" }, top.map(([id, v]) => nodeRow(id, fmt(v), "var(--c-ov)"))),
+    un ? h("div", { style: "margin-top:10px" }, h("div", { class: "note" }, `Outside every node: ${Object.entries(un.values || {}).map(([k, v]) => `${fmt(v)} ${(o.defs[k]?.label || k).toLowerCase()}`).join(", ")}`),
+      h("div", { class: "rows files" }, (un.items || []).map(fileRow)), un.itemsOmitted ? h("div", { class: "note" }, `${un.itemsOmitted} more`) : null) : null,
+  ];
+}
+
+// ================================================================ toolbar
+function renderFilters() {
+  const f = state.filters;
+  const scopes = [...new Set(ix.edges.map(e => e.scope))];
+  const kinds = Object.entries(ix.model.kinds.edges || {});
+  const cb = (labelText, checked, onchange) => h("label", {}, h("input", { type: "checkbox", checked, onchange: ev => { onchange(ev.target.checked); writeHash(); } }), labelText);
+  const setToggle = (set, v) => on => { on ? set.add(v) : set.delete(v); scheduleRefresh(); renderPanel(); };
+  fill($("#filters"),
+    h("h4", {}, "Origin"),
+    ["declared", "observed", "documented"].filter(o => ix.edges.some(e => e.origin === o)).map(o => cb(o, f.origins.has(o), setToggle(f.origins, o))),
+    h("h4", {}, "Scope"), scopes.map(x => cb(x, f.scopes.has(x), setToggle(f.scopes, x))),
+    kinds.length > 1 ? [h("h4", {}, "Kind"), kinds.map(([k, d]) => cb(d.label, !f.kinds || f.kinds.has(k), on => {
+      f.kinds ||= new Set(kinds.map(x => x[0])); on ? f.kinds.add(k) : f.kinds.delete(k); scheduleRefresh(); renderPanel();
+    }))] : null,
+    h("h4", {}, "Show"),
+    cb("External nodes", f.externals, on => { f.externals = on; render(); renderPanel(); }),
+    cb("All edges, faint", f.allEdges, on => { f.allEdges = on; scheduleRefresh(); }));
+}
+
+function initToolbar() {
+  const sys = ix.model.system;
+  $("#sys-name").textContent = sys.name;
+  document.title = `${sys.name} · archmap`;
+  const rev = sys.provenance?.revision;
+  $("#sys-rev").textContent = rev || "";
+  $("#sys-rev").hidden = !rev;
+  $(".brand").style.cursor = "pointer";
+  $(".brand").onclick = () => select(null);
+
+  const ovSel = $("#overlay"), valSel = $("#overlay-value");
+  fill(ovSel, h("option", { value: "" }, "No overlay"), overlays.map(o => h("option", { value: o.ov.id }, o.ov.label)));
+  ovSel.hidden = !overlays.length;
+  const syncValues = () => {
+    const o = overlays.find(x => x.ov.id === state.overlay);
+    valSel.hidden = !o || o.choices.length < 2;
+    if (o) {
+      fill(valSel, o.choices.map(c => h("option", { value: c.key }, c.label)));
+      if (!o.choices.some(c => c.key === state.overlayValue)) state.overlayValue = o.choices[0]?.key;
+      valSel.value = state.overlayValue;
+    }
+    ovSel.classList.toggle("on", !!o);
+  };
+  ovSel.onchange = () => { state.overlay = ovSel.value || null; syncValues(); writeHash(); render(); renderPanel(); };
+  valSel.onchange = () => { state.overlayValue = valSel.value; writeHash(); render(); renderPanel(); };
+  ovSel.value = state.overlay || "";
+  syncValues();
+
+  const trans = $("#b-trans");
+  const syncTrans = () => trans.classList.toggle("on", state.transitive);
+  trans.onclick = () => { state.transitive = !state.transitive; syncTrans(); writeHash(); scheduleRefresh(); };
+  syncTrans();
+  const pop = $("#filters");
+  $("#b-filter").onclick = ev => { ev.stopPropagation(); pop.classList.toggle("open"); $("#b-filter").classList.toggle("on", pop.classList.contains("open")); };
+  document.addEventListener("click", ev => { if (!pop.contains(ev.target) && ev.target !== $("#b-filter")) { pop.classList.remove("open"); $("#b-filter").classList.remove("on"); } });
+  $("#b-expand").onclick = () => {
+    for (const id of [...cardEls.keys()]) if (visibleKids(id).length) state.expanded.add(id);
+    writeHash(); render(); renderPanel();
+  };
+  $("#b-collapse").onclick = () => { state.expanded.clear(); writeHash(); render(); renderPanel(); };
+  $("#b-theme").onclick = () => {
+    const t = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("archmap-theme", t); } catch (e) { /* file:// may forbid it */ }
+    scheduleRefresh();
+  };
+  $("#b-panel").onclick = () => { document.body.classList.toggle("panel-hidden"); scheduleRefresh(); };
+  renderFilters();
+  initSearch();
+}
+
+function initSearch() {
+  const q = $("#q"), res = $("#results");
+  let active = 0, hits = [];
+  const run = () => {
+    const t = q.value.trim().toLowerCase();
+    for (const el of cardEls.values()) el.classList.remove("match");
+    if (!t) { res.classList.remove("open"); return; }
+    hits = [...ix.nodes.values()].filter(n => n.id.toLowerCase().includes(t) || n.name.toLowerCase().includes(t) || (n.summary || "").toLowerCase().includes(t))
+      .sort((a, b) => (b.name.toLowerCase() === t) - (a.name.toLowerCase() === t) || (b.name.toLowerCase().startsWith(t)) - (a.name.toLowerCase().startsWith(t)) || ix.depth(a.id) - ix.depth(b.id))
+      .slice(0, 14);
+    for (const n of hits) cardEls.get(n.id)?.classList.add("match");
+    active = 0;
+    res.replaceChildren(...hits.map((n, i) => h("button", { class: i === active ? "active" : "", onmousedown: ev => { ev.preventDefault(); pick(n.id); } },
+      h("span", { class: "mono" }, n.name), h("span", { class: "r-path" }, n.parent ? n.id : ix.model.kinds.nodes[n.kind]?.label || n.kind))));
+    if (!hits.length) res.replaceChildren(h("div", { class: "note", style: "padding:8px" }, "Nothing found."));
+    res.classList.add("open");
+  };
+  const pick = id => { q.value = ""; run(); q.blur(); reveal(id); select({ type: "node", id }); };
+  q.addEventListener("input", run);
+  q.addEventListener("blur", () => setTimeout(() => res.classList.remove("open"), 100));
+  q.addEventListener("keydown", ev => {
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+      ev.preventDefault();
+      active = (active + (ev.key === "ArrowDown" ? 1 : hits.length - 1)) % Math.max(1, hits.length);
+      [...res.children].forEach((c, i) => c.classList.toggle("active", i === active));
+    } else if (ev.key === "Enter" && hits[active]) pick(hits[active].id);
+    else if (ev.key === "Escape") { q.value = ""; run(); q.blur(); }
+  });
+}
+
+document.addEventListener("keydown", ev => {
+  if (ev.target.matches?.("input, select, textarea")) return;
+  if (ev.key === "/") { ev.preventDefault(); $("#q").focus(); }
+  else if (ev.key === "Escape") select(null);
+  else if (ev.key === "e" && state.selected?.type === "node") toggle(state.selected.id);
+  else if (ev.key === "t") $("#b-trans").click();
+});
+
+// ================================================================ URL state
+function writeHash() {
+  const p = new URLSearchParams();
+  const sel = state.selected;
+  if (sel?.type === "node") p.set("node", sel.id);
+  if (sel?.type === "group") p.set("group", sel.id);
+  if (sel?.type === "edge") p.set("edge", sel.a + ">" + sel.b);
+  if (state.expanded.size) p.set("open", [...state.expanded].join(","));
+  if (state.overlay) p.set("overlay", state.overlay + (state.overlayValue ? ":" + state.overlayValue : ""));
+  if (state.transitive) p.set("transitive", "1");
+  if (state.filters.externals) p.set("externals", "1");
+  if (state.filters.allEdges) p.set("edges", "all");
+  if (state.filters.scopes.size !== 1 || !state.filters.scopes.has("main")) p.set("scopes", [...state.filters.scopes].join(","));
+  const hash = p.toString().replace(/%2F/g, "/").replace(/%2C/g, ",").replace(/%3A/g, ":").replace(/%3E/g, ">");
+  history.replaceState(null, "", hash ? "#" + hash : location.pathname + location.search);
+}
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  for (const id of (p.get("open") || "").split(",")) if (ix.nodes.has(id)) state.expanded.add(id);
+  if (p.get("overlay")) { const [o, v] = p.get("overlay").split(":"); if (overlays.some(x => x.ov.id === o)) { state.overlay = o; state.overlayValue = v || null; } }
+  state.transitive = p.get("transitive") === "1";
+  state.filters.externals = p.get("externals") === "1";
+  state.filters.allEdges = p.get("edges") === "all";
+  if (p.get("scopes")) state.filters.scopes = new Set(p.get("scopes").split(","));
+  if (p.get("node") && ix.nodes.has(p.get("node"))) state.selected = { type: "node", id: p.get("node") };
+  if (p.get("group") && ix.groups.has(p.get("group"))) state.selected = { type: "group", id: p.get("group") };
+  if (p.get("edge")) { const [a, b] = p.get("edge").split(">"); if (ix.nodes.has(a) && ix.nodes.has(b)) state.selected = { type: "edge", a, b }; }
+}
+
+// ================================================================ start
+(function theme() {
+  let t = null;
+  try { t = localStorage.getItem("archmap-theme"); } catch (e) { /* ignore */ }
+  document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+})();
+
+loadData().then(data => {
+  ix = buildIndex(data.model);
+  overlays = data.overlays.map(o => indexOverlay(ix, o));
+  for (const [k, d] of Object.entries(ix.model.metrics || {})) metricTotals[k] = rollup(ix, id => ix.nodes.get(id).metrics?.[k], d);
+  readHash();
+  initToolbar();
+  if (state.selected?.type === "node") reveal(state.selected.id, false);
+  render();
+  renderPanel();
+  if (state.selected?.type === "node") requestAnimationFrame(() => cardEls.get(state.selected.id)?.scrollIntoView({ block: "center" }));
+  new ResizeObserver(() => scheduleRefresh()).observe(content);
+  addEventListener("resize", scheduleRefresh);
+}).catch(err => {
+  console.error(err);
+  content.replaceChildren(h("div", { class: "err" }, h("b", {}, "archmap could not load its data"), h("p", { class: "note" }, String(err.message || err))));
+});
+})();
+</script>
+</body>
+</html>

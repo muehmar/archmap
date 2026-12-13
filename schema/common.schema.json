@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:archmap:schema:common:1",
+  "title": "archmap common definitions",
+  "description": "Definitions shared by the model and the overlay format.",
+  "$defs": {
+    "id": {
+      "description": "Identifier of a node, unique in its model. Opaque to the viewer, but generators should build it as path: the parent's id, '/', the node's own segment (e.g. 'orders/infrastructure/sql'), so ids stay stable between revisions and rule globs work. A segment contains no '/' and no whitespace.",
+      "type": "string",
+      "pattern": "^[^\\s/]+(/[^\\s/]+)*$"
+    },
+    "key": {
+      "description": "Key of a kind, a metric or a value: lower case, digits and '-'.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "markdown": {
+      "description": "Text in CommonMark.",
+      "type": "string"
+    },
+    "tags": {
+      "description": "Free labels for filtering and styling.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "attributes": {
+      "description": "Generator-specific data the format does not define (e.g. a Gradle path or a Maven coordinate). Shown by the viewer as key-value list; never interpreted.",
+      "type": "object"
+    },
+    "link": {
+      "type": "object",
+      "required": [
+        "label",
+        "href"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "href": {
+          "description": "Absolute URL, or a path relative to the repository root.",
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "kind": {
+          "description": "What the link points to, e.g. 'source', 'doc', 'adr', 'ticket'.",
+          "type": "string"
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "valueDefinition": {
+      "description": "Definition of a numeric value (a metric of the model, a value of an overlay).",
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "$ref": "#/$defs/markdown"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "aggregate": {
+          "description": "How the viewer rolls the value up to the ancestors of a node: 'sum' adds the values of the descendants, 'max'/'min' takes the extreme, 'none' does not roll up. A node's value counts the node itself only, without its descendants (e.g. the classes directly in its package); the viewer combines it with theirs.",
+          "enum": [
+            "sum",
+            "max",
+            "min",
+            "none"
+          ],
+          "default": "sum"
+        }
+      }
+    },
+    "valueDefinitions": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/valueDefinition"
+      }
+    },
+    "values": {
+      "description": "Numeric values by key; each key must be defined in the document's value definitions.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "revision": {
+      "description": "A revision of the analysed code.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "description": "Commit id or version.",
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "label": {
+          "description": "Human-readable name, e.g. 'master' or 'v4.3.2'.",
+          "type": "string"
+        }
+      }
+    },
+    "provenance": {
+      "description": "Where a document comes from.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repository": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "generatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "generator": {
+          "description": "Name and version of the generator, e.g. 'archmap-gradle-plugin 0.1.0'.",
+          "type": "string"
+        }
+      }
+    },
+    "edgeRef": {
+      "description": "Reference to an edge of a model. Without kind, origin or scope it refers to every edge between the two nodes.",
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/id"
+        },
+        "to": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "$ref": "#/$defs/key"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "scope": {
+          "type": "string"
+        }
+      }
+    },
+    "origin": {
+      "description": "How an edge is known: 'declared' in the build (allowed by it), 'observed' in the code, or written down by hand ('documented').",
+      "enum": [
+        "declared",
+        "observed",
+        "documented"
+      ]
+    }
+  }
+}

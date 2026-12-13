@@ -1,0 +1,364 @@
+{
+  "$schema": "../../schema/overlay.schema.json",
+  "format": "archmap-overlay/1",
+  "id": "change",
+  "kind": "change",
+  "label": "Carrier adapters",
+  "summary": "Changed files of the branch carrier-adapters against main",
+  "provenance": {
+    "revision": "7c41e2a",
+    "branch": "carrier-adapters",
+    "generator": "archmap sample generator"
+  },
+  "model": {
+    "system": "harbor",
+    "revision": "7c41e2a"
+  },
+  "base": {
+    "revision": "e09b5d3",
+    "label": "main"
+  },
+  "values": {
+    "lines-added": {
+      "label": "Lines added",
+      "unit": "lines"
+    },
+    "lines-removed": {
+      "label": "Lines removed",
+      "unit": "lines"
+    },
+    "files": {
+      "label": "Files changed"
+    }
+  },
+  "nodes": [
+    {
+      "id": "shipping/infrastructure/carriers",
+      "status": "added",
+      "values": {
+        "lines-added": 484,
+        "lines-removed": 0,
+        "files": 6
+      },
+      "items": [
+        {
+          "label": "SwiftCarrierAdapter.java",
+          "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/SwiftCarrierAdapter.java",
+          "status": "added",
+          "values": {
+            "lines-added": 44,
+            "lines-removed": 0,
+            "files": 1
+          }
+        },
+        {
+          "label": "PolarCarrierAdapter.java",
+          "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/PolarCarrierAdapter.java",
+          "status": "added",
+          "values": {
+            "lines-added": 117,
+            "lines-removed": 0,
+            "files": 1
+          }
+        },
+        {
+          "label": "MetroCarrierAdapter.java",
+          "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/MetroCarrierAdapter.java",
+          "status": "added",
+          "values": {
+            "lines-added": 41,
+            "lines-removed": 0,
+            "files": 1
+          }
+        },
+        {
+          "label": "CargoCarrierAdapter.java",
+          "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/CargoCarrierAdapter.java",
+          "status": "added",
+          "values": {
+            "lines-added": 127,
+            "lines-removed": 0,
+            "files": 1
+          }
+        },
+        {
+          "label": "AtlasCarrierAdapter.java",
+          "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/AtlasCarrierAdapter.java",
+          "status": "added",
+          "values": {
+            "lines-added": 114,
+            "lines-removed": 0,
+            "files": 1
+          }
+        },
+        {
+          "label": "NordicCarrierAdapter.java",
+          "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/NordicCarrierAdapter.java",
+          "status": "added",
+          "values": {
+            "lines-added": 41,
+            "lines-removed": 0,
+            "files": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "shipping/application/dispatch",
+      "status": "modified",
+      "values": {
+        "lines-added": 86,
+        "lines-removed": 23,
+        "files": 3
+      },
+      "items": [
+        {
+          "label": "DispatchService.java",
+          "path": "shipping/src/main/java/com/example/harbor/shipping/application/dispatch/DispatchService.java",
+          "status": "modified",
+          "values": {
+            "lines-added": 17,
+            "lines-removed": 6,
+            "files": 1
+          }
+        },
+        {
+          "label": "DispatchLineService.java",
+          "path": "shipping/src/main/java/com/example/harbor/shipping/application/dispatch/DispatchLineService.java",
+          "status": "modified",
+          "values": {
+            "lines-added": 41,
+            "lines-removed": 2,
+            "files": 1
+          }
+        },
+        {
+          "label": "DispatchEventService.java",
+          "path": "shipping/src/main/java/com/example/harbor/shipping/application/dispatch/DispatchEventService.java",
+          "status": "modified",
+          "values": {
+            "lines-added": 28,
+            "lines-removed": 15,
+            "files": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "shipping/model/carrier",
+      "status": "modified",
+      "values": {
+        "lines-added": 26,
+        "lines-removed": 8,
+        "files": 2
+      },
+      "items": [
+        {
+          "label": "Carrier.java",
+          "path": "shipping/src/main/java/com/example/harbor/shipping/model/carrier/Carrier.java",
+          "status": "modified",
+          "values": {
+            "lines-added": 16,
+            "lines-removed": 0,
+            "files": 1
+          }
+        },
+        {
+          "label": "CarrierLine.java",
+          "path": "shipping/src/main/java/com/example/harbor/shipping/model/carrier/CarrierLine.java",
+          "status": "modified",
+          "values": {
+            "lines-added": 10,
+            "lines-removed": 8,
+            "files": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "shipping/infrastructure/sql",
+      "status": "modified",
+      "values": {
+        "lines-added": 36,
+        "lines-removed": 9,
+        "files": 2
+      },
+      "items": [
+        {
+          "label": "JooqDataRepository.java",
+          "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/sql/JooqDataRepository.java",
+          "status": "modified",
+          "values": {
+            "lines-added": 18,
+            "lines-removed": 1,
+            "files": 1
+          }
+        },
+        {
+          "label": "JooqLineRepository1.java",
+          "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/sql/JooqLineRepository1.java",
+          "status": "modified",
+          "values": {
+            "lines-added": 18,
+            "lines-removed": 8,
+            "files": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "shipping/infrastructure/config",
+      "status": "modified",
+      "values": {
+        "lines-added": 4,
+        "lines-removed": 0,
+        "files": 1
+      },
+      "items": [
+        {
+          "label": "ConfigRepository.java",
+          "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/config/ConfigRepository.java",
+          "status": "modified",
+          "values": {
+            "lines-added": 4,
+            "lines-removed": 0,
+            "files": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "orders/application/query",
+      "status": "modified",
+      "values": {
+        "lines-added": 12,
+        "lines-removed": 6,
+        "files": 1
+      },
+      "items": [
+        {
+          "label": "QueryService.java",
+          "path": "orders/src/main/java/com/example/harbor/orders/application/query/QueryService.java",
+          "status": "modified",
+          "values": {
+            "lines-added": 12,
+            "lines-removed": 6,
+            "files": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "documents/infrastructure/barcode",
+      "status": "modified",
+      "values": {
+        "lines-added": 30,
+        "lines-removed": 26,
+        "files": 2
+      },
+      "items": [
+        {
+          "label": "BarcodeRepository.java",
+          "path": "documents/src/main/java/com/example/harbor/documents/infrastructure/barcode/BarcodeRepository.java",
+          "status": "modified",
+          "values": {
+            "lines-added": 6,
+            "lines-removed": 14,
+            "files": 1
+          }
+        },
+        {
+          "label": "BarcodeLineRepository.java",
+          "path": "documents/src/main/java/com/example/harbor/documents/infrastructure/barcode/BarcodeLineRepository.java",
+          "status": "modified",
+          "values": {
+            "lines-added": 24,
+            "lines-removed": 12,
+            "files": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "fleet/application/plan",
+      "status": "modified",
+      "values": {
+        "lines-added": 2,
+        "lines-removed": 2,
+        "files": 1
+      },
+      "items": [
+        {
+          "label": "PlanService.java",
+          "path": "fleet/src/main/java/com/example/harbor/fleet/application/plan/PlanService.java",
+          "status": "modified",
+          "values": {
+            "lines-added": 2,
+            "lines-removed": 2,
+            "files": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/infrastructure/config",
+      "status": "modified",
+      "values": {
+        "lines-added": 2,
+        "lines-removed": 1,
+        "files": 1
+      },
+      "items": [
+        {
+          "label": "ConfigRepository.java",
+          "path": "app/src/main/java/com/example/harbor/app/infrastructure/config/ConfigRepository.java",
+          "status": "modified",
+          "values": {
+            "lines-added": 2,
+            "lines-removed": 1,
+            "files": 1
+          }
+        }
+      ]
+    }
+  ],
+  "unassigned": {
+    "values": {
+      "lines-added": 79,
+      "lines-removed": 0,
+      "files": 3
+    },
+    "items": [
+      {
+        "label": "build.gradle.kts",
+        "path": "shipping/build.gradle.kts",
+        "status": "modified",
+        "values": {
+          "lines-added": 3,
+          "lines-removed": 0,
+          "files": 1
+        }
+      },
+      {
+        "label": "0014-carrier-adapters.md",
+        "path": "docs/adr/0014-carrier-adapters.md",
+        "status": "added",
+        "values": {
+          "lines-added": 64,
+          "lines-removed": 0,
+          "files": 1
+        }
+      },
+      {
+        "label": "V31__carrier_settings.sql",
+        "path": "persistence/src/main/resources/db/migration/V31__carrier_settings.sql",
+        "status": "added",
+        "values": {
+          "lines-added": 12,
+          "lines-removed": 0,
+          "files": 1
+        }
+      }
+    ]
+  }
+}
