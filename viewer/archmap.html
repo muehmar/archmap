@@ -34,6 +34,7 @@
   --c-bad: #ff5c72;
   --c-ok: #3ccf91;
   --c-ov: #2dd4bf;
+  --c-imp: #c084fc;
   --chip: rgba(255, 255, 255, .06);
   --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 6px 20px -8px rgba(0,0,0,.6);
   color-scheme: dark;
@@ -61,6 +62,7 @@
   --c-bad: #e11d48;
   --c-ok: #059669;
   --c-ov: #0d9488;
+  --c-imp: #9333ea;
   --chip: rgba(15, 23, 42, .055);
   --shadow: 0 1px 2px rgba(15,23,42,.06), 0 8px 24px -12px rgba(15,23,42,.18);
   color-scheme: light;
@@ -188,6 +190,19 @@ main { overflow: auto; position: relative; min-width: 0; }
 .card.ov-hot { background: color-mix(in oklab, var(--c-ov) calc(var(--heat) * 26%), var(--card)); border-color: color-mix(in oklab, var(--c-ov) calc(30% + var(--heat) * 50%), transparent); }
 .card.ov-hot.expanded { background: var(--card); }
 .card.ov-cold:not(.sel) > .card-main { opacity: .38; }
+
+/* impact of a change */
+.card.imp-changed { background: color-mix(in oklab, var(--c-ov) 18%, var(--card)); border-color: color-mix(in oklab, var(--c-ov) 75%, transparent); }
+.card.imp-direct { border-color: var(--c-imp); box-shadow: 0 0 0 1px var(--c-imp), var(--shadow); }
+.card.imp-indirect { border-color: color-mix(in oklab, var(--c-imp) 55%, transparent); }
+.card.imp-changed.expanded, .card.imp-direct.expanded, .card.imp-indirect.expanded { background: var(--card); box-shadow: var(--shadow); }
+.card.imp-none:not(.sel) > .card-main { opacity: .3; }
+.imp-badge { font: 600 10.5px var(--mono); color: var(--c-imp); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { height: 30px; padding: 0 10px; border: 0; background: var(--chip); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: color-mix(in oklab, var(--accent) 18%, transparent); color: var(--text); }
+.edge.impact { stroke: var(--c-imp); stroke-opacity: .85; }
 .ov-val { font: 600 10.5px var(--mono); display: inline-flex; gap: 5px; }
 .ov-add { color: var(--c-ok); } .ov-del { color: var(--c-bad); } .ov-n { color: var(--c-ov); }
 
@@ -202,7 +217,7 @@ main { overflow: auto; position: relative; min-width: 0; }
 .edge.hover { stroke-opacity: 1; stroke-width: 2.6 !important; }
 .hit { fill: none; stroke: transparent; stroke-width: 9; pointer-events: stroke; cursor: pointer; }
 .arrow-edge { fill: var(--c-edge); opacity: .35; } .arrow-out { fill: var(--c-out); } .arrow-in { fill: var(--c-in); }
-.arrow-inner { fill: var(--c-edge); } .arrow-focus { fill: var(--accent); }
+.arrow-inner { fill: var(--c-edge); } .arrow-focus { fill: var(--accent); } .arrow-impact { fill: var(--c-imp); }
 
 .tooltip {
   position: fixed; z-index: 50; pointer-events: none; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 9px;
@@ -286,6 +301,7 @@ body.panel-hidden aside { display: none; }
   <div class="spacer"></div>
   <div class="tools">
     <select class="btn" id="overlay" title="Overlay"></select>
+    <span class="seg" id="ov-view" hidden><button data-view="changes" title="Lines changed per node">Changes</button><button data-view="impact" title="What the change can affect: the nodes that depend on the changed ones">Impact</button></span>
     <button class="btn" id="b-filter" title="Filters">Filters</button>
     <button class="btn icon" id="b-expand" title="Expand one level">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -305,6 +321,7 @@ body.panel-hidden aside { display: none; }
   <span><i style="border-color:var(--c-in)"></i>used by</span>
   <span><i style="border-color:var(--c-edge);border-top-style:dashed"></i>declared, unused</span>
   <span><i style="border-color:var(--c-edge);border-top-style:dotted"></i>documented</span>
+  <span id="legend-impact" hidden><i style="border-color:var(--c-imp)"></i>impact path</span>
 </div>
 <div class="tooltip" id="tip"></div>
 <!--ARCHMAP-DATA-->
@@ -473,6 +490,7 @@ const state = {
   selected: null,             // {type: node|edge|group, id | a,b}
   hover: null,
   overlay: null,
+  overlayView: "changes",     // changes | impact
   filters: { scopes: new Set(["main"]), externals: false },
 };
 const cardEls = new Map();
@@ -600,6 +618,64 @@ function overlayInfo(id) {
   return { o, choice, value: choice.total(id), max: Math.max(1, ...ix.roots.map(r => choice.total(r) || 0)) };
 }
 
+// ---------------------------------------------------------------- impact of a change
+/**
+ * What a change can affect, on the finest level of the model: the changed nodes (the deepest nodes
+ * with changed files) and every node that reaches one of them along the edges of the code, with
+ * its distance in steps. A module is affected only if one of its own nodes is.
+ */
+let impactCache = null;
+function impact() {
+  if (!state.overlay || state.overlayView !== "impact") return null;
+  const key = state.overlay + "|" + [...state.filters.scopes].join(",");
+  if (impactCache?.key === key) return impactCache;
+  const o = overlays.find(x => x.ov.id === state.overlay);
+  const changed = new Set([...o.entries.keys()].filter(id => ix.nodes.has(id)));
+  // the code's edges; declared ones only if the model has no observed ones
+  const hasObserved = ix.edges.some(e => e.origin === "observed");
+  const edges = ix.edges.filter(e => state.filters.scopes.has(e.scope)
+    && (hasObserved ? e.origin !== "declared" : e.origin === "declared"));
+  const usedBy = new Map();
+  for (const e of edges) {
+    if (!usedBy.has(e.to)) usedBy.set(e.to, []);
+    usedBy.get(e.to).push(e);
+  }
+  const dist = new Map([...changed].map(id => [id, 0]));
+  const next = new Map();            // node -> the edge leading one step closer to the change
+  const queue = [...changed];
+  while (queue.length) {
+    const t = queue.shift();
+    for (const e of usedBy.get(t) || []) {
+      if (dist.has(e.from)) continue;
+      dist.set(e.from, dist.get(t) + 1);
+      next.set(e.from, e);
+      queue.push(e.from);
+    }
+  }
+  const pathEdges = new Set([...next.values()]);
+  // rolled up: changed if a node itself or one below changed, else the smallest distance below
+  const memo = new Map();
+  const level = id => {
+    if (memo.has(id)) return memo.get(id);
+    let best = dist.has(id) ? dist.get(id) : Infinity;
+    for (const k of ix.children.get(id) || []) best = Math.min(best, level(k));
+    memo.set(id, best);
+    return best;
+  };
+  impactCache = { key, changed, dist, next, pathEdges, level };
+  return impactCache;
+}
+
+/** The node below id (or id) closest to the change, and its path there. */
+function impactPath(imp, id) {
+  let start = null;
+  for (const [n, d] of imp.dist) if (d > 0 && ix.isUnder(n, id) && (!start || d < imp.dist.get(start))) start = n;
+  if (!start) return [];
+  const path = [];
+  for (let x = start; imp.next.has(x); x = imp.next.get(x).to) path.push(imp.next.get(x));
+  return path;
+}
+
 function renderCard(id, depth) {
   const n = ix.nodes.get(id);
   const kids = visibleKids(id);
@@ -615,8 +691,15 @@ function renderCard(id, depth) {
     if (v) meta.push(h("span", { title: ix.model.metrics[k].label }, `${fmt(v)} ${shortLabel(ix.model.metrics[k])}`));
   }
   const oi = overlayInfo(id);
+  const imp = impact();
   let style = "";
-  if (oi) {
+  if (imp) {
+    const l = imp.level(id);
+    if (l === 0) { cls.push("imp-changed"); if (oi && oi.value) meta.push(ovBadge(oi, id)); }
+    else if (l === 1) { cls.push("imp-direct"); meta.push(h("span", { class: "imp-badge" }, "uses changed")); }
+    else if (l < Infinity) { cls.push("imp-indirect"); meta.push(h("span", { class: "imp-badge" }, `${l} steps`)); }
+    else cls.push("imp-none");
+  } else if (oi) {
     if (oi.value) {
       cls.push("ov-hot");
       const rootMax = depth ? Math.max(1, ...siblingsOf(id).map(x => oi.choice.total(x) || 0)) : oi.max;
@@ -697,7 +780,9 @@ function classify() {
   const related = new Map(); // id -> Set(out|in)
   const mark = (id, c) => { if (!related.has(id)) related.set(id, new Set()); related.get(id).add(c); };
   if (!sc) {
-    // nothing selected or hovered: no edges
+    // nothing selected or hovered: no edges, except the impact paths
+    const imp = impact();
+    if (imp) for (const g of aggs.values()) if (g.edges.some(e => imp.pathEdges.has(e))) drawn.push({ g, cls: "impact" });
   } else if (sc.kind === "edge") {
     for (const g of aggs.values()) {
       if (g.key === sc.sel.a + "|" + sc.sel.b) { drawn.push({ g, cls: "focus" }); mark(g.a, "out"); mark(g.b, "in"); }
@@ -745,7 +830,7 @@ function drawEdges() {
   svg.setAttribute("height", content.scrollHeight);
   svg.replaceChildren();
   const defs = s("defs");
-  for (const c of ["edge", "out", "in", "inner", "focus"]) {
+  for (const c of ["edge", "out", "in", "inner", "focus", "impact"]) {
     const m = s("marker", { id: `ah-${c}`, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse", markerUnits: "userSpaceOnUse" });
     m.append(s("path", { d: "M0,1 L10,5 L0,9 z", class: `arrow-${c}` }));
     defs.append(m);
@@ -959,6 +1044,55 @@ function overlayBlock(id) {
     h("div", { class: "rows files", style: "margin-top:8px" }, files.slice(0, 40)),
     files.length > 40 || omitted ? h("div", { class: "note" }, `${Math.max(0, files.length - 40) + omitted} more`) : null);
 }
+/** Why a node is affected, or why not although it uses a changed module. */
+function impactBlock(id) {
+  const imp = impact();
+  if (!imp) return null;
+  const l = imp.level(id);
+  const top = x => ix.ancestors(x).at(-1);
+  if (l === 0) return sec("Impact", null, h("div", { class: "note" }, "Changed: see the files above."));
+  if (l < Infinity) {
+    const path = impactPath(imp, id);
+    return sec("Impact", null,
+      h("div", { class: "note" }, l === 1 ? "Uses changed code directly:" : `Reaches changed code in ${l} steps:`),
+      h("div", { class: "rows", style: "margin-top:6px" },
+        path.length && path[0].from !== id ? nodeRow(path[0].from, "here", "var(--c-imp)") : null,
+        path.map((e, i) =>
+        nodeRow(e.to, i === path.length - 1 ? "changed" : `${path.length - 1 - i} more`, i === path.length - 1 ? "var(--c-ov)" : "var(--c-imp)"))));
+  }
+  // not affected: does it use a module with changes, just not the changed parts?
+  const changedModules = new Map();
+  for (const c of imp.changed) {
+    const t = top(c);
+    if (!changedModules.has(t)) changedModules.set(t, []);
+    changedModules.get(t).push(c);
+  }
+  const used = new Set();
+  for (const e of ix.edges) {
+    if (!state.filters.scopes.has(e.scope) || !ix.isUnder(e.from, id) || ix.isUnder(e.to, id)) continue;
+    const t = top(e.to);
+    if (changedModules.has(t) && t !== top(id)) used.add(t);
+  }
+  if (!used.size) return sec("Impact", null, h("div", { class: "note" }, "Not affected by the change."));
+  return sec("Impact", null, [...used].map(t => h("div", { class: "note", style: "margin-bottom:6px" },
+    `Uses ${ix.nodes.get(t).name}, but not its changed parts: `,
+    changedModules.get(t).map((c, i) => [i ? ", " : "", h("code", {}, c)]), ".")));
+}
+
+/** The modules by their part in the change, for the system view. */
+function impactSummary() {
+  const imp = impact();
+  if (!imp) return null;
+  const roots = ix.roots.filter(visibleNode);
+  const by = l => roots.filter(r => l(imp.level(r))).sort((a, b) => imp.level(a) - imp.level(b) || a.localeCompare(b));
+  const list = (title, ids, color, extra) => ids.length ? sec(title, ids.length, h("div", { class: "rows" }, ids.map(id => nodeRow(id, extra(id), color)))) : null;
+  return [
+    list("Changed", by(l => l === 0), "var(--c-ov)", () => null),
+    list("Directly affected", by(l => l === 1), "var(--c-imp)", () => "uses changed"),
+    list("Indirectly affected", by(l => l > 1 && l < Infinity), "var(--c-imp)", id => `${imp.level(id)} steps`),
+  ];
+}
+
 function fileRow(it) {
   const v = it.values || {};
   const add = v["lines-added"], del = v["lines-removed"];
@@ -994,6 +1128,7 @@ function nodePanel(id) {
     n.summary ? h("p", { class: "lead" }, n.summary) : null,
     metricsBlock(id),
     overlayBlock(id),
+    impactBlock(id),
     sec("Depends on", outs.length, outs.length ? h("div", { class: "rows" }, outs.map(g => edgeRow(g, g.b, "var(--c-out)"))) : h("div", { class: "note" }, "Nothing visible with the current filters.")),
     sec("Used by", ins.length, ins.length ? h("div", { class: "rows" }, ins.map(g => edgeRow(g, g.a, "var(--c-in)"))) : h("div", { class: "note" }, "Nothing visible with the current filters.")),
     n.description ? sec("Description", null, h("div", { class: "md", html: md(n.description) })) : null,
@@ -1073,6 +1208,7 @@ function systemPanel() {
     sec("Contents", null, h("div", { class: "metrics" },
       Object.entries(kindCounts).map(([k, c]) => h("div", { class: "metric" }, h("b", {}, c), h("span", {}, m.kinds.nodes[k]?.label || k))),
       h("div", { class: "metric" }, h("b", {}, ix.edges.length), h("span", {}, "Edges")))),
+    impactSummary(),
     o ? sec(o.ov.label, null, overlaySummary(o)) : null,
     unused.length ? sec("Declared, not used", unused.length, h("div", { class: "rows" }, unused.map(e =>
       h("div", { class: "row", onclick: () => select({ type: "edge", a: rep(e.from) || e.from, b: rep(e.to) || e.to }) },
@@ -1102,7 +1238,11 @@ function renderFilters() {
   const f = state.filters;
   const scopes = [...new Set(ix.edges.map(e => e.scope))];
   const cb = (labelText, checked, onchange) => h("label", {}, h("input", { type: "checkbox", checked, onchange: ev => { onchange(ev.target.checked); writeHash(); } }), labelText);
-  const setToggle = (set, v) => on => { on ? set.add(v) : set.delete(v); scheduleRefresh(); renderPanel(); };
+  const setToggle = (set, v) => on => {
+    on ? set.add(v) : set.delete(v);
+    if (impact()) render(); else scheduleRefresh(); // the impact colours the cards
+    renderPanel();
+  };
   fill($("#filters"),
     h("h4", {}, "Scope"), scopes.map(x => cb(x, f.scopes.has(x), setToggle(f.scopes, x))),
     h("h4", {}, "Show"),
@@ -1122,10 +1262,17 @@ function initToolbar() {
   const ovSel = $("#overlay");
   fill(ovSel, h("option", { value: "" }, "No overlay"), overlays.map(o => h("option", { value: o.ov.id }, o.ov.label)));
   ovSel.hidden = !overlays.length;
+  const view = $("#ov-view");
   const syncValues = () => {
     const o = overlays.find(x => x.ov.id === state.overlay);
     ovSel.classList.toggle("on", !!o);
+    view.hidden = !o;
+    for (const b of view.querySelectorAll("button")) b.classList.toggle("on", b.dataset.view === state.overlayView);
+    $("#legend-impact").hidden = !(o && state.overlayView === "impact");
   };
+  for (const b of view.querySelectorAll("button")) {
+    b.onclick = () => { state.overlayView = b.dataset.view; syncValues(); writeHash(); render(); renderPanel(); };
+  }
   ovSel.onchange = () => { state.overlay = ovSel.value || null; syncValues(); writeHash(); render(); renderPanel(); };
   ovSel.value = state.overlay || "";
   syncValues();
@@ -1195,6 +1342,7 @@ function writeHash() {
   if (sel?.type === "edge") p.set("edge", sel.a + ">" + sel.b);
   if (state.expanded.size) p.set("open", [...state.expanded].join(","));
   if (state.overlay) p.set("overlay", state.overlay);
+  if (state.overlay && state.overlayView === "impact") p.set("view", "impact");
   if (state.filters.externals) p.set("externals", "1");
   if (state.filters.scopes.size !== 1 || !state.filters.scopes.has("main")) p.set("scopes", [...state.filters.scopes].join(","));
   const hash = p.toString().replace(/%2F/g, "/").replace(/%2C/g, ",").replace(/%3A/g, ":").replace(/%3E/g, ">");
@@ -1204,6 +1352,7 @@ function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   for (const id of (p.get("open") || "").split(",")) if (ix.nodes.has(id)) state.expanded.add(id);
   if (overlays.some(x => x.ov.id === p.get("overlay"))) state.overlay = p.get("overlay");
+  if (p.get("view") === "impact") state.overlayView = "impact";
   state.filters.externals = p.get("externals") === "1";
   if (p.get("scopes")) state.filters.scopes = new Set(p.get("scopes").split(","));
   if (p.get("node") && ix.nodes.has(p.get("node"))) state.selected = { type: "node", id: p.get("node") };

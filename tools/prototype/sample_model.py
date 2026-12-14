@@ -413,6 +413,7 @@ changed = {
     "shipping/infrastructure/carriers": ("added", 6, (30, 140), (0, 0)),
     "shipping/application/dispatch": ("modified", 3, (4, 60), (0, 25)),
     "shipping/model/carrier": ("modified", 2, (3, 20), (0, 8)),
+    "shipping/model/parcel": ("modified", 1, (3, 15), (0, 4)),
     "shipping/infrastructure/sql": ("modified", 2, (5, 40), (0, 12)),
     "shipping/infrastructure/config": ("modified", 1, (2, 10), (0, 2)),
     "orders/application/query": ("modified", 1, (2, 15), (0, 6)),

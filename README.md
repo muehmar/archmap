@@ -40,7 +40,9 @@ Without embedded data it loads them from URLs: `archmap.html?model=model.json&ov
   components of different modules.
 - The details panel: description, metrics, dependencies, links; declared but unused
   and used but undeclared dependencies.
-- Overlays colour the nodes, e.g. by the lines changed in a diff.
+- Overlays colour the nodes, e.g. by the lines changed in a diff. For a change, `Impact` shows
+  what it can affect: the nodes that depend on the changed ones, directly or in steps, computed
+  on the finest level, so a module that uses only unchanged parts of a changed module stays out.
 - The URL keeps the selection and the expanded nodes, so a link shows the same view.
 
 ## Gradle plugin
