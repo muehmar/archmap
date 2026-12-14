@@ -12,57 +12,59 @@
   --panel-w: 400px;
 }
 :root, [data-theme="dark"] {
-  --bg: #0a0d14;
-  --bg-grad: radial-gradient(1200px 600px at 20% -10%, #16203a55, transparent 60%), radial-gradient(900px 500px at 110% 10%, #2a1a4033, transparent 60%);
-  --surface: #0f141f;
-  --header: rgba(10, 13, 20, .78);
-  --band: rgba(255, 255, 255, .018);
-  --band-line: rgba(255, 255, 255, .065);
-  --card: #131a28;
-  --card-hover: #172033;
-  --inset: rgba(0, 0, 0, .22);
+  --bg: #0e0e10;
+  --bg-grad: none;
+  --surface: #161618;
+  --header: rgba(14, 14, 16, .82);
+  --band: rgba(255, 255, 255, .02);
+  --band-line: rgba(255, 255, 255, .07);
+  --card: #1c1c1f;
+  --card-hover: #232327;
+  --inset: rgba(0, 0, 0, .25);
   --line: rgba(255, 255, 255, .09);
-  --line-strong: rgba(255, 255, 255, .14);
+  --line-strong: rgba(255, 255, 255, .15);
   --text: #e6eaf2;
-  --text-2: #aab3c5;
-  --muted: #7b8599;
-  --faint: #4b5468;
+  --text-2: #b4b4ba;
+  --muted: #85858d;
+  --faint: #55555c;
   --accent: #8ab4ff;
-  --c-out: #5b9cff;
-  --c-in: #f5a524;
+  --c-out: #4d9bff;
+  --c-in: #f0589a;
   --c-edge: #8090b0;
   --c-bad: #ff5c72;
   --c-ok: #3ccf91;
-  --c-ov: #2dd4bf;
-  --c-imp: #c084fc;
+  --c-ov: #d28e05;
+  --tint: 28%;               /* how strongly related cards are tinted */
+  --c-imp: #f0589a;
   --chip: rgba(255, 255, 255, .06);
   --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 6px 20px -8px rgba(0,0,0,.6);
   color-scheme: dark;
 }
 [data-theme="light"] {
-  --bg: #f4f6fa;
-  --bg-grad: radial-gradient(1200px 600px at 20% -10%, #dfe8ff88, transparent 60%), radial-gradient(900px 500px at 110% 10%, #f1e4ff77, transparent 60%);
+  --bg: #f4f4f5;
+  --bg-grad: none;
   --surface: #ffffff;
-  --header: rgba(255, 255, 255, .8);
-  --band: rgba(255, 255, 255, .6);
-  --band-line: rgba(15, 23, 42, .08);
+  --header: rgba(255, 255, 255, .85);
+  --band: rgba(255, 255, 255, .7);
+  --band-line: rgba(0, 0, 0, .08);
   --card: #ffffff;
-  --card-hover: #f8faff;
-  --inset: rgba(15, 23, 42, .035);
-  --line: rgba(15, 23, 42, .1);
-  --line-strong: rgba(15, 23, 42, .16);
+  --card-hover: #fafafa;
+  --inset: rgba(0, 0, 0, .035);
+  --line: rgba(0, 0, 0, .1);
+  --line-strong: rgba(0, 0, 0, .16);
   --text: #0f172a;
-  --text-2: #334155;
-  --muted: #64748b;
-  --faint: #a3adbd;
+  --text-2: #3f3f46;
+  --muted: #71717a;
+  --faint: #a1a1aa;
   --accent: #2563eb;
-  --c-out: #2f74f5;
-  --c-in: #e08a00;
+  --c-out: #1f6fd1;
+  --c-in: #c8326f;
   --c-edge: #6b7a99;
   --c-bad: #e11d48;
   --c-ok: #059669;
-  --c-ov: #0d9488;
-  --c-imp: #9333ea;
+  --c-ov: #b26b00;
+  --tint: 18%;               /* how strongly related cards are tinted */
+  --c-imp: #c8326f;
   --chip: rgba(15, 23, 42, .055);
   --shadow: 0 1px 2px rgba(15,23,42,.06), 0 8px 24px -12px rgba(15,23,42,.18);
   color-scheme: light;
@@ -157,21 +159,26 @@ main { overflow: auto; position: relative; min-width: 0; }
 }
 .chev:hover { background: var(--line-strong); color: var(--text); }
 .expanded > .card-main .chev { transform: rotate(90deg); }
-.badge { font: 600 9.5px var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 1px 5px; border-radius: 4px; border: 1px solid currentColor; opacity: .85; flex: none; }
+.badge { color: var(--text-2); font: 600 9.5px var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 1px 5px; border-radius: 4px; border: 1px solid currentColor; opacity: .85; flex: none; }
 .card-body { padding: 0 10px 10px; }
 .card-body > .level { background: var(--inset); border-radius: 8px; padding: 8px; }
 .card.k-nested .card-main { padding: 7px 9px; }
 .card.k-nested .card-name { font-size: 11.5px; font-weight: 550; }
-.card.st-legacy > .card-main { background: repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in oklab, var(--c-in) 7%, transparent) 9px 10px); border-radius: var(--radius); }
+.card.st-legacy > .card-main { background: repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in oklab, var(--text) 6%, transparent) 9px 10px); border-radius: var(--radius); }
 .card.st-planned { border-style: dashed; opacity: .75; }
 .card.st-deprecated .card-name { text-decoration: line-through; text-decoration-color: var(--c-bad); }
 
-.card.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 5px color-mix(in oklab, var(--accent) 18%, transparent), var(--shadow); }
-.card.r-out { border-color: color-mix(in oklab, var(--c-out) 75%, transparent); }
-.card.r-in { border-color: color-mix(in oklab, var(--c-in) 75%, transparent); }
-.card.r-out.r-in { border-color: var(--c-out); box-shadow: 0 0 0 1px var(--c-in), var(--shadow); }
+.card.sel { border-color: var(--text); box-shadow: 0 0 0 1px var(--text), 0 0 0 5px color-mix(in oklab, var(--text) 14%, transparent), var(--shadow); }
+/* related cards: a tinted background and a ring around the 1px border (box-shadow, so nothing moves) */
+.card.r-out { border-color: var(--c-out); box-shadow: 0 0 0 1px var(--c-out), var(--shadow); background: color-mix(in oklab, var(--c-out) var(--tint), var(--card)); }
+.card.r-in { border-color: var(--c-in); box-shadow: 0 0 0 1px var(--c-in), var(--shadow); background: color-mix(in oklab, var(--c-in) var(--tint), var(--card)); }
+.card.r-out.r-in {
+  border-color: var(--c-out); box-shadow: 0 0 0 1px var(--c-in), var(--shadow);
+  background: linear-gradient(135deg, color-mix(in oklab, var(--c-out) var(--tint), var(--card)) 50%, color-mix(in oklab, var(--c-in) var(--tint), var(--card)) 50%);
+}
+.card.r-out.expanded, .card.r-in.expanded { background: var(--card); }
 .card.match { box-shadow: 0 0 0 2px color-mix(in oklab, var(--c-ov) 70%, transparent), var(--shadow); }
-.card.dim > .card-main { opacity: .26; }
+.card.dim > .card-main { opacity: .22; filter: grayscale(1); }
 .card.dim:not(.expanded) { box-shadow: none; }
 .card.dim.expanded { border-color: var(--line); }
 
@@ -181,24 +188,25 @@ main { overflow: auto; position: relative; min-width: 0; }
 .card.ov-cold:not(.sel) > .card-main { opacity: .38; }
 
 /* impact of a change */
-.card.imp-changed { background: color-mix(in oklab, var(--c-ov) 18%, var(--card)); border-color: color-mix(in oklab, var(--c-ov) 75%, transparent); }
-.card.imp-direct { border-color: var(--c-imp); box-shadow: 0 0 0 1px var(--c-imp), var(--shadow); }
-.card.imp-indirect { border-color: color-mix(in oklab, var(--c-imp) 55%, transparent); }
+.card.imp-changed { border-color: var(--c-ov); box-shadow: 0 0 0 1px var(--c-ov), var(--shadow); background: color-mix(in oklab, var(--c-ov) var(--tint), var(--card)); }
+.card.imp-direct { border-color: var(--c-imp); box-shadow: 0 0 0 1px var(--c-imp), var(--shadow); background: color-mix(in oklab, var(--c-imp) var(--tint), var(--card)); }
+.card.imp-indirect { border-color: var(--c-imp); border-style: dashed; }
 .card.imp-changed.expanded, .card.imp-direct.expanded, .card.imp-indirect.expanded { background: var(--card); box-shadow: var(--shadow); }
-.card.imp-none:not(.sel) > .card-main { opacity: .3; }
-.imp-badge { font: 600 10.5px var(--mono); color: var(--c-imp); }
+.card.imp-none:not(.sel) > .card-main { opacity: .22; filter: grayscale(1); }
+.imp-badge { font: 600 10.5px var(--mono); color: var(--text); }
+.imp-badge::before { content: "● "; color: var(--c-imp); }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg button { height: 30px; padding: 0 10px; border: 0; background: var(--chip); cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button.on { background: color-mix(in oklab, var(--accent) 18%, transparent); color: var(--text); }
-.edge.impact { stroke: var(--c-imp); stroke-opacity: .85; }
+.edge.impact { stroke: var(--c-imp); stroke-opacity: .9; stroke-width: 2.2px; }
 .ov-val { font: 600 10.5px var(--mono); display: inline-flex; gap: 5px; }
 .ov-add { color: var(--c-ok); } .ov-del { color: var(--c-bad); } .ov-n { color: var(--c-ov); }
 
 /* edges */
 .edge { fill: none; stroke: var(--c-edge); stroke-opacity: .16; stroke-width: 1.2; transition: stroke-opacity .2s; }
-.edge.out { stroke: var(--c-out); stroke-opacity: .9; }
-.edge.in { stroke: var(--c-in); stroke-opacity: .9; }
+.edge.out { stroke: var(--c-out); stroke-opacity: 1; stroke-width: 2.2px; }
+.edge.in { stroke: var(--c-in); stroke-opacity: 1; stroke-width: 2.2px; }
 .edge.inner { stroke: var(--c-edge); stroke-opacity: .55; }
 .edge.focus { stroke: var(--accent); stroke-opacity: 1; }
 .edge.dashed { stroke-dasharray: 5 4; }
@@ -252,7 +260,7 @@ body.panel-hidden aside { display: none; }
 .row .w { margin-left: auto; color: var(--muted); font: 11px var(--mono); flex: none; display: flex; gap: 6px; align-items: center; }
 .tag { font: 600 9.5px var(--mono); text-transform: uppercase; letter-spacing: .04em; padding: 0 5px; border-radius: 4px; background: var(--chip); color: var(--text-2); }
 .tag.bad { background: color-mix(in oklab, var(--c-bad) 18%, transparent); color: var(--c-bad); }
-.tag.warn { background: color-mix(in oklab, var(--c-in) 18%, transparent); color: var(--c-in); }
+.tag.warn { background: var(--chip); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
 .md { color: var(--text-2); font-size: 13px; }
 .md p { margin: 0 0 9px; }
 .md h4 { margin: 16px 0 6px; font-size: 12.5px; color: var(--text); }
@@ -272,7 +280,7 @@ body.panel-hidden aside { display: none; }
 .kv dt { color: var(--muted); } .kv dd { margin: 0; font-family: var(--mono); font-size: 11.5px; word-break: break-all; }
 .note { color: var(--muted); font-size: 12px; }
 .files .row { cursor: default; }
-.st-added { color: var(--c-ok); } .st-removed { color: var(--c-bad); } .st-modified { color: var(--c-ov); } .st-renamed { color: var(--c-in); }
+.st-added { color: var(--c-ok); } .st-removed { color: var(--c-bad); } .st-modified { color: var(--c-ov); } .st-renamed { color: var(--text-2); }
 .empty { color: var(--muted); padding: 60px 20px; text-align: center; }
 .err { margin: 60px auto; max-width: 520px; padding: 20px; border: 1px solid var(--c-bad); border-radius: 12px; }
 @media (max-width: 1000px) { :root { --panel-w: 340px; } .legend { display: none; } }
@@ -669,8 +677,8 @@ function renderCard(id, depth) {
   const expanded = state.expanded.has(id) && kids.length > 0;
   const cls = ["card", `k-${n.kind}`, depth ? "k-nested" : "", n.status ? `st-${n.status}` : "", expanded ? "expanded" : ""];
   const badges = [];
-  if (n.status && n.status !== "active") badges.push(h("span", { class: "badge", style: `color:${n.status === "planned" ? "var(--accent)" : n.status === "deprecated" ? "var(--c-bad)" : "var(--c-in)"}` }, n.status));
-  for (const t of n.tags || []) badges.push(h("span", { class: "badge", style: `color:${tagColor(t)}` }, t));
+  if (n.status && n.status !== "active") badges.push(h("span", { class: "badge" }, n.status));
+  for (const t of n.tags || []) badges.push(h("span", { class: "badge" }, t));
   const meta = [];
   const keys = Object.keys(ix.model.metrics || {});
   for (const k of keys.slice(0, 2)) {
@@ -719,8 +727,6 @@ function ovBadge(oi, id) {
   return h("span", { class: "ov-val ov-n" }, `${fmt(oi.value)} ${oi.choice.label.toLowerCase()}`);
 }
 const shortLabel = d => d.unit || d.label.toLowerCase();
-const TAG_COLORS = ["#60a5fa", "#34d399", "#f472b6", "#a78bfa", "#fbbf24", "#22d3ee", "#fb7185", "#a3e635"];
-function tagColor(t) { let x = 0; for (const c of t) x = (x * 31 + c.charCodeAt(0)) >>> 0; return TAG_COLORS[x % TAG_COLORS.length]; }
 
 // ================================================================ edges
 /** Deepest rendered ancestor-or-self. */
@@ -1102,8 +1108,8 @@ function nodePanel(id) {
     h("div", { class: "pills" },
       pill(kind),
       group ? h("span", { class: "chip", style: "cursor:pointer", onclick: () => select({ type: "group", id: group.id }) }, group.label) : null,
-      n.status && n.status !== "active" ? pill(n.status, "color:var(--c-in)") : null,
-      (n.tags || []).map(t => pill(t, `color:${tagColor(t)}`)),
+      n.status && n.status !== "active" ? pill(n.status) : null,
+      (n.tags || []).map(t => pill(t)),
       kids.length ? h("button", { class: "chip", style: "border:0;cursor:pointer", onclick: () => toggle(id) }, state.expanded.has(id) ? "Collapse" : `Expand (${kids.length})`) : null),
     n.summary ? h("p", { class: "lead" }, n.summary) : null,
     metricsBlock(id),
@@ -1136,8 +1142,8 @@ function edgePanel(a, b) {
     g ? h("div", { class: "pills" },
       g.weight ? pill(`${g.weight} class ${g.weight === 1 ? "dependency" : "dependencies"}`) : null,
       [...g.origins].map(o => pill(o)),
-      g.unused ? pill("declared, not used", "color:var(--c-in)") : null,
-      g.undeclared ? pill("partly undeclared", "color:var(--c-in)") : null) : h("p", { class: "note" }, "Not drawn on this level."),
+      g.unused ? pill("declared, not used") : null,
+      g.undeclared ? pill("partly undeclared") : null) : h("p", { class: "note" }, "Not drawn on this level."),
     byOrigin.map(list => sec(list[0].origin, list.length, list.slice(0, 60).map(edgeCard),
       list.length > 60 ? h("div", { class: "note" }, `${list.length - 60} more`) : null)),
   ];
