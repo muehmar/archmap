@@ -2,10 +2,8 @@ package io.github.muehmar.archmap.gradle;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import org.gradle.api.GradleException;
 import org.gradle.api.Plugin;
@@ -85,25 +83,34 @@ public class ArchmapPlugin implements Plugin<Project> {
   private static void readProjects(Project root, ArchmapExtension ext, ArchmapModelTask task) {
     Set<String> excludes = new LinkedHashSet<>(ext.getExcludes().get());
     Set<String> found = new LinkedHashSet<>();
+    Set<String> sourceSets = new LinkedHashSet<>(ext.getSourceSets().get());
     for (Project p : root.getAllprojects()) {
       JavaPluginExtension java = p.getExtensions().findByType(JavaPluginExtension.class);
       String id = id(p);
-      if (java == null || id.isEmpty() && p == root && !hasSources(java)) {
+      if (java == null || id.isEmpty() && p == root && !hasSources(java, sourceSets)) {
         continue;
       }
       found.add(id);
       if (excludes.contains(id)) {
         continue;
       }
-      Map<String, List<String>> classes = new LinkedHashMap<>();
-      Map<String, List<String>> sources = new LinkedHashMap<>();
+      List<String> classes = new ArrayList<>();
+      List<String> sources = new ArrayList<>();
       List<ModuleInput.Declared> declared = new ArrayList<>();
-      for (SourceSet s : java.getSourceSets()) {
-        classes.put(s.getName(), paths(s.getOutput().getClassesDirs().getFiles()));
-        sources.put(s.getName(), paths(s.getJava().getSrcDirs()));
+      for (String name : ext.getSourceSets().get()) {
+        SourceSet s = java.getSourceSets().findByName(name);
+        if (s == null) {
+          continue;
+        }
+        classes.addAll(paths(s.getOutput().getClassesDirs().getFiles()));
+        sources.addAll(paths(s.getJava().getSrcDirs()));
         task.getClassFiles().from(s.getOutput().getClassesDirs());
         task.getSourceFiles().from(s.getJava().getSourceDirectories());
-        declared.addAll(declared(p, s, id));
+        for (ModuleInput.Declared d : declared(p, s, id)) {
+          if (declared.stream().noneMatch(x -> x.to().equals(d.to()))) {
+            declared.add(d);
+          }
+        }
       }
       task.getModules()
           .add(
@@ -153,7 +160,7 @@ public class ArchmapPlugin implements Plugin<Project> {
       for (ProjectDependency d : c.getDependencies().withType(ProjectDependency.class)) {
         String to = d.getPath().replaceFirst("^:", "");
         if (!to.equals(id) && seen.add(to)) {
-          out.add(new ModuleInput.Declared(to, s.getName(), name));
+          out.add(new ModuleInput.Declared(to, name));
         }
       }
     }
@@ -169,8 +176,9 @@ public class ArchmapPlugin implements Plugin<Project> {
     }
   }
 
-  private static boolean hasSources(JavaPluginExtension java) {
+  private static boolean hasSources(JavaPluginExtension java, Set<String> sourceSets) {
     return java.getSourceSets().stream()
+        .filter(s -> sourceSets.contains(s.getName()))
         .anyMatch(s -> s.getJava().getSrcDirs().stream().anyMatch(File::isDirectory));
   }
 

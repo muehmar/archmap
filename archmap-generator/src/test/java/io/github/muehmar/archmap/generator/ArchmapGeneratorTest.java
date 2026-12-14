@@ -29,9 +29,7 @@ class ArchmapGeneratorTest {
 
   static ArchmapGenerator.ArchmapGeneratorBuilder generator() {
     List<Path> classes = paths("archmap.sample.classes");
-    List<Path> testClasses = paths("archmap.sample.testClasses");
     List<Path> sources = List.of(Path.of(System.getProperty("archmap.sample.sources")));
-    List<Path> testSources = List.of(Path.of(System.getProperty("archmap.sample.testSources")));
     var builder =
         ArchmapGenerator.builder()
             .systemId("shop")
@@ -54,10 +52,8 @@ class ArchmapGeneratorTest {
               .id(m)
               .group(m.equals("kernel") ? "foundation" : "domain")
               .rootPackage("sample.shop." + m)
-              .classes("main", classes)
-              .classes("test", testClasses)
-              .sources("main", sources)
-              .sources("test", testSources)
+              .classes(classes)
+              .sources(sources)
               .build());
     }
     return builder;
@@ -102,8 +98,8 @@ class ArchmapGeneratorTest {
   void metricsCountTheOwnClassesAndLines() {
     assertThat(node("kernel/model/ids").metrics()).containsEntry("classes", 2);
     assertThat(node("orders/application/place").metrics())
-        .containsEntry("classes", 1)
-        .containsEntry("tests", 1);
+        .containsOnlyKeys("classes", "loc")
+        .containsEntry("classes", 1);
     assertThat(node("orders/application/place").metrics().get("loc").intValue()).isGreaterThan(15);
     assertThat(node("orders").metrics()).isEmpty();
   }
@@ -112,15 +108,13 @@ class ArchmapGeneratorTest {
   void nodesKnowTheirSources() {
     assertThat(node("orders/application/place").sources())
         .extracting(s -> s.path() + " " + s.scope())
-        .containsExactly(
-            "src/sample/java/sample/shop/orders/application/place/ null",
-            "src/sampleTest/java/sample/shop/orders/application/place/ test");
+        .containsExactly("src/sample/java/sample/shop/orders/application/place/ null");
   }
 
   @Test
   void observedDependenciesComeFromTheBytecode() {
     Edge e =
-        edge("orders/application/place", "catalog/application/browse", Origin.OBSERVED, null)
+        edge("orders/application/place", "catalog/application/browse", Origin.OBSERVED)
             .orElseThrow();
 
     assertThat(e.weight()).isEqualTo(1);
@@ -134,18 +128,17 @@ class ArchmapGeneratorTest {
   }
 
   @Test
-  void dependenciesOnLibrariesAndInTestScope() {
-    assertThat(edge("catalog/application/browse", "java-time", Origin.OBSERVED, null)).isPresent();
-    assertThat(edge("orders/application/place", "kernel/model/money", Origin.OBSERVED, "test"))
-        .isPresent();
+  void dependenciesOnLibraries() {
+    assertThat(edge("catalog/application/browse", "java-time", Origin.OBSERVED)).isPresent();
     assertThat(model.edges())
+        .allMatch(e -> e.scope() == null)
         .noneMatch(e -> e.to().startsWith("java.") || e.from().equals(e.to()))
         .noneMatch(e -> e.from().equals("orders") && e.to().startsWith("orders/"));
   }
 
   @Test
   void declaredDependenciesComeFromTheCaller() {
-    Edge e = edge("shipping", "catalog", Origin.DECLARED, null).orElseThrow();
+    Edge e = edge("shipping", "catalog", Origin.DECLARED).orElseThrow();
 
     assertThat(e.kind()).isEqualTo("depends");
     assertThat(model.edges().stream().filter(x -> x.origin() == Origin.DECLARED)).hasSize(5);
@@ -164,14 +157,9 @@ class ArchmapGeneratorTest {
         .orElseThrow(() -> new AssertionError("no node " + id));
   }
 
-  static Optional<Edge> edge(String from, String to, Origin origin, String scope) {
+  static Optional<Edge> edge(String from, String to, Origin origin) {
     return model.edges().stream()
-        .filter(
-            e ->
-                e.from().equals(from)
-                    && e.to().equals(to)
-                    && e.origin() == origin
-                    && java.util.Objects.equals(e.scope(), scope))
+        .filter(e -> e.from().equals(from) && e.to().equals(to) && e.origin() == origin)
         .findFirst();
   }
 

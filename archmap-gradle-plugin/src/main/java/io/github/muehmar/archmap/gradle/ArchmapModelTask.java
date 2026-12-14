@@ -106,16 +106,13 @@ public abstract class ArchmapModelTask extends DefaultTask {
               .directory(Path.of(m.directory()))
               .status(s == null ? null : status(s.status()))
               .tags(s == null ? List.of() : s.tags());
-      m.classes()
-          .forEach((scope, dirs) -> spec.classes(scope, dirs.stream().map(Path::of).toList()));
-      m.sources()
-          .forEach((scope, dirs) -> spec.sources(scope, dirs.stream().map(Path::of).toList()));
+      m.classes().forEach(d -> spec.classDirectory(Path.of(d)));
+      m.sources().forEach(d -> spec.sourceDirectory(Path.of(d)));
       generator.module(spec.build());
       for (ModuleInput.Declared d : m.declared()) {
         if (ids.contains(d.to())) {
           generator.declaredDependency(
-              new DeclaredDependency(
-                  m.id(), d.to(), d.scope(), Map.of("configuration", d.configuration())));
+              new DeclaredDependency(m.id(), d.to(), Map.of("configuration", d.configuration())));
         }
       }
     }

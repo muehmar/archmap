@@ -22,7 +22,6 @@ GROUPS = [
     {"id": "foundation", "label": "Foundation", "tier": 20,
      "summary": "Shared values and the persistence infrastructure"},
     {"id": "tooling", "label": "Build tooling", "tier": 10, "summary": "Runs in the build, not in the platform"},
-    {"id": "libraries", "label": "Libraries", "tier": 0, "summary": "External libraries"},
 ]
 
 # id, group, summary, layers (layer -> features) or packages, tables, declared deps {module: config}, libraries
@@ -191,7 +190,7 @@ def class_names(feature, layer, n):
 
 
 def metrics(n_classes):
-    return {"classes": n_classes, "loc": sum(rnd.randint(35, 160) for _ in range(n_classes)), "tests": rnd.randint(0, n_classes)}
+    return {"classes": n_classes, "loc": sum(rnd.randint(35, 160) for _ in range(n_classes))}
 
 
 for mid, group, summary, layout, tables, deps, libs in M:
@@ -213,7 +212,7 @@ for mid, group, summary, layout, tables, deps, libs in M:
         lid = f"{mid}/{layer}"
         kind = "layer" if layer in LAYERS else "package"
         lnode = add({"id": lid, "parent": mid, "kind": kind, "name": layer,
-                     "sources": [{"path": f"{root}/{layer}/"}, {"path": f"{mid}/src/test/java/{pkg_path}/{layer}/", "scope": "test"}]})
+                     "sources": [{"path": f"{root}/{layer}/"}]})
         if not features:
             n = rnd.randint(4, 22)
             lnode["metrics"] = metrics(n)
@@ -221,8 +220,7 @@ for mid, group, summary, layout, tables, deps, libs in M:
         for f in features:
             fid = f"{lid}/{f}"
             fnode = add({"id": fid, "parent": lid, "kind": "feature", "name": f,
-                         "sources": [{"path": f"{root}/{layer}/{f}/"},
-                                     {"path": f"{mid}/src/test/java/{pkg_path}/{layer}/{f}/", "scope": "test"}]})
+                         "sources": [{"path": f"{root}/{layer}/{f}/"}]})
             if f in ("internal",):
                 fnode["tags"] = ["module-private"]
             n = rnd.randint(2, 18) if f != "config" else rnd.randint(1, 3)
@@ -233,14 +231,6 @@ for mid, group, summary, layout, tables, deps, libs in M:
         add({"id": tid, "parent": mid, "kind": "tables", "name": "tables", "summary": f"{len(tables)} tables owned by {mid}"})
         for t in tables:
             add({"id": f"{tid}/{t}", "parent": tid, "kind": "table", "name": t})
-
-LIBS = {"lombok": "Boilerplate generation", "jooq": "Type-safe SQL", "flyway": "Database migrations",
-        "hikari": "Connection pool", "postgresql": "JDBC driver", "guice": "Dependency injection",
-        "jakarta-mail": "Mail", "freemarker": "Templates", "quartz": "Job scheduling", "pdfbox": "PDF",
-        "zxing": "Barcodes", "lucene": "Full-text search", "okhttp": "HTTP client", "jackson": "JSON",
-        "javalin": "Web server", "jdbi": "SQL access of the legacy code", "logback": "Logging"}
-for lib, summary in LIBS.items():
-    add({"id": lib, "kind": "library", "name": lib, "external": True, "group": "libraries", "summary": summary})
 
 
 def fqcn(node_id, cls):
@@ -299,10 +289,6 @@ UNUSED = {("api-gateway", "scheduler")}
 for mid, group, summary, layout, tables, deps, libs in M:
     for dep, config in deps.items():
         declared(mid, dep, config)
-    for lib in libs:
-        declared(mid, lib, "implementation" if lib not in ("lombok",) else "compileOnly")
-    if (tables or "sql" in str(layout)) and mid != "persistence":
-        declared(mid, "persistence", "testImplementation testFixtures", scope="test")
 
     # inside the module: infrastructure -> application -> model
     inf, app, mod = leaves(mid, "infrastructure"), leaves(mid, "application"), leaves(mid, "model")
@@ -323,7 +309,6 @@ for mid, group, summary, layout, tables, deps, libs in M:
         sql = f"{mid}/infrastructure/sql"
         for t in tables:
             observe(sql, f"{mid}/tables/{t}", "uses-table", n=rnd.randint(1, 6), target_class=t)
-        observe(sql, "persistence/infrastructure/sql", scope="test", n=rnd.randint(2, 6))
 
     # to the modules it depends on
     own = leaves(mid)
@@ -345,18 +330,6 @@ for mid, group, summary, layout, tables, deps, libs in M:
         if dep_tables and f"{mid}/infrastructure/sql" in classes:
             t = rnd.choice(dep_tables)
             observe(f"{mid}/infrastructure/sql", t, "uses-table", n=rnd.randint(1, 3), target_class=t.split("/")[-1])
-    # to the libraries
-    for lib in libs:
-        lib_sources = {"jooq": "sql", "flyway": "migration", "guice": "config", "quartz": "quartz", "pdfbox": "pdf",
-                       "zxing": "barcode", "lucene": "search", "okhttp": "carriers" if mid == "shipping" else "maps",
-                       "jakarta-mail": "smtp", "freemarker": "render", "javalin": "rest" if mid == "api-gateway" else "views",
-                       "jackson": "rest", "jdbi": "dao", "logback": "startup", "hikari": "sql", "postgresql": None, "lombok": None}
-        feat = lib_sources.get(lib)
-        if feat is None:
-            continue
-        cand = [x for x in own if x.split("/")[-1] == feat]
-        if cand:
-            observe(cand[0], lib, n=rnd.randint(2, 12), target_class=lib)
 
 # the anomalies the example shows
 observe("returns/application/refund", "catalog/model/product", n=4)                  # catalog not declared by returns
@@ -390,8 +363,7 @@ model = {
             "feature": {"label": "Feature", "description": "A package below a layer."},
             "tables": {"label": "Tables", "description": "The database tables a module owns."},
             "table": {"label": "Table"},
-            "library": {"label": "Library"},
-        },
+                    },
         "edges": {
             "depends": {"label": "depends on", "description": "Code dependency."},
             "uses-table": {"label": "uses table", "description": "Uses the generated code of a table."},
@@ -401,7 +373,6 @@ model = {
     "metrics": {
         "classes": {"label": "Classes", "description": "Source files of the main code."},
         "loc": {"label": "Lines", "unit": "lines", "description": "Lines of the main code."},
-        "tests": {"label": "Test classes", "description": "Source files of the tests."},
     },
     "groups": GROUPS,
     "nodes": nodes,

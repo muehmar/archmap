@@ -109,13 +109,57 @@ class ArchmapPluginTest {
 
     assertThat(edges(model, Origin.DECLARED))
         .containsExactlyInAnyOrder(
-            "orders -> kernel main api",
-            "app:web -> orders main implementation",
-            "app:web -> kernel main implementation");
+            "orders -> kernel api",
+            "app:web -> orders implementation",
+            "app:web -> kernel implementation");
     assertThat(edges(model, Origin.OBSERVED))
         .containsExactlyInAnyOrder(
-            "orders/model -> kernel/model main null",
-            "app:web/application -> orders/model main null");
+            "orders/model -> kernel/model null", "app:web/application -> orders/model null");
+  }
+
+  @Test
+  void analysesOnlyTheProductionCode() throws Exception {
+    write(
+        "kernel/build.gradle",
+        """
+        plugins { id 'java-library' }
+        dependencies { testImplementation project(':orders') }
+        """);
+    write(
+        "kernel/src/test/java/shop/kernel/model/MoneyTest.java",
+        "package shop.kernel.model;\nimport shop.orders.model.Order;\nclass MoneyTest { Order order; }\n");
+
+    run("archmapModel");
+
+    Model model = ArchmapJson.readModel(build.resolve("build/archmap/model.json"));
+    assertThat(model.edges())
+        .noneMatch(e -> e.from().startsWith("kernel") && e.to().startsWith("orders"));
+    assertThat(node(model, "kernel/model").sources())
+        .extracting(s -> s.path())
+        .containsExactly("kernel/src/main/java/shop/kernel/model/");
+    assertThat(model.metrics()).containsOnlyKeys("classes", "loc");
+  }
+
+  @Test
+  void takesFurtherSourceSetsOfProductionCode() throws Exception {
+    write(
+        "kernel/build.gradle",
+        """
+        plugins { id 'java-library' }
+        sourceSets { extra }
+        """);
+    write(
+        "kernel/src/extra/java/shop/kernel/extra/Extra.java",
+        "package shop.kernel.extra;\npublic class Extra {}\n");
+    Files.writeString(
+        build.resolve("build.gradle"),
+        Files.readString(build.resolve("build.gradle"))
+            .replace("exclude 'tool'", "exclude 'tool'\n    sourceSets = ['main', 'extra']"));
+
+    run("archmapModel");
+
+    Model model = ArchmapJson.readModel(build.resolve("build/archmap/model.json"));
+    assertThat(model.nodes()).anyMatch(n -> n.id().equals("kernel/extra"));
   }
 
   @Test
@@ -201,7 +245,13 @@ class ArchmapPluginTest {
   private static List<String> edges(Model model, Origin origin) {
     return model.edges().stream()
         .filter(e -> e.origin() == origin)
-        .map(e -> e.from() + " -> " + e.to() + " " + e.scopeOrMain() + " " + configuration(e))
+        .map(
+            e ->
+                e.from()
+                    + " -> "
+                    + e.to()
+                    + " "
+                    + (e.origin() == Origin.DECLARED ? configuration(e) : e.scope()))
         .toList();
   }
 

@@ -36,7 +36,7 @@
       "id": "shipping/infrastructure/carriers",
       "status": "added",
       "values": {
-        "lines-added": 484,
+        "lines-added": 459,
         "lines-removed": 0,
         "files": 6
       },
@@ -46,7 +46,7 @@
           "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/SwiftCarrierAdapter.java",
           "status": "added",
           "values": {
-            "lines-added": 44,
+            "lines-added": 87,
             "lines-removed": 0,
             "files": 1
           }
@@ -56,7 +56,7 @@
           "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/PolarCarrierAdapter.java",
           "status": "added",
           "values": {
-            "lines-added": 117,
+            "lines-added": 119,
             "lines-removed": 0,
             "files": 1
           }
@@ -66,7 +66,7 @@
           "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/MetroCarrierAdapter.java",
           "status": "added",
           "values": {
-            "lines-added": 41,
+            "lines-added": 71,
             "lines-removed": 0,
             "files": 1
           }
@@ -76,7 +76,7 @@
           "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/CargoCarrierAdapter.java",
           "status": "added",
           "values": {
-            "lines-added": 127,
+            "lines-added": 76,
             "lines-removed": 0,
             "files": 1
           }
@@ -86,7 +86,7 @@
           "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/AtlasCarrierAdapter.java",
           "status": "added",
           "values": {
-            "lines-added": 114,
+            "lines-added": 38,
             "lines-removed": 0,
             "files": 1
           }
@@ -96,7 +96,7 @@
           "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/NordicCarrierAdapter.java",
           "status": "added",
           "values": {
-            "lines-added": 41,
+            "lines-added": 68,
             "lines-removed": 0,
             "files": 1
           }
@@ -107,8 +107,8 @@
       "id": "shipping/application/dispatch",
       "status": "modified",
       "values": {
-        "lines-added": 86,
-        "lines-removed": 23,
+        "lines-added": 102,
+        "lines-removed": 29,
         "files": 3
       },
       "items": [
@@ -117,8 +117,8 @@
           "path": "shipping/src/main/java/com/example/harbor/shipping/application/dispatch/DispatchService.java",
           "status": "modified",
           "values": {
-            "lines-added": 17,
-            "lines-removed": 6,
+            "lines-added": 41,
+            "lines-removed": 2,
             "files": 1
           }
         },
@@ -127,8 +127,8 @@
           "path": "shipping/src/main/java/com/example/harbor/shipping/application/dispatch/DispatchLineService.java",
           "status": "modified",
           "values": {
-            "lines-added": 41,
-            "lines-removed": 2,
+            "lines-added": 18,
+            "lines-removed": 6,
             "files": 1
           }
         },
@@ -137,8 +137,8 @@
           "path": "shipping/src/main/java/com/example/harbor/shipping/application/dispatch/DispatchEventService.java",
           "status": "modified",
           "values": {
-            "lines-added": 28,
-            "lines-removed": 15,
+            "lines-added": 43,
+            "lines-removed": 21,
             "files": 1
           }
         }
@@ -148,8 +148,8 @@
       "id": "shipping/model/carrier",
       "status": "modified",
       "values": {
-        "lines-added": 26,
-        "lines-removed": 8,
+        "lines-added": 18,
+        "lines-removed": 10,
         "files": 2
       },
       "items": [
@@ -158,8 +158,8 @@
           "path": "shipping/src/main/java/com/example/harbor/shipping/model/carrier/Carrier.java",
           "status": "modified",
           "values": {
-            "lines-added": 16,
-            "lines-removed": 0,
+            "lines-added": 5,
+            "lines-removed": 7,
             "files": 1
           }
         },
@@ -168,8 +168,8 @@
           "path": "shipping/src/main/java/com/example/harbor/shipping/model/carrier/CarrierLine.java",
           "status": "modified",
           "values": {
-            "lines-added": 10,
-            "lines-removed": 8,
+            "lines-added": 13,
+            "lines-removed": 3,
             "files": 1
           }
         }
@@ -179,8 +179,8 @@
       "id": "shipping/model/parcel",
       "status": "modified",
       "values": {
-        "lines-added": 6,
-        "lines-removed": 0,
+        "lines-added": 12,
+        "lines-removed": 4,
         "files": 1
       },
       "items": [
@@ -189,8 +189,8 @@
           "path": "shipping/src/main/java/com/example/harbor/shipping/model/parcel/Parcel.java",
           "status": "modified",
           "values": {
-            "lines-added": 6,
-            "lines-removed": 0,
+            "lines-added": 12,
+            "lines-removed": 4,
             "files": 1
           }
         }
@@ -200,8 +200,8 @@
       "id": "shipping/infrastructure/sql",
       "status": "modified",
       "values": {
-        "lines-added": 33,
-        "lines-removed": 10,
+        "lines-added": 43,
+        "lines-removed": 20,
         "files": 2
       },
       "items": [
@@ -210,8 +210,8 @@
           "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/sql/JooqDataRepository.java",
           "status": "modified",
           "values": {
-            "lines-added": 18,
-            "lines-removed": 8,
+            "lines-added": 26,
+            "lines-removed": 11,
             "files": 1
           }
         },
@@ -220,8 +220,8 @@
           "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/sql/JooqLineRepository1.java",
           "status": "modified",
           "values": {
-            "lines-added": 15,
-            "lines-removed": 2,
+            "lines-added": 17,
+            "lines-removed": 9,
             "files": 1
           }
         }
@@ -231,7 +231,7 @@
       "id": "shipping/infrastructure/config",
       "status": "modified",
       "values": {
-        "lines-added": 3,
+        "lines-added": 4,
         "lines-removed": 2,
         "files": 1
       },
@@ -241,7 +241,7 @@
           "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/config/ConfigRepository.java",
           "status": "modified",
           "values": {
-            "lines-added": 3,
+            "lines-added": 4,
             "lines-removed": 2,
             "files": 1
           }
@@ -252,8 +252,8 @@
       "id": "orders/application/query",
       "status": "modified",
       "values": {
-        "lines-added": 13,
-        "lines-removed": 5,
+        "lines-added": 4,
+        "lines-removed": 3,
         "files": 1
       },
       "items": [
@@ -262,8 +262,8 @@
           "path": "orders/src/main/java/com/example/harbor/orders/application/query/QueryService.java",
           "status": "modified",
           "values": {
-            "lines-added": 13,
-            "lines-removed": 5,
+            "lines-added": 4,
+            "lines-removed": 3,
             "files": 1
           }
         }
@@ -273,8 +273,8 @@
       "id": "documents/infrastructure/barcode",
       "status": "modified",
       "values": {
-        "lines-added": 52,
-        "lines-removed": 26,
+        "lines-added": 22,
+        "lines-removed": 14,
         "files": 2
       },
       "items": [
@@ -283,8 +283,8 @@
           "path": "documents/src/main/java/com/example/harbor/documents/infrastructure/barcode/BarcodeRepository.java",
           "status": "modified",
           "values": {
-            "lines-added": 28,
-            "lines-removed": 14,
+            "lines-added": 11,
+            "lines-removed": 5,
             "files": 1
           }
         },
@@ -293,8 +293,8 @@
           "path": "documents/src/main/java/com/example/harbor/documents/infrastructure/barcode/BarcodeLineRepository.java",
           "status": "modified",
           "values": {
-            "lines-added": 24,
-            "lines-removed": 12,
+            "lines-added": 11,
+            "lines-removed": 9,
             "files": 1
           }
         }
@@ -304,8 +304,8 @@
       "id": "fleet/application/plan",
       "status": "modified",
       "values": {
-        "lines-added": 2,
-        "lines-removed": 2,
+        "lines-added": 8,
+        "lines-removed": 5,
         "files": 1
       },
       "items": [
@@ -314,8 +314,8 @@
           "path": "fleet/src/main/java/com/example/harbor/fleet/application/plan/PlanService.java",
           "status": "modified",
           "values": {
-            "lines-added": 2,
-            "lines-removed": 2,
+            "lines-added": 8,
+            "lines-removed": 5,
             "files": 1
           }
         }
@@ -325,7 +325,7 @@
       "id": "app/infrastructure/config",
       "status": "modified",
       "values": {
-        "lines-added": 2,
+        "lines-added": 4,
         "lines-removed": 1,
         "files": 1
       },
@@ -335,7 +335,7 @@
           "path": "app/src/main/java/com/example/harbor/app/infrastructure/config/ConfigRepository.java",
           "status": "modified",
           "values": {
-            "lines-added": 2,
+            "lines-added": 4,
             "lines-removed": 1,
             "files": 1
           }

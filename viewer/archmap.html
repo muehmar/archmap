@@ -122,15 +122,6 @@ select.btn {
   background-repeat: no-repeat; background-position: right 10px center;
 }
 select.btn option { background: var(--surface); color: var(--text); }
-.popover {
-  position: absolute; top: 50px; right: 16px; width: 280px; background: var(--surface); border: 1px solid var(--line-strong);
-  border-radius: 12px; box-shadow: 0 24px 60px -16px rgba(0,0,0,.55); padding: 12px 14px; display: none; z-index: 30;
-}
-.popover.open { display: block; }
-.popover h4 { margin: 10px 0 6px; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-.popover h4:first-child { margin-top: 0; }
-.popover label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
-.popover input[type=checkbox] { accent-color: var(--accent); }
 
 /* ---------- canvas ---------- */
 main { overflow: auto; position: relative; min-width: 0; }
@@ -171,8 +162,6 @@ main { overflow: auto; position: relative; min-width: 0; }
 .card-body > .level { background: var(--inset); border-radius: 8px; padding: 8px; }
 .card.k-nested .card-main { padding: 7px 9px; }
 .card.k-nested .card-name { font-size: 11.5px; font-weight: 550; }
-.card.external { border-style: dashed; box-shadow: none; }
-.card.external .card-name { color: var(--text-2); }
 .card.st-legacy > .card-main { background: repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in oklab, var(--c-in) 7%, transparent) 9px 10px); border-radius: var(--radius); }
 .card.st-planned { border-style: dashed; opacity: .75; }
 .card.st-deprecated .card-name { text-decoration: line-through; text-decoration-color: var(--c-bad); }
@@ -302,7 +291,6 @@ body.panel-hidden aside { display: none; }
   <div class="tools">
     <select class="btn" id="overlay" title="Overlay"></select>
     <span class="seg" id="ov-view" hidden><button data-view="changes" title="Lines changed per node">Changes</button><button data-view="impact" title="What the change can affect: the nodes that depend on the changed ones">Impact</button></span>
-    <button class="btn" id="b-filter" title="Filters">Filters</button>
     <button class="btn icon" id="b-expand" title="Expand one level">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button class="btn icon" id="b-collapse" title="Collapse all">
@@ -312,7 +300,6 @@ body.panel-hidden aside { display: none; }
     <button class="btn icon" id="b-panel" title="Show or hide the details">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
   </div>
-  <div class="popover" id="filters"></div>
 </header>
 <main id="main"><div id="content"></div></main>
 <aside id="panel"></aside>
@@ -410,7 +397,8 @@ async function loadData() {
 
 function buildIndex(model) {
   const nodes = new Map(), children = new Map(), roots = [];
-  model.nodes.forEach((n, i) => nodes.set(n.id, { ...n, _i: i }));
+  // the system's own nodes; external ones (libraries) are not shown
+  model.nodes.forEach((n, i) => { if (!n.external) nodes.set(n.id, { ...n, _i: i }); });
   for (const n of nodes.values()) {
     if (n.parent && nodes.has(n.parent)) {
       if (!children.has(n.parent)) children.set(n.parent, []);
@@ -426,14 +414,16 @@ function buildIndex(model) {
     return a;
   };
   const isUnder = (id, root) => ancestors(id).includes(root);
-  const edges = (model.edges || []).map((e, i) => ({ ...e, scope: e.scope || "main", _i: i }));
+  // the production code: edges without scope (or "main") between shown nodes
+  const edges = (model.edges || [])
+    .filter(e => (!e.scope || e.scope === "main") && nodes.has(e.from) && nodes.has(e.to))
+    .map((e, i) => ({ ...e, _i: i }));
 
   // declared edges: used? observed edges: undeclared?
   const declared = edges.filter(e => e.origin === "declared");
   const observed = edges.filter(e => e.origin === "observed");
-  const scopeCovers = (d, o) => d === o || (d === "main" && o !== "main");
   for (const d of declared) {
-    d._used = observed.some(o => o.kind === d.kind && o.scope === d.scope && isUnder(o.from, d.from) && isUnder(o.to, d.to));
+    d._used = observed.some(o => o.kind === d.kind && isUnder(o.from, d.from) && isUnder(o.to, d.to));
   }
   // only kinds the build declares can be undeclared
   const declaredKinds = new Set(declared.map(d => d.kind));
@@ -442,7 +432,7 @@ function buildIndex(model) {
     if (!declaredKinds.has(o.kind)) continue;
     const a = ancestors(o.from).find(x => declaring.has(x));
     if (!a || isUnder(o.to, a)) continue;
-    o._undeclared = !declared.some(d => d.from === a && d.kind === o.kind && scopeCovers(d.scope, o.scope) && isUnder(o.to, d.to));
+    o._undeclared = !declared.some(d => d.from === a && d.kind === o.kind && isUnder(o.to, d.to));
   }
 
   const depth = id => ancestors(id).length - 1;
@@ -491,7 +481,6 @@ const state = {
   hover: null,
   overlay: null,
   overlayView: "changes",     // changes | impact
-  filters: { scopes: new Set(["main"]), externals: false },
 };
 const cardEls = new Map();
 let aggs = new Map();         // "a|b" -> aggregated visible edge
@@ -500,10 +489,9 @@ let drawn = [];               // [{agg, cls}]
 const content = $("#content"), panel = $("#panel"), tip = $("#tip");
 
 // ================================================================ layout
-const visibleNode = id => { const n = ix.nodes.get(id); return !(n.external && !state.filters.externals); };
-const visibleKids = id => (ix.children.get(id) || []).filter(visibleNode);
-/** The edges the layout follows: those of the build and the code, main scope. */
-const layoutEdges = () => ix.edges.filter(e => e.scope === "main" && e.origin !== "documented");
+const visibleKids = id => ix.children.get(id) || [];
+/** The edges the layout follows: those of the build and the code. */
+const layoutEdges = () => ix.edges.filter(e => e.origin !== "documented");
 
 /** Rank of each id among ids by the edges between them: 0 = depends on none of them.
  *  The members of a cycle get the same rank. */
@@ -582,7 +570,7 @@ function render() {
   cardEls.clear();
   content.replaceChildren();
   const svg = s("svg", { id: "edges" });
-  content.append(svg, renderLevel(ix.roots.filter(visibleNode), 0));
+  content.append(svg, renderLevel(ix.roots, 0));
   // a selected node hidden by collapsing passes the selection to its visible ancestor
   const sel = state.selected;
   if (sel?.type === "node" && !cardEls.has(sel.id)) {
@@ -627,14 +615,13 @@ function overlayInfo(id) {
 let impactCache = null;
 function impact() {
   if (!state.overlay || state.overlayView !== "impact") return null;
-  const key = state.overlay + "|" + [...state.filters.scopes].join(",");
+  const key = state.overlay;
   if (impactCache?.key === key) return impactCache;
   const o = overlays.find(x => x.ov.id === state.overlay);
   const changed = new Set([...o.entries.keys()].filter(id => ix.nodes.has(id)));
   // the code's edges; declared ones only if the model has no observed ones
   const hasObserved = ix.edges.some(e => e.origin === "observed");
-  const edges = ix.edges.filter(e => state.filters.scopes.has(e.scope)
-    && (hasObserved ? e.origin !== "declared" : e.origin === "declared"));
+  const edges = ix.edges.filter(e => hasObserved ? e.origin !== "declared" : e.origin === "declared");
   const usedBy = new Map();
   for (const e of edges) {
     if (!usedBy.has(e.to)) usedBy.set(e.to, []);
@@ -680,7 +667,7 @@ function renderCard(id, depth) {
   const n = ix.nodes.get(id);
   const kids = visibleKids(id);
   const expanded = state.expanded.has(id) && kids.length > 0;
-  const cls = ["card", `k-${n.kind}`, depth ? "k-nested" : "", n.status ? `st-${n.status}` : "", n.external ? "external" : "", expanded ? "expanded" : ""];
+  const cls = ["card", `k-${n.kind}`, depth ? "k-nested" : "", n.status ? `st-${n.status}` : "", expanded ? "expanded" : ""];
   const badges = [];
   if (n.status && n.status !== "active") badges.push(h("span", { class: "badge", style: `color:${n.status === "planned" ? "var(--accent)" : n.status === "deprecated" ? "var(--c-bad)" : "var(--c-in)"}` }, n.status));
   for (const t of n.tags || []) badges.push(h("span", { class: "badge", style: `color:${tagColor(t)}` }, t));
@@ -722,7 +709,7 @@ function renderCard(id, depth) {
 
 function siblingsOf(id) {
   const p = ix.nodes.get(id).parent;
-  return p ? visibleKids(p) : ix.roots.filter(visibleNode);
+  return p ? visibleKids(p) : ix.roots;
 }
 function ovBadge(oi, id) {
   if (oi.choice.key === "lines-changed") {
@@ -736,27 +723,22 @@ const TAG_COLORS = ["#60a5fa", "#34d399", "#f472b6", "#a78bfa", "#fbbf24", "#22d
 function tagColor(t) { let x = 0; for (const c of t) x = (x * 31 + c.charCodeAt(0)) >>> 0; return TAG_COLORS[x % TAG_COLORS.length]; }
 
 // ================================================================ edges
-function edgePasses(e) {
-  const f = state.filters;
-  return f.scopes.has(e.scope);
-}
 /** Deepest rendered ancestor-or-self. */
 const rep = id => ix.ancestors(id).find(a => cardEls.has(a));
 
 function aggregate() {
   aggs = new Map();
   for (const e of ix.edges) {
-    if (!edgePasses(e)) continue;
     const a = rep(e.from), b = rep(e.to);
     if (!a || !b || a === b || ix.isUnder(a, b) || ix.isUnder(b, a)) continue;
     // a used declaration is shown by the observed edges inside an expanded node
     if (e.origin === "declared" && e._used && (cardEls.get(a).classList.contains("expanded") || cardEls.get(b).classList.contains("expanded"))) continue;
     const key = a + "|" + b;
     let g = aggs.get(key);
-    if (!g) aggs.set(key, g = { key, a, b, edges: [], weight: 0, origins: new Set(), kinds: new Set(), scopes: new Set(), undeclared: false });
+    if (!g) aggs.set(key, g = { key, a, b, edges: [], weight: 0, origins: new Set(), kinds: new Set(), undeclared: false });
     g.edges.push(e);
     g.weight += e.weight || 0;
-    g.origins.add(e.origin); g.kinds.add(e.kind); g.scopes.add(e.scope);
+    g.origins.add(e.origin); g.kinds.add(e.kind);
     if (e._undeclared) g.undeclared = true;
   }
   for (const g of aggs.values()) {
@@ -943,7 +925,6 @@ function sameSel(a, b) { return a && b && a.type === b.type && a.id === b.id && 
 function reveal(id, scroll = true) {
   let changed = false;
   for (const a of ix.ancestors(id).slice(1)) if (!state.expanded.has(a)) { state.expanded.add(a); changed = true; }
-  if (ix.nodes.get(id).external && !state.filters.externals) { state.filters.externals = true; changed = true; renderFilters(); }
   if (changed) render();
   if (scroll) requestAnimationFrame(() => cardEls.get(id)?.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" }));
 }
@@ -1069,7 +1050,7 @@ function impactBlock(id) {
   }
   const used = new Set();
   for (const e of ix.edges) {
-    if (!state.filters.scopes.has(e.scope) || !ix.isUnder(e.from, id) || ix.isUnder(e.to, id)) continue;
+    if (!ix.isUnder(e.from, id) || ix.isUnder(e.to, id)) continue;
     const t = top(e.to);
     if (changedModules.has(t) && t !== top(id)) used.add(t);
   }
@@ -1083,7 +1064,7 @@ function impactBlock(id) {
 function impactSummary() {
   const imp = impact();
   if (!imp) return null;
-  const roots = ix.roots.filter(visibleNode);
+  const roots = ix.roots;
   const by = l => roots.filter(r => l(imp.level(r))).sort((a, b) => imp.level(a) - imp.level(b) || a.localeCompare(b));
   const list = (title, ids, color, extra) => ids.length ? sec(title, ids.length, h("div", { class: "rows" }, ids.map(id => nodeRow(id, extra(id), color)))) : null;
   return [
@@ -1122,15 +1103,14 @@ function nodePanel(id) {
       pill(kind),
       group ? h("span", { class: "chip", style: "cursor:pointer", onclick: () => select({ type: "group", id: group.id }) }, group.label) : null,
       n.status && n.status !== "active" ? pill(n.status, "color:var(--c-in)") : null,
-      n.external ? pill("external") : null,
       (n.tags || []).map(t => pill(t, `color:${tagColor(t)}`)),
       kids.length ? h("button", { class: "chip", style: "border:0;cursor:pointer", onclick: () => toggle(id) }, state.expanded.has(id) ? "Collapse" : `Expand (${kids.length})`) : null),
     n.summary ? h("p", { class: "lead" }, n.summary) : null,
     metricsBlock(id),
     overlayBlock(id),
     impactBlock(id),
-    sec("Depends on", outs.length, outs.length ? h("div", { class: "rows" }, outs.map(g => edgeRow(g, g.b, "var(--c-out)"))) : h("div", { class: "note" }, "Nothing visible with the current filters.")),
-    sec("Used by", ins.length, ins.length ? h("div", { class: "rows" }, ins.map(g => edgeRow(g, g.a, "var(--c-in)"))) : h("div", { class: "note" }, "Nothing visible with the current filters.")),
+    sec("Depends on", outs.length, outs.length ? h("div", { class: "rows" }, outs.map(g => edgeRow(g, g.b, "var(--c-out)"))) : h("div", { class: "note" }, "None.")),
+    sec("Used by", ins.length, ins.length ? h("div", { class: "rows" }, ins.map(g => edgeRow(g, g.a, "var(--c-in)"))) : h("div", { class: "note" }, "None.")),
     n.description ? sec("Description", null, h("div", { class: "md", html: md(n.description) })) : null,
     kids.length && !state.expanded.has(id) ? sec("Contains", kids.length, h("div", { class: "rows" }, kids.map(k => nodeRow(k, metricTotals.classes ? fmt(metricTotals.classes(k)) : null)))) : null,
     n.links?.length ? sec("Links", null, h("div", { class: "rows", style: "gap:6px" }, n.links.map(linkEl))) : null,
@@ -1155,16 +1135,15 @@ function edgePanel(a, b) {
     h("h2", {}, h("a", { onclick: () => select({ type: "node", id: b }), style: "cursor:pointer" }, label(b))),
     g ? h("div", { class: "pills" },
       g.weight ? pill(`${g.weight} class ${g.weight === 1 ? "dependency" : "dependencies"}`) : null,
-      [...g.origins].map(o => pill(o)), [...g.scopes].map(x => pill(x)),
+      [...g.origins].map(o => pill(o)),
       g.unused ? pill("declared, not used", "color:var(--c-in)") : null,
-      g.undeclared ? pill("partly undeclared", "color:var(--c-in)") : null) : h("p", { class: "note" }, "Hidden by the current filters."),
+      g.undeclared ? pill("partly undeclared", "color:var(--c-in)") : null) : h("p", { class: "note" }, "Not drawn on this level."),
     byOrigin.map(list => sec(list[0].origin, list.length, list.slice(0, 60).map(edgeCard),
       list.length > 60 ? h("div", { class: "note" }, `${list.length - 60} more`) : null)),
   ];
 }
 function edgeCard(e) {
   const pills = [h("span", { class: "tag" }, e.kind)];
-  if (e.scope !== "main") pills.push(h("span", { class: "tag" }, e.scope));
   if (e.weight) pills.push(h("span", { class: "tag" }, `×${e.weight}`));
   if (e.origin === "declared" && !e._used) pills.push(h("span", { class: "tag warn" }, "unused"));
   if (e._undeclared) pills.push(h("span", { class: "tag warn" }, "undeclared"));
@@ -1198,7 +1177,7 @@ function systemPanel() {
   const kindCounts = {};
   for (const n of ix.nodes.values()) kindCounts[n.kind] = (kindCounts[n.kind] || 0) + 1;
   const unused = ix.edges.filter(e => e.origin === "declared" && !e._used && ix.edges.some(o => o.origin === "observed"));
-  const undeclared = ix.edges.filter(e => e._undeclared && e.scope === "main");
+  const undeclared = ix.edges.filter(e => e._undeclared);
   const o = state.overlay && overlays.find(x => x.ov.id === state.overlay);
   return [
     h("div", { class: "crumbs" }, "system"),
@@ -1212,7 +1191,7 @@ function systemPanel() {
     o ? sec(o.ov.label, null, overlaySummary(o)) : null,
     unused.length ? sec("Declared, not used", unused.length, h("div", { class: "rows" }, unused.map(e =>
       h("div", { class: "row", onclick: () => select({ type: "edge", a: rep(e.from) || e.from, b: rep(e.to) || e.to }) },
-        h("span", { class: "name" }, `${e.from} → ${e.to}`), h("span", { class: "w" }, e.scope !== "main" ? e.scope : ""))))) : null,
+        h("span", { class: "name" }, `${e.from} → ${e.to}`))))) : null,
     undeclared.length ? sec("Used, not declared", undeclared.length, h("div", { class: "rows" }, undeclared.slice(0, 50).map(e =>
       h("div", { class: "row", onclick: () => { reveal(e.from, false); select({ type: "edge", a: rep(e.from), b: rep(e.to) }); } },
         h("span", { class: "name" }, `${e.from} → ${e.to}`), h("span", { class: "w" }, String(e.weight || "")))))) : null,
@@ -1234,20 +1213,6 @@ function overlaySummary(o) {
 }
 
 // ================================================================ toolbar
-function renderFilters() {
-  const f = state.filters;
-  const scopes = [...new Set(ix.edges.map(e => e.scope))];
-  const cb = (labelText, checked, onchange) => h("label", {}, h("input", { type: "checkbox", checked, onchange: ev => { onchange(ev.target.checked); writeHash(); } }), labelText);
-  const setToggle = (set, v) => on => {
-    on ? set.add(v) : set.delete(v);
-    if (impact()) render(); else scheduleRefresh(); // the impact colours the cards
-    renderPanel();
-  };
-  fill($("#filters"),
-    h("h4", {}, "Scope"), scopes.map(x => cb(x, f.scopes.has(x), setToggle(f.scopes, x))),
-    h("h4", {}, "Show"),
-    cb("External nodes", f.externals, on => { f.externals = on; render(); renderPanel(); }));
-}
 
 function initToolbar() {
   const sys = ix.model.system;
@@ -1277,9 +1242,6 @@ function initToolbar() {
   ovSel.value = state.overlay || "";
   syncValues();
 
-  const pop = $("#filters");
-  $("#b-filter").onclick = ev => { ev.stopPropagation(); pop.classList.toggle("open"); $("#b-filter").classList.toggle("on", pop.classList.contains("open")); };
-  document.addEventListener("click", ev => { if (!pop.contains(ev.target) && ev.target !== $("#b-filter")) { pop.classList.remove("open"); $("#b-filter").classList.remove("on"); } });
   $("#b-expand").onclick = () => {
     for (const id of [...cardEls.keys()]) if (visibleKids(id).length) state.expanded.add(id);
     writeHash(); render(); renderPanel();
@@ -1292,7 +1254,6 @@ function initToolbar() {
     scheduleRefresh();
   };
   $("#b-panel").onclick = () => { document.body.classList.toggle("panel-hidden"); scheduleRefresh(); };
-  renderFilters();
   initSearch();
 }
 
@@ -1343,8 +1304,6 @@ function writeHash() {
   if (state.expanded.size) p.set("open", [...state.expanded].join(","));
   if (state.overlay) p.set("overlay", state.overlay);
   if (state.overlay && state.overlayView === "impact") p.set("view", "impact");
-  if (state.filters.externals) p.set("externals", "1");
-  if (state.filters.scopes.size !== 1 || !state.filters.scopes.has("main")) p.set("scopes", [...state.filters.scopes].join(","));
   const hash = p.toString().replace(/%2F/g, "/").replace(/%2C/g, ",").replace(/%3A/g, ":").replace(/%3E/g, ">");
   history.replaceState(null, "", hash ? "#" + hash : location.pathname + location.search);
 }
@@ -1353,8 +1312,6 @@ function readHash() {
   for (const id of (p.get("open") || "").split(",")) if (ix.nodes.has(id)) state.expanded.add(id);
   if (overlays.some(x => x.ov.id === p.get("overlay"))) state.overlay = p.get("overlay");
   if (p.get("view") === "impact") state.overlayView = "impact";
-  state.filters.externals = p.get("externals") === "1";
-  if (p.get("scopes")) state.filters.scopes = new Set(p.get("scopes").split(","));
   if (p.get("node") && ix.nodes.has(p.get("node"))) state.selected = { type: "node", id: p.get("node") };
   if (p.get("group") && ix.groups.has(p.get("group"))) state.selected = { type: "group", id: p.get("group") };
   if (p.get("edge")) { const [a, b] = p.get("edge").split(">"); if (ix.nodes.has(a) && ix.nodes.has(b)) state.selected = { type: "edge", a, b }; }

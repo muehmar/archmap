@@ -13,14 +13,14 @@ import lombok.Singular;
  *
  * <p>A class belongs to the module if it lies in one of its class directories and, if {@code
  * rootPackage} is given, in that package; so several modules may share a directory. Without a root
- * package the module's root is the deepest package that holds all its main classes (all its classes
- * if it has no main classes), cut after the segment that equals the module's name if there is one
- * ({@code customer-care} matches {@code customercare}, {@code app:core} matches {@code core}).
+ * package the module's root is the deepest package that holds all its classes, cut after the
+ * segment that equals the module's name if there is one ({@code customer-care} matches {@code
+ * customercare}, {@code app:core} matches {@code core}).
  *
  * @param id the node id, e.g. the name of the build project
  * @param directory the module's directory, for the node's sources; may be null
- * @param classes class directories (or jars) by scope, e.g. {@code main}, {@code test}
- * @param sources source directories by scope
+ * @param classes the class directories (or jars) of the production code
+ * @param sources the source directories of the production code
  */
 @Builder(toBuilder = true)
 public record ModuleSpec(
@@ -34,8 +34,8 @@ public record ModuleSpec(
     @Singular List<String> tags,
     Path directory,
     String rootPackage,
-    @Singular("classes") Map<String, List<Path>> classes,
-    @Singular("sources") Map<String, List<Path>> sources,
+    @Singular("classDirectory") List<Path> classes,
+    @Singular("sourceDirectory") List<Path> sources,
     @Singular List<Link> links,
     @Singular Map<String, Object> attributes) {
   public ModuleSpec {
@@ -43,13 +43,5 @@ public record ModuleSpec(
       throw new IllegalArgumentException("a module needs an id");
     }
     name = name == null ? id : name;
-  }
-
-  List<Path> classes(String scope) {
-    return classes.getOrDefault(scope, List.of());
-  }
-
-  List<Path> sources(String scope) {
-    return sources.getOrDefault(scope, List.of());
   }
 }

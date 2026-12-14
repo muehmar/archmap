@@ -23,6 +23,7 @@ public abstract class ArchmapExtension {
     modules = objects.domainObjectContainer(ModuleSettings.class);
     diff = objects.newInstance(DiffSpec.class);
     getNodeKinds().convention("byDepth");
+    getSourceSets().convention(java.util.List.of("main"));
     getDepth().convention(2);
   }
 
@@ -34,6 +35,12 @@ public abstract class ArchmapExtension {
 
   /** How many package levels below a module's root become nodes. */
   public abstract Property<Integer> getDepth();
+
+  /**
+   * The source sets of the production code, in every module that has them: their classes are
+   * analysed, their sources mapped, their project dependencies declared. Default {@code ['main']}.
+   */
+  public abstract ListProperty<String> getSourceSets();
 
   /** Modules to leave out, by project path without the leading colon. */
   public abstract ListProperty<String> getExcludes();

@@ -50,7 +50,7 @@ import lombok.Singular;
  *     .repository(root)
  *     .nodeKinds(NodeKinds.layered())
  *     .module(ModuleSpec.builder().id("orders").rootPackage("com.example.orders")
- *         .classes("main", List.of(ordersClasses)).sources("main", List.of(ordersSources)).build())
+ *         .classDirectory(ordersClasses).sourceDirectory(ordersSources).build())
  *     .build()
  *     .generate();
  * }</pre>
@@ -144,15 +144,14 @@ public final class ArchmapGenerator {
     private JavaClasses importClasses() {
       List<Path> dirs =
           modules.stream()
-              .flatMap(m -> m.classes().values().stream())
-              .flatMap(List::stream)
+              .flatMap(m -> m.classes().stream())
               .filter(Files::exists)
               .distinct()
               .toList();
       return new ClassFileImporter().importPaths(dirs);
     }
 
-    /** Which module and scope each imported class belongs to. */
+    /** Which module each imported class belongs to. */
     private void assignOwners(JavaClasses classes) {
       for (JavaClass c : classes) {
         Optional<Path> file = classFile(c);
@@ -164,15 +163,12 @@ public final class ArchmapGenerator {
           if (m.rootPackage() != null && !inPackage(c.getPackageName(), m.rootPackage())) {
             continue;
           }
-          for (var scope : m.classes().entrySet()) {
-            if (scope.getValue().stream()
-                .noneMatch(d -> file.get().startsWith(d.toAbsolutePath()))) {
-              continue;
-            }
-            int specificity = m.rootPackage() == null ? -1 : m.rootPackage().length();
-            if (best == null || specificity > best.specificity()) {
-              best = new Owner(m, scope.getKey(), specificity);
-            }
+          if (m.classes().stream().noneMatch(d -> file.get().startsWith(d.toAbsolutePath()))) {
+            continue;
+          }
+          int specificity = m.rootPackage() == null ? -1 : m.rootPackage().length();
+          if (best == null || specificity > best.specificity()) {
+            best = new Owner(m, specificity);
           }
         }
         if (best != null) {
@@ -189,20 +185,12 @@ public final class ArchmapGenerator {
       }
     }
 
-    private List<String[]> packagesOf(ModuleSpec m, String scope) {
-      return owners.entrySet().stream()
-          .filter(e -> e.getValue().module() == m)
-          .filter(e -> scope == null || e.getValue().scope().equals(scope))
-          .map(e -> packageOf(e.getKey()).split("\\."))
-          .toList();
-    }
-
     private String commonPackage(ModuleSpec m) {
-      // the main classes decide; test code (e.g. fixtures in other packages) only without them
-      List<String[]> packages = packagesOf(m, "main");
-      if (packages.isEmpty()) {
-        packages = packagesOf(m, null);
-      }
+      List<String[]> packages =
+          owners.entrySet().stream()
+              .filter(e -> e.getValue().module() == m)
+              .map(e -> packageOf(e.getKey()).split("\\."))
+              .toList();
       if (packages.isEmpty()) {
         return "";
       }
@@ -314,21 +302,17 @@ public final class ArchmapGenerator {
 
     private List<Source> packageSources(ModuleSpec m, String pkg) {
       List<Source> out = new ArrayList<>();
-      m.sources()
-          .forEach(
-              (scope, dirs) -> {
-                for (Path dir : dirs) {
-                  Path p = dir.resolve(pkg.replace('.', '/'));
-                  if (Files.isDirectory(p)) {
-                    out.add(Source.path(relative(p) + "/", scope));
-                  }
-                }
-              });
+      for (Path dir : m.sources()) {
+        Path p = dir.resolve(pkg.replace('.', '/'));
+        if (Files.isDirectory(p)) {
+          out.add(Source.path(relative(p) + "/"));
+        }
+      }
       return out;
     }
 
     private Optional<Path> packageInfo(ModuleSpec m, String pkg) {
-      return m.sources("main").stream()
+      return m.sources().stream()
           .map(d -> d.resolve(pkg.replace('.', '/')).resolve("package-info.java"))
           .filter(Files::isRegularFile)
           .findFirst();
@@ -344,7 +328,6 @@ public final class ArchmapGenerator {
      */
     private Map<String, Number> metrics(ModuleSpec m, String pkg, boolean ownPackageOnly) {
       int classes = 0;
-      int tests = 0;
       long lines = 0;
       Set<Path> counted = new LinkedHashSet<>();
       for (var e : owners.entrySet()) {
@@ -357,14 +340,10 @@ public final class ArchmapGenerator {
         if (!(ownPackageOnly ? p.equals(pkg) : inPackage(p, pkg))) {
           continue;
         }
-        if (owner.scope().equals("main")) {
-          classes++;
-          Path file = sourceFiles.get(cls);
-          if (file != null && counted.add(file)) {
-            lines += lines(file);
-          }
-        } else if (owner.scope().equals("test")) {
-          tests++;
+        classes++;
+        Path file = sourceFiles.get(cls);
+        if (file != null && counted.add(file)) {
+          lines += lines(file);
         }
       }
       Map<String, Number> out = new LinkedHashMap<>();
@@ -373,9 +352,6 @@ public final class ArchmapGenerator {
       }
       if (lines > 0) {
         out.put("loc", lines);
-      }
-      if (tests > 0) {
-        out.put("tests", tests);
       }
       return out;
     }
@@ -414,7 +390,6 @@ public final class ArchmapGenerator {
                       .to(d.to())
                       .kind(DEPENDS)
                       .origin(Origin.DECLARED)
-                      .scope("main".equals(d.scope()) ? null : d.scope())
                       .attributes(d.attributes())
                       .build())
           .toList();
@@ -429,7 +404,6 @@ public final class ArchmapGenerator {
               .toList();
       for (JavaClass c : sorted) {
         String from = nodeOf(c.getName());
-        String scope = owners.get(c.getName()).scope();
         List<Dependency> deps =
             c.getDirectDependenciesFromSelf().stream()
                 .sorted(Comparator.comparing(Dependency::getDescription))
@@ -454,7 +428,7 @@ public final class ArchmapGenerator {
           if (from.equals(to) || isAncestor(from, to) || isAncestor(to, from)) {
             continue;
           }
-          Observed o = found.computeIfAbsent(List.of(from, to, scope), k -> new Observed());
+          Observed o = found.computeIfAbsent(List.of(from, to), k -> new Observed());
           String origin = topLevel(c.getName());
           Evidence candidate = new Evidence(origin, targetName, detail(d), location(c, d));
           // per class pair the first cause that has a line, else the first cause
@@ -473,7 +447,6 @@ public final class ArchmapGenerator {
                       .to(key.get(1))
                       .kind(DEPENDS)
                       .origin(Origin.OBSERVED)
-                      .scope("main".equals(key.get(2)) ? null : key.get(2))
                       .weight(o.pairs.size())
                       .evidence(o.pairs.values().stream().limit(evidenceLimit).toList())
                       .evidenceOmitted(
@@ -522,7 +495,7 @@ public final class ArchmapGenerator {
       return new Location(relative(file), line > 0 ? line : null);
     }
 
-    /** The source file of a class, found in the source directories of its scope. */
+    /** The source file of a class, found in the source directories of its module. */
     private Path sourceFile(JavaClass c) {
       String top = topLevel(c.getName());
       return sourceFiles.computeIfAbsent(
@@ -534,7 +507,7 @@ public final class ArchmapGenerator {
               return null;
             }
             String dir = packageOf(top).replace('.', '/');
-            return owner.module().sources(owner.scope()).stream()
+            return owner.module().sources().stream()
                 .map(s -> s.resolve(dir).resolve(fileName))
                 .filter(Files::isRegularFile)
                 .findFirst()
@@ -577,12 +550,6 @@ public final class ArchmapGenerator {
               .unit("lines")
               .description("Lines of the main code.")
               .build());
-      defs.put(
-          "tests",
-          ValueDefinition.builder()
-              .label("Test classes")
-              .description("Top-level classes of the tests.")
-              .build());
       return defs;
     }
 
@@ -597,7 +564,7 @@ public final class ArchmapGenerator {
     }
   }
 
-  private record Owner(ModuleSpec module, String scope, int specificity) {}
+  private record Owner(ModuleSpec module, int specificity) {}
 
   /** The class pairs behind an edge, each with one cause. */
   private static final class Observed {

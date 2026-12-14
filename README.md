@@ -66,12 +66,14 @@ archmap {
         orders { tags 'db' }
     }
     exclude 'codegen'                                     // leave modules out
+    sourceSets = ['main']                                 // the production code (default)
     diff { base = 'main' }
 }
 ```
 
-Modules are named by their project path without the leading colon (`app:core`). External
-libraries are not shown yet.
+Modules are named by their project path without the leading colon (`app:core`). Only the
+production code is mapped: the source sets in `sourceSets`, by default `main`; tests are left out.
+External libraries are not shown yet.
 
 Requirements: Gradle 8.12 or newer, running on Java 21 or newer.
 
@@ -92,8 +94,8 @@ need: the generator without the page, or the page with a model from your own gen
 | `io.github.muehmar:archmap-html` | `HtmlPage`: embeds a model and overlays into the viewer, whichever generator made them | `archmap-model` |
 | `io.github.muehmar:archmap-generator` | `ArchmapGenerator`: the model from the classes and sources of modules; `GitChangeOverlay`: a `git diff` mapped to the nodes | `archmap-model`, ArchUnit |
 
-`ArchmapGenerator` takes the modules of a system (`ModuleSpec`: class and source directories per
-scope, root package) and derives the nodes from the packages below the root (their kinds from
+`ArchmapGenerator` takes the modules of a system (`ModuleSpec`: the class and source directories
+of the production code, root package) and derives the nodes from the packages below the root (their kinds from
 `NodeKinds`, e.g. `layered()`), the observed dependencies from the bytecode with ArchUnit (with
 evidence: class, kind of use, file and line), descriptions from `package-info.java` and metrics
 from the sources. Declared dependencies, groups and libraries are configuration.
@@ -104,8 +106,8 @@ Model model = ArchmapGenerator.builder()
     .repository(root)
     .nodeKinds(NodeKinds.layered())
     .module(ModuleSpec.builder().id("orders").group("domain").rootPackage("com.example.orders")
-        .classes("main", List.of(root.resolve("orders/build/classes/java/main")))
-        .sources("main", List.of(root.resolve("orders/src/main/java")))
+        .classDirectory(root.resolve("orders/build/classes/java/main"))
+        .sourceDirectory(root.resolve("orders/src/main/java"))
         .build())
     .declaredDependency(DeclaredDependency.of("orders", "catalog"))
     .build()
