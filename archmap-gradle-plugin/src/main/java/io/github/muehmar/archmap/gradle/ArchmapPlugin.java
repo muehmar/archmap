@@ -107,6 +107,12 @@ public class ArchmapPlugin implements Plugin<Project> {
         excluded.addAll(matching);
         continue;
       }
+      if (!hasSources(java, sourceSets)) {
+        // e.g. a project of integration tests or test fixtures: nothing of it would be mapped
+        root.getLogger()
+            .info("archmap: '{}' has no sources in the source sets {}; left out", id, sourceSets);
+        continue;
+      }
       List<String> classes = new ArrayList<>();
       List<String> sources = new ArrayList<>();
       List<ModuleInput.Declared> declared = new ArrayList<>();

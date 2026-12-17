@@ -206,6 +206,23 @@ class ArchmapPluginTest {
   }
 
   @Test
+  void leavesOutProjectsWithoutProductionCode() throws Exception {
+    Files.writeString(
+        build.resolve("settings.gradle"),
+        Files.readString(build.resolve("settings.gradle")) + "include 'it'\n");
+    write(
+        "it/build.gradle",
+        "plugins { id 'java' }\ndependencies { testImplementation project(':orders') }\n");
+    write("it/src/test/java/shop/it/OrdersIT.java", "package shop.it;\nclass OrdersIT {}\n");
+
+    BuildResult result = run("archmapModel");
+
+    Model model = ArchmapJson.readModel(build.resolve("build/archmap/model.json"));
+    assertThat(model.nodes()).noneMatch(n -> n.id().equals("it"));
+    assertThat(result.getOutput()).doesNotContain("'it'");
+  }
+
+  @Test
   void listsTheTasksInTheirOwnGroup() {
     assertThat(run("tasks", "--group", "archmap").getOutput())
         .contains("Archmap tasks")
