@@ -94,6 +94,15 @@ public final class ArchmapGenerator {
   /** How many package levels below a module's root become nodes. */
   @Builder.Default private final int depth = 2;
 
+  /**
+   * Only classes in one of these packages are mapped; all if there are none. ArchUnit package
+   * patterns; one without {@code ..} means the package and all below it.
+   */
+  @Singular private final List<String> basePackages;
+
+  /** Classes in these packages are not mapped, like {@code basePackages}. */
+  @Singular private final List<String> excludedPackages;
+
   /** How many causes an edge lists at most. */
   @Builder.Default private final int evidenceLimit = 5;
 
@@ -151,11 +160,12 @@ public final class ArchmapGenerator {
       return new ClassFileImporter().importPaths(dirs);
     }
 
-    /** Which module each imported class belongs to. */
+    /** Which module each imported class belongs to; classes filtered out have none. */
     private void assignOwners(JavaClasses classes) {
+      PackageFilter filter = new PackageFilter(basePackages, excludedPackages);
       for (JavaClass c : classes) {
         Optional<Path> file = classFile(c);
-        if (file.isEmpty()) {
+        if (file.isEmpty() || !filter.includes(c.getPackageName())) {
           continue;
         }
         Owner best = null;

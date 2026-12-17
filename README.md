@@ -63,9 +63,11 @@ archmap {
     }
     modules {
         web    { status = 'legacy' }                      // active, legacy, deprecated, planned
-        orders { tags 'db' }
+        orders { tags 'db'; rootPackage = 'com.acme.orders' } // root defaults to the common package
     }
-    exclude 'codegen'                                     // leave modules out
+    exclude 'codegen', 'examples:*'                       // leave modules out; * for any characters
+    basePackages 'com.acme'                               // map only classes below it (default: all)
+    excludePackages '..generated..', 'com.acme.legacy'    // leave packages out, in all modules
     sourceSets = ['main']                                 // the production code (default)
     diff { base = 'main' }
 }
@@ -74,6 +76,13 @@ archmap {
 Modules are named by their project path without the leading colon (`app:core`). Only the
 production code is mapped: the source sets in `sourceSets`, by default `main`; tests are left out.
 External libraries are not shown yet.
+
+Every project with the Java plugin is a module, with the classes of those source sets. Its nodes
+start at its root package: the deepest package all its classes share, cut after a segment
+that equals the module's name (`app:core` at `…core`), or `rootPackage` if given. The packages
+below it become nodes, `depth` levels deep (default 2). `basePackages` and `excludePackages` take
+ArchUnit package patterns; one without `..` means the package and all below it. Classes they
+leave out get no nodes and no edges, and do not count for the root package.
 
 Requirements: Gradle 8.12 or newer, running on Java 21 or newer.
 
@@ -95,7 +104,7 @@ need: the generator without the page, or the page with a model from your own gen
 | `io.github.muehmar:archmap-generator` | `ArchmapGenerator`: the model from the classes and sources of modules; `GitChangeOverlay`: a `git diff` mapped to the nodes | `archmap-model`, ArchUnit |
 
 `ArchmapGenerator` takes the modules of a system (`ModuleSpec`: the class and source directories
-of the production code, root package) and derives the nodes from the packages below the root (their kinds from
+of the production code, root package), optionally filtered by `basePackages` and `excludedPackages`, and derives the nodes from the packages below the root (their kinds from
 `NodeKinds`, e.g. `layered()`), the observed dependencies from the bytecode with ArchUnit (with
 evidence: class, kind of use, file and line), descriptions from `package-info.java` and metrics
 from the sources. Declared dependencies, groups and libraries are configuration.

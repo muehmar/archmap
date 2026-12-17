@@ -225,14 +225,88 @@ class ArchmapPluginTest {
         .contains("archmap: group foundation names 'nope', which is no Java project");
   }
 
+  @Test
+  void filtersPackagesAndExcludesModulesByPattern() throws Exception {
+    replaceInBuild(
+        "exclude 'tool'",
+        "exclude 'to*'\n    basePackages 'shop'\n    excludePackages '..generated..'");
+    write(
+        "orders/src/main/java/shop/orders/generated/OrderDto.java",
+        "package shop.orders.generated;\nimport shop.kernel.model.Money;\npublic record OrderDto(Money total) {}\n");
+    write(
+        "kernel/src/main/java/other/Helper.java",
+        "package other;\nimport shop.kernel.model.Money;\npublic class Helper { Money money; }\n");
+
+    BuildResult result = run("archmapModel");
+
+    Model model = ArchmapJson.readModel(build.resolve("build/archmap/model.json"));
+    assertThat(model.nodes())
+        .extracting(Node::id)
+        .containsExactlyInAnyOrder(
+            "kernel", "kernel/model", "orders", "orders/model", "app:web", "app:web/application");
+    assertThat(edges(model, Origin.OBSERVED))
+        .containsExactlyInAnyOrder(
+            "orders/model -> kernel/model null", "app:web/application -> orders/model null");
+    assertThat(result.getOutput()).doesNotContain("archmap: exclude");
+  }
+
+  @Test
+  void aModulesRootPackageCanBeSet() throws Exception {
+    replaceInBuild(
+        "orders { tags 'db' }", "orders { tags 'db'; rootPackage = 'shop.orders.model' }");
+
+    run("archmapModel");
+
+    Model model = ArchmapJson.readModel(build.resolve("build/archmap/model.json"));
+    assertThat(model.nodes()).noneMatch(n -> n.id().startsWith("orders/"));
+    assertThat(edges(model, Origin.OBSERVED))
+        .containsExactlyInAnyOrder(
+            "orders -> kernel/model null", "app:web/application -> orders null");
+  }
+
+  @Test
+  void warnsAboutExcludesThatMatchNothing() throws Exception {
+    replaceInBuild("exclude 'tool'", "exclude 'tool', 'examples:*'");
+
+    assertThat(run("archmapModel").getOutput())
+        .contains("archmap: exclude 'examples:*' matches no Java project");
+  }
+
+  @Test
+  void reportsABadPackagePattern() throws Exception {
+    replaceInBuild("exclude 'tool'", "exclude 'tool'\n    excludePackages 'a...b'");
+
+    BuildResult result = runner("archmapModel").buildAndFail();
+
+    assertThat(result.getOutput()).contains("archmap: not a package pattern: 'a...b'");
+  }
+
+  @Test
+  void moduleGlobs() {
+    assertThat(ArchmapPlugin.glob("examples:*").matcher("examples:demo").matches()).isTrue();
+    assertThat(ArchmapPlugin.glob("*-testfixtures").matcher("app:core-testfixtures").matches())
+        .isTrue();
+    assertThat(ArchmapPlugin.glob("app.core").matcher("appxcore").matches()).isFalse();
+    assertThat(ArchmapPlugin.glob("tool").matcher("tools").matches()).isFalse();
+  }
+
+  private void replaceInBuild(String from, String to) throws Exception {
+    String before = Files.readString(build.resolve("build.gradle"));
+    assertThat(before).contains(from);
+    Files.writeString(build.resolve("build.gradle"), before.replace(from, to));
+  }
+
   private BuildResult run(String... args) {
+    return runner(args).build();
+  }
+
+  private GradleRunner runner(String... args) {
     List<String> arguments = new ArrayList<>(List.of(args));
     arguments.add("--stacktrace");
     return GradleRunner.create()
         .withProjectDir(build.toFile())
         .withArguments(arguments)
-        .withPluginClasspath()
-        .build();
+        .withPluginClasspath();
   }
 
   private static Node node(Model model, String id) {

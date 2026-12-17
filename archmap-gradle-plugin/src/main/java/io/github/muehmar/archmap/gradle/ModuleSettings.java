@@ -26,6 +26,12 @@ public abstract class ModuleSettings implements Named {
   /** {@code active} (default), {@code legacy}, {@code deprecated} or {@code planned}. */
   public abstract Property<String> getStatus();
 
+  /**
+   * The package the module's nodes start at, e.g. {@code com.acme.orders}; only its classes belong
+   * to the module. By default the deepest package all its main classes share.
+   */
+  public abstract Property<String> getRootPackage();
+
   /** Free labels, shown as badges. */
   public abstract SetProperty<String> getTags();
 

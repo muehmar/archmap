@@ -54,6 +54,12 @@ public abstract class ArchmapModelTask extends DefaultTask {
   public abstract Property<Integer> getDepth();
 
   @Input
+  public abstract ListProperty<String> getBasePackages();
+
+  @Input
+  public abstract ListProperty<String> getExcludePackages();
+
+  @Input
   public abstract ListProperty<ModuleInput> getModules();
 
   @Input
@@ -92,7 +98,9 @@ public abstract class ArchmapModelTask extends DefaultTask {
             .summary(getSystemSummary().getOrNull())
             .repository(Path.of(getRootDirectory().get()))
             .nodeKinds(nodeKinds(getNodeKinds().get()))
-            .depth(getDepth().get());
+            .depth(getDepth().get())
+            .basePackages(getBasePackages().get())
+            .excludedPackages(getExcludePackages().get());
     for (GroupInput g : getGroups().get()) {
       generator.group(
           Group.builder().id(g.id()).label(g.label()).tier(g.tier()).summary(g.summary()).build());
@@ -105,6 +113,7 @@ public abstract class ArchmapModelTask extends DefaultTask {
               .group(groupOf.get(m.id()))
               .directory(Path.of(m.directory()))
               .status(s == null ? null : status(s.status()))
+              .rootPackage(s == null ? null : s.rootPackage())
               .tags(s == null ? List.of() : s.tags());
       m.classes().forEach(d -> spec.classDirectory(Path.of(d)));
       m.sources().forEach(d -> spec.sourceDirectory(Path.of(d)));
@@ -116,7 +125,12 @@ public abstract class ArchmapModelTask extends DefaultTask {
         }
       }
     }
-    Model model = generator.build().generate();
+    Model model;
+    try {
+      model = generator.build().generate();
+    } catch (IllegalArgumentException e) {
+      throw new GradleException("archmap: " + e.getMessage(), e);
+    }
     ArchmapJson.write(model, getModelFile().get().getAsFile().toPath());
   }
 

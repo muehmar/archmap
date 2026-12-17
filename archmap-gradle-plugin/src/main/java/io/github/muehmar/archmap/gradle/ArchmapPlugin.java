@@ -2,9 +2,12 @@ package io.github.muehmar.archmap.gradle;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import org.gradle.api.GradleException;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
@@ -47,6 +50,8 @@ public class ArchmapPlugin implements Plugin<Project> {
                   t.getSystemSummary().set(ext.getSystem().getSummary());
                   t.getNodeKinds().set(ext.getNodeKinds());
                   t.getDepth().set(ext.getDepth());
+                  t.getBasePackages().set(ext.getBasePackages());
+                  t.getExcludePackages().set(ext.getExcludePackages());
                   t.getModelFile().set(out.map(d -> d.file("model.json")));
                 });
     project
@@ -81,7 +86,9 @@ public class ArchmapPlugin implements Plugin<Project> {
   }
 
   private static void readProjects(Project root, ArchmapExtension ext, ArchmapModelTask task) {
-    Set<String> excludes = new LinkedHashSet<>(ext.getExcludes().get());
+    Map<String, Pattern> excludes = new LinkedHashMap<>();
+    ext.getExcludes().get().forEach(e -> excludes.put(e, glob(e)));
+    Set<String> excluded = new LinkedHashSet<>();
     Set<String> found = new LinkedHashSet<>();
     Set<String> sourceSets = new LinkedHashSet<>(ext.getSourceSets().get());
     for (Project p : root.getAllprojects()) {
@@ -91,7 +98,13 @@ public class ArchmapPlugin implements Plugin<Project> {
         continue;
       }
       found.add(id);
-      if (excludes.contains(id)) {
+      List<String> matching =
+          excludes.entrySet().stream()
+              .filter(e -> e.getValue().matcher(id).matches())
+              .map(Map.Entry::getKey)
+              .toList();
+      if (!matching.isEmpty()) {
+        excluded.addAll(matching);
         continue;
       }
       List<String> classes = new ArrayList<>();
@@ -136,10 +149,29 @@ public class ArchmapPlugin implements Plugin<Project> {
       task.getSettings()
           .add(
               new SettingsInput(
-                  m.getName(), m.getStatus().getOrNull(), List.copyOf(m.getTags().get())));
+                  m.getName(),
+                  m.getStatus().getOrNull(),
+                  m.getRootPackage().getOrNull(),
+                  List.copyOf(m.getTags().get())));
     }
     warnUnknown(root, found, ext.getModules().getNames(), "modules");
-    warnUnknown(root, found, excludes, "exclude");
+    for (String e : excludes.keySet()) {
+      if (!excluded.contains(e)) {
+        root.getLogger().warn("archmap: exclude '{}' matches no Java project", e);
+      }
+    }
+  }
+
+  /** A module pattern: {@code *} for any characters, everything else literally. */
+  static Pattern glob(String pattern) {
+    StringBuilder regex = new StringBuilder();
+    for (String part : pattern.split("\\*", -1)) {
+      if (!regex.isEmpty()) {
+        regex.append(".*");
+      }
+      regex.append(Pattern.quote(part));
+    }
+    return Pattern.compile(regex.toString());
   }
 
   /** The project dependencies of a source set, by the configurations one declares them in. */

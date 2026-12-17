@@ -42,11 +42,34 @@ public abstract class ArchmapExtension {
    */
   public abstract ListProperty<String> getSourceSets();
 
-  /** Modules to leave out, by project path without the leading colon. */
+  /**
+   * Modules to leave out, by project path without the leading colon; {@code *} stands for any
+   * characters: {@code examples:*}, {@code *-testfixtures}.
+   */
   public abstract ListProperty<String> getExcludes();
 
   public void exclude(String... modules) {
     getExcludes().addAll(Arrays.asList(modules));
+  }
+
+  /**
+   * Only classes in these packages are mapped; all if none are given. ArchUnit package patterns;
+   * one without {@code ..} means the package and all below it: {@code com.acme}.
+   */
+  public abstract ListProperty<String> getBasePackages();
+
+  public void basePackages(String... packages) {
+    getBasePackages().addAll(Arrays.asList(packages));
+  }
+
+  /**
+   * Classes in these packages are left out, in all modules: {@code ..generated..}, {@code
+   * com.acme.legacy}. Patterns as in {@link #getBasePackages()}.
+   */
+  public abstract ListProperty<String> getExcludePackages();
+
+  public void excludePackages(String... packages) {
+    getExcludePackages().addAll(Arrays.asList(packages));
   }
 
   public SystemSpec getSystem() {

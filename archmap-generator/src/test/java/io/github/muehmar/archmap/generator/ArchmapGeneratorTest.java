@@ -150,7 +150,69 @@ class ArchmapGeneratorTest {
         .isEqualTo(io.github.muehmar.archmap.model.ArchmapJson.toJson(model));
   }
 
+  @Test
+  void excludedPackagesHaveNoNodesAndNoEdges() {
+    Model filtered = generator().excludedPackage("..internal..").build().generate();
+
+    assertThat(node(filtered, "orders/application/place")).isNotNull();
+    assertThat(filtered.nodes()).noneMatch(n -> n.id().endsWith("/internal"));
+    assertThat(filtered.edges())
+        .noneMatch(e -> e.from().endsWith("/internal") || e.to().endsWith("/internal"));
+    assertThat(new ArchmapValidator().validateModel(filtered)).isEmpty();
+  }
+
+  @Test
+  void onlyClassesInTheBasePackagesAreMapped() {
+    Model filtered = generator().basePackage("sample.shop.kernel").build().generate();
+
+    assertThat(node(filtered, "kernel/model/ids")).isNotNull();
+    assertThat(filtered.nodes()).noneMatch(n -> n.id().startsWith("orders/"));
+    assertThat(filtered.edges()).noneMatch(e -> e.origin() == Origin.OBSERVED);
+  }
+
+  @Test
+  void filteredClassesDoNotWidenTheComputedRoot() {
+    // no root package: the root is the common package of the classes left (no segment is 'store')
+    Model filtered =
+        ArchmapGenerator.builder()
+            .systemId("shop")
+            .repository(PROJECT)
+            .basePackage("sample.shop.orders")
+            .excludedPackage("sample.shop.orders.infrastructure")
+            .module(
+                ModuleSpec.builder()
+                    .id("store")
+                    .classes(paths("archmap.sample.classes"))
+                    .sources(List.of(Path.of(System.getProperty("archmap.sample.sources"))))
+                    .build())
+            .build()
+            .generate();
+
+    assertThat(filtered.nodes())
+        .extracting(Node::id)
+        .containsExactly(
+            "store",
+            "store/application",
+            "store/application/internal",
+            "store/application/place",
+            "store/model",
+            "store/model/order");
+  }
+
+  @Test
+  void aBadPackagePatternIsReported() {
+    var generator = generator().excludedPackage("a...b").build();
+
+    org.assertj.core.api.Assertions.assertThatThrownBy(generator::generate)
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("a...b");
+  }
+
   static Node node(String id) {
+    return node(model, id);
+  }
+
+  static Node node(Model model, String id) {
     return model.nodes().stream()
         .filter(n -> n.id().equals(id))
         .findFirst()
