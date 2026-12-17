@@ -627,14 +627,20 @@ function impact() {
   if (impactCache?.key === key) return impactCache;
   const o = overlays.find(x => x.ov.id === state.overlay);
   const changed = new Set([...o.entries.keys()].filter(id => ix.nodes.has(id)));
-  // the code's edges; declared ones only if the model has no observed ones
+  // the code's edges; declared ones only if the model has no observed ones. Observed edges end at
+  // packages, so a change of a module itself (its build file, say) also follows the declared ones
   const hasObserved = ix.edges.some(e => e.origin === "observed");
-  const edges = ix.edges.filter(e => hasObserved ? e.origin !== "declared" : e.origin === "declared");
-  const usedBy = new Map();
-  for (const e of edges) {
-    if (!usedBy.has(e.to)) usedBy.set(e.to, []);
-    usedBy.get(e.to).push(e);
-  }
+  const index = list => {
+    const by = new Map();
+    for (const e of list) {
+      if (!by.has(e.to)) by.set(e.to, []);
+      by.get(e.to).push(e);
+    }
+    return by;
+  };
+  const observedBy = index(ix.edges.filter(e => hasObserved ? e.origin !== "declared" : e.origin === "declared"));
+  const declaredBy = hasObserved ? index(ix.edges.filter(e => e.origin === "declared")) : new Map();
+  const usedBy = { get: id => [...(observedBy.get(id) || []), ...(ix.nodes.get(id)?.parent ? [] : declaredBy.get(id) || [])] };
   const dist = new Map([...changed].map(id => [id, 0]));
   const next = new Map();            // node -> the edge leading one step closer to the change
   const queue = [...changed];
