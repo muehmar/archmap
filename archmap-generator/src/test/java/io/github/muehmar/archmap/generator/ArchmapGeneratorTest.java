@@ -162,12 +162,32 @@ class ArchmapGeneratorTest {
   }
 
   @Test
+  void theDependenciesOfExcludedClassesCountForTheirModule() {
+    // Pricing (orders/application/internal) uses Money; Packer (shipping) uses Pricing
+    Model filtered = generator().excludedPackage("..internal..").build().generate();
+
+    Edge fromExcluded =
+        edge(filtered, "orders", "kernel/model/money", Origin.OBSERVED).orElseThrow();
+    assertThat(fromExcluded.evidence())
+        .extracting(e -> e.from() + " -> " + e.to())
+        .containsExactly(
+            "sample.shop.orders.application.internal.Pricing -> sample.shop.kernel.model.money.Money");
+    assertThat(fromExcluded.evidence().get(0).location().path())
+        .isEqualTo("src/sample/java/sample/shop/orders/application/internal/Pricing.java");
+    assertThat(edge(filtered, "shipping/application/pack", "orders", Origin.OBSERVED)).isPresent();
+  }
+
+  @Test
   void onlyClassesInTheBasePackagesAreMapped() {
     Model filtered = generator().basePackage("sample.shop.kernel").build().generate();
 
     assertThat(node(filtered, "kernel/model/ids")).isNotNull();
     assertThat(filtered.nodes()).noneMatch(n -> n.id().startsWith("orders/"));
-    assertThat(filtered.edges()).noneMatch(e -> e.origin() == Origin.OBSERVED);
+    // the classes outside the base package count only for their modules
+    assertThat(filtered.edges())
+        .filteredOn(e -> e.origin() == Origin.OBSERVED)
+        .allMatch(e -> !e.from().contains("/"))
+        .anyMatch(e -> e.from().equals("orders") && e.to().equals("kernel/model/money"));
   }
 
   @Test
@@ -220,6 +240,10 @@ class ArchmapGeneratorTest {
   }
 
   static Optional<Edge> edge(String from, String to, Origin origin) {
+    return edge(model, from, to, origin);
+  }
+
+  static Optional<Edge> edge(Model model, String from, String to, Origin origin) {
     return model.edges().stream()
         .filter(e -> e.from().equals(from) && e.to().equals(to) && e.origin() == origin)
         .findFirst();

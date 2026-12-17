@@ -84,7 +84,8 @@ start at its root package: the deepest package all its classes share, cut after 
 that equals the module's name (`app:core` at `…core`), or `rootPackage` if given. The packages
 below it become nodes, `depth` levels deep (default 2). `basePackages` and `excludePackages` take
 ArchUnit package patterns; one without `..` means the package and all below it. Classes they
-leave out get no nodes and no edges, and do not count for the root package.
+leave out get no nodes and do not count for the root package; their dependencies count for their
+module, so a dependency used only by them is not shown as unused.
 
 Requirements: Gradle 8.12 or newer, running on Java 21 or newer.
 

@@ -283,7 +283,10 @@ class ArchmapPluginTest {
             "kernel", "kernel/model", "orders", "orders/model", "app:web", "app:web/application");
     assertThat(edges(model, Origin.OBSERVED))
         .containsExactlyInAnyOrder(
-            "orders/model -> kernel/model null", "app:web/application -> orders/model null");
+            "orders/model -> kernel/model null",
+            "app:web/application -> orders/model null",
+            // the excluded OrderDto still counts for its module
+            "orders -> kernel/model null");
     assertThat(result.getOutput()).doesNotContain("archmap: exclude");
   }
 

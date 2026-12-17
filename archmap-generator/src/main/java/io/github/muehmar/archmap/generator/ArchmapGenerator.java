@@ -115,6 +115,13 @@ public final class ArchmapGenerator {
     private final Map<String, Node> nodes = new LinkedHashMap<>();
     private final Map<String, String> moduleRoot = new HashMap<>();
     private final Map<String, Owner> owners = new HashMap<>();
+
+    /**
+     * The module of each class the package filter leaves out: such a class has no node, but its
+     * dependencies count for its module, so a dependency used only by it is not unused.
+     */
+    private final Map<String, ModuleSpec> filteredOwners = new HashMap<>();
+
     private final Map<String, Path> sourceFiles = new HashMap<>();
     private final Set<String> usedLibraries = new LinkedHashSet<>();
 
@@ -160,12 +167,15 @@ public final class ArchmapGenerator {
       return new ClassFileImporter().importPaths(dirs);
     }
 
-    /** Which module each imported class belongs to; classes filtered out have none. */
+    /**
+     * Which module each imported class belongs to; classes the package filter leaves out go to
+     * {@code filteredOwners}.
+     */
     private void assignOwners(JavaClasses classes) {
       PackageFilter filter = new PackageFilter(basePackages, excludedPackages);
       for (JavaClass c : classes) {
         Optional<Path> file = classFile(c);
-        if (file.isEmpty() || !filter.includes(c.getPackageName())) {
+        if (file.isEmpty()) {
           continue;
         }
         Owner best = null;
@@ -181,8 +191,13 @@ public final class ArchmapGenerator {
             best = new Owner(m, specificity);
           }
         }
-        if (best != null) {
+        if (best == null) {
+          continue;
+        }
+        if (filter.includes(c.getPackageName())) {
           owners.put(c.getName(), best);
+        } else {
+          filteredOwners.put(c.getName(), best.module());
         }
       }
       for (ModuleSpec m : modules) {
@@ -293,11 +308,15 @@ public final class ArchmapGenerator {
       }
     }
 
-    /** The node of a class of the system: the deepest package node holding it. */
+    /**
+     * The node of a class of the system: the deepest package node holding it; its module for a
+     * class the package filter leaves out.
+     */
     private String nodeOf(String className) {
       Owner owner = owners.get(className);
       if (owner == null) {
-        return null;
+        ModuleSpec filtered = filteredOwners.get(className);
+        return filtered == null ? null : filtered.id();
       }
       ModuleSpec m = owner.module();
       String rel = relativePackage(packageOf(className), moduleRoot.get(m.id()));
@@ -409,7 +428,7 @@ public final class ArchmapGenerator {
       Map<List<String>, Observed> found = new TreeMap<>(Comparator.comparing(Object::toString));
       List<JavaClass> sorted =
           classes.stream()
-              .filter(c -> owners.containsKey(c.getName()))
+              .filter(c -> nodeOf(c.getName()) != null)
               .sorted(Comparator.comparing(JavaClass::getName))
               .toList();
       for (JavaClass c : sorted) {
@@ -512,12 +531,13 @@ public final class ArchmapGenerator {
           top,
           k -> {
             Owner owner = owners.get(c.getName());
+            ModuleSpec module = owner != null ? owner.module() : filteredOwners.get(c.getName());
             String fileName = c.getSourceCodeLocation().getSourceFileName();
-            if (owner == null || fileName == null) {
+            if (module == null || fileName == null) {
               return null;
             }
             String dir = packageOf(top).replace('.', '/');
-            return owner.module().sources().stream()
+            return module.sources().stream()
                 .map(s -> s.resolve(dir).resolve(fileName))
                 .filter(Files::isRegularFile)
                 .findFirst()
