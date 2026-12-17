@@ -1,6 +1,7 @@
 package io.github.muehmar.archmap.gradle;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -82,7 +83,43 @@ public class ArchmapPlugin implements Plugin<Project> {
             });
 
     // the projects are read once all are configured
-    project.getGradle().projectsEvaluated(g -> model.configure(t -> readProjects(project, ext, t)));
+    project
+        .getGradle()
+        .projectsEvaluated(
+            g -> {
+              model.configure(t -> readProjects(project, ext, t));
+              project
+                  .getTasks()
+                  .named("archmapDiff", ArchmapDiffTask.class)
+                  .configure(t -> t.getIgnoredPaths().set(ignoredPaths(project, ext)));
+            });
+  }
+
+  /**
+   * The directories of the source sets that are not mapped, e.g. {@code orders/src/test/java/},
+   * relative to the root project: their changes are left out of the diff.
+   */
+  private static List<String> ignoredPaths(Project root, ArchmapExtension ext) {
+    Set<String> mapped = new LinkedHashSet<>(ext.getSourceSets().get());
+    Set<File> production = new LinkedHashSet<>();
+    Set<File> other = new LinkedHashSet<>();
+    for (Project p : root.getAllprojects()) {
+      JavaPluginExtension java = p.getExtensions().findByType(JavaPluginExtension.class);
+      if (java == null) {
+        continue;
+      }
+      for (SourceSet s : java.getSourceSets()) {
+        (mapped.contains(s.getName()) ? production : other).addAll(s.getAllSource().getSrcDirs());
+      }
+    }
+    Path rootDir = root.getProjectDir().toPath().toAbsolutePath();
+    return other.stream()
+        .filter(d -> !production.contains(d))
+        .map(d -> d.toPath().toAbsolutePath())
+        .filter(d -> d.startsWith(rootDir) && !d.equals(rootDir))
+        .map(d -> rootDir.relativize(d).toString().replace('\\', '/') + "/")
+        .sorted()
+        .toList();
   }
 
   private static void readProjects(Project root, ArchmapExtension ext, ArchmapModelTask task) {

@@ -26,7 +26,9 @@ import java.util.TreeMap;
 
 /**
  * The change overlay of a {@code git diff}: the changed files mapped to the nodes of a model by
- * their sources (the most specific path wins), with the lines added and removed.
+ * their sources (the most specific path wins), with the lines added and removed. Files below an
+ * ignored path, e.g. the test sources of a module the model maps only the production code of, are
+ * left out.
  */
 public final class GitChangeOverlay {
   public static final String LINES_ADDED = "lines-added";
@@ -43,6 +45,20 @@ public final class GitChangeOverlay {
    */
   public static Overlay between(
       Path repository, Model model, String base, String head, int maxItems) {
+    return between(repository, model, base, head, maxItems, List.of());
+  }
+
+  /**
+   * @param ignoredPaths paths relative to the repository whose files are left out; a path ending
+   *     with {@code /} is a directory, e.g. {@code orders/src/test/}
+   */
+  public static Overlay between(
+      Path repository,
+      Model model,
+      String base,
+      String head,
+      int maxItems,
+      List<String> ignoredPaths) {
     List<String> range = head == null ? List.of(base) : List.of(base, head);
     Map<String, String[]> statuses = new HashMap<>();
     for (String line : git(repository, "diff", "--name-status", "-M", range)) {
@@ -64,6 +80,9 @@ public final class GitChangeOverlay {
     for (String line : git(repository, "diff", "--numstat", "-M", range)) {
       String[] parts = line.split("\t", 3);
       String path = renamedPath(parts[2]);
+      if (matches(path, ignoredPaths)) {
+        continue;
+      }
       String[] status = statuses.getOrDefault(path, new String[] {"M"});
       Item.ItemBuilder item =
           Item.builder()
@@ -120,6 +139,10 @@ public final class GitChangeOverlay {
                         unassigned.size() > maxItems ? unassigned.size() - maxItems : null)
                     .build())
         .build();
+  }
+
+  private static boolean matches(String path, List<String> paths) {
+    return paths.stream().anyMatch(p -> p.endsWith("/") ? path.startsWith(p) : path.equals(p));
   }
 
   private static String nodeOf(String path, List<String[]> prefixes) {

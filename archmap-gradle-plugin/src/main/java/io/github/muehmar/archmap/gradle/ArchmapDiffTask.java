@@ -10,6 +10,7 @@ import java.util.List;
 import org.gradle.api.DefaultTask;
 import org.gradle.api.GradleException;
 import org.gradle.api.file.RegularFileProperty;
+import org.gradle.api.provider.ListProperty;
 import org.gradle.api.provider.Property;
 import org.gradle.api.tasks.Input;
 import org.gradle.api.tasks.InputFile;
@@ -41,6 +42,13 @@ public abstract class ArchmapDiffTask extends DefaultTask {
   @Input
   public abstract Property<String> getRootDirectory();
 
+  /**
+   * Paths relative to the root directory whose changes are left out: the sources of the source sets
+   * that are not mapped, e.g. {@code orders/src/test/}.
+   */
+  @Input
+  public abstract ListProperty<String> getIgnoredPaths();
+
   @InputFile
   @PathSensitive(PathSensitivity.NONE)
   public abstract RegularFileProperty getModelFile();
@@ -60,7 +68,12 @@ public abstract class ArchmapDiffTask extends DefaultTask {
     Model model = ArchmapJson.readModel(getModelFile().get().getAsFile().toPath());
     Overlay overlay =
         GitChangeOverlay.between(
-            Path.of(getRootDirectory().get()), model, getBase().get(), null, 20);
+            Path.of(getRootDirectory().get()),
+            model,
+            getBase().get(),
+            null,
+            20,
+            getIgnoredPaths().get());
     ArchmapJson.write(overlay, getOverlayFile().get().getAsFile().toPath());
     HtmlPage.write(getHtmlFile().get().getAsFile().toPath(), model, List.of(overlay));
     getLogger().lifecycle("archmap: {}", getHtmlFile().get().getAsFile().toURI());

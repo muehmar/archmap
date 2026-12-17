@@ -75,7 +75,7 @@ archmap {
 
 Modules are named by their project path without the leading colon (`app:core`). Only the
 production code is mapped: the source sets in `sourceSets`, by default `main`; tests are left out,
-and projects without such sources are no modules.
+also from `archmapDiff`, and projects without such sources are no modules.
 External libraries are not shown yet.
 
 Every other project with the Java plugin is a module, with the classes of those source sets. Its nodes

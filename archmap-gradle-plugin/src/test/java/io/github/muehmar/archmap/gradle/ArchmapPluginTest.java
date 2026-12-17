@@ -206,6 +206,26 @@ class ArchmapPluginTest {
   }
 
   @Test
+  void leavesOutTheChangesOfTheTests() throws Exception {
+    write(
+        "orders/src/test/java/shop/orders/model/OrderTest.java",
+        "package shop.orders.model;\nclass OrderTest {}\n");
+    git("init", "-q", "-b", "main");
+    git("add", ".");
+    git("-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-q", "-m", "base");
+    write(
+        "orders/src/test/java/shop/orders/model/OrderTest.java",
+        "package shop.orders.model;\nclass OrderTest { int x; }\n");
+    write("kernel/build.gradle", "plugins { id 'java-library' }\n// changed\n");
+
+    run("archmapDiff");
+
+    var overlay = ArchmapJson.readOverlay(build.resolve("build/archmap/change-overlay.json"));
+    assertThat(overlay.nodes()).extracting(e -> e.id()).containsExactly("kernel");
+    assertThat(overlay.unassigned()).isNull();
+  }
+
+  @Test
   void leavesOutProjectsWithoutProductionCode() throws Exception {
     Files.writeString(
         build.resolve("settings.gradle"),

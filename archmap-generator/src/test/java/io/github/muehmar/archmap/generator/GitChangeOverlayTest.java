@@ -80,6 +80,39 @@ class GitChangeOverlayTest {
   }
 
   @Test
+  void leavesOutTheIgnoredPaths() throws Exception {
+    write("orders/src/main/Order.java", "a\n");
+    write("orders/src/test/OrderTest.java", "a\n");
+    write("orders/build.gradle", "a\n");
+    git("init", "-q", "-b", "main");
+    git("add", ".");
+    git("-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-q", "-m", "base");
+    write("orders/src/test/OrderTest.java", "a\nb\n");
+    write("orders/build.gradle", "b\n");
+    Model model =
+        Model.builder()
+            .system(SystemInfo.builder().id("shop").name("Shop").build())
+            .kinds(new Kinds(Map.of("module", Kind.of("Module")), Map.of()))
+            .nodes(
+                List.of(
+                    Node.builder()
+                        .id("orders")
+                        .kind("module")
+                        .name("orders")
+                        .sources(List.of(Source.path("orders/")))
+                        .build()))
+            .build();
+
+    Overlay overlay =
+        GitChangeOverlay.between(repo, model, "HEAD", null, 10, List.of("orders/src/test/"));
+
+    assertThat(entry(overlay, "orders").items())
+        .extracting(i -> i.path())
+        .containsExactly("orders/build.gradle");
+    assertThat(overlay.unassigned()).isNull();
+  }
+
+  @Test
   void renamedPaths() {
     assertThat(GitChangeOverlay.renamedPath("a/{b => c}/D.java")).isEqualTo("a/c/D.java");
     assertThat(GitChangeOverlay.renamedPath("a/{ => c}/D.java")).isEqualTo("a/c/D.java");
