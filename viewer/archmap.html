@@ -822,6 +822,9 @@ function drawEdges() {
   const base = content.getBoundingClientRect();
   svg.setAttribute("width", content.scrollWidth);
   svg.setAttribute("height", content.scrollHeight);
+  // the edge under the pointer is replaced, and a removed element gets no mouseleave
+  const tipOpen = tip.style.display === "block";
+  hideTip();
   svg.replaceChildren();
   const defs = s("defs");
   for (const c of ["edge", "out", "in", "inner", "focus", "impact"]) {
@@ -880,10 +883,16 @@ function drawEdges() {
     const vis = s("path", { d: path, class: cls, "stroke-width": width.toFixed(2), "marker-end": `url(#ah-${arrow})` });
     const hit = s("path", { d: path, class: "hit", "data-key": g.key });
     (d.cls ? strong : faint).append(vis, hit);
-    hit.addEventListener("mouseenter", ev => { vis.classList.add("hover"); showTip(ev, edgeTip(g)); });
+    hit._enter = ev => { vis.classList.add("hover"); showTip(ev, edgeTip(g)); };
+    hit.addEventListener("mouseenter", hit._enter);
     hit.addEventListener("mousemove", moveTip);
     hit.addEventListener("mouseleave", () => { vis.classList.remove("hover"); hideTip(); });
     hit.addEventListener("click", ev => { ev.stopPropagation(); select({ type: "edge", a: g.a, b: g.b }); });
+  }
+  // the tooltip again only if the pointer is still on an edge, now one of the new ones
+  if (tipOpen && pointer) {
+    const el = document.elementFromPoint(pointer.clientX, pointer.clientY);
+    if (el?._enter) el._enter(pointer);
   }
 }
 
@@ -906,8 +915,10 @@ function markBands() {
 }
 
 // ================================================================ tooltip
+let pointer = null; // where the pointer was last seen on an edge
 function showTip(ev, html) { tip.innerHTML = html; tip.style.display = "block"; moveTip(ev); }
 function moveTip(ev) {
+  pointer = { clientX: ev.clientX, clientY: ev.clientY };
   const w = tip.offsetWidth, hgt = tip.offsetHeight;
   tip.style.left = Math.min(ev.clientX + 14, innerWidth - w - 8) + "px";
   tip.style.top = Math.min(ev.clientY + 14, innerHeight - hgt - 8) + "px";
@@ -962,6 +973,8 @@ content.addEventListener("dblclick", ev => {
   if (card && ev.target.closest(".card-main") && visibleKids(card.dataset.id).length) toggle(card.dataset.id);
 });
 content.addEventListener("mouseover", ev => {
+  // on an edge the hovered card stays, so its edges do not vanish under the pointer
+  if (ev.target.closest(".hit")) return;
   const card = ev.target.closest(".card-main")?.parentElement;
   const id = card?.dataset.id || null;
   if (state.selected || id === state.hover) return;
