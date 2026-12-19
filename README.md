@@ -40,6 +40,9 @@ Without embedded data it loads them from URLs: `archmap.html?model=model.json&ov
   components of different modules.
 - The details panel: description, metrics, dependencies, links; declared but unused
   and used but undeclared dependencies.
+- A dependency's panel groups its edges by the subcomponent they start in and lists the class
+  pairs with their lines (the full names and path on hover, the path copied on click); `Wide`
+  (key `w`) widens the panel to most of the page, with the kind of use as a column.
 - Overlays colour the nodes, e.g. by the lines changed in a diff. For a change, `Impact` shows
   what it can affect: the nodes that depend on the changed ones, directly or in steps, computed
   on the finest level, so a module that uses only unchanged parts of a changed module stays out.

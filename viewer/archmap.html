@@ -78,6 +78,7 @@ body {
   overflow: hidden; -webkit-font-smoothing: antialiased;
 }
 body.panel-hidden { grid-template-columns: 1fr 0; }
+body.panel-wide:not(.panel-hidden) { grid-template-columns: 1fr min(85vw, calc(100vw - 160px)); }
 button, input, select { font: inherit; color: inherit; }
 code, .mono { font-family: var(--mono); font-size: .92em; }
 
@@ -270,10 +271,32 @@ body.panel-hidden aside { display: none; }
 .md a, a.lnk { color: var(--accent); }
 .ev { border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; margin-bottom: 8px; }
 .ev-head { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
-.ev-item { font: 11px var(--mono); padding: 3px 0; border-top: 1px dashed var(--line); word-break: break-all; }
-.ev-item:first-of-type { border-top: 0; }
-.ev-item .arrow { color: var(--muted); }
-.ev-item .loc { color: var(--muted); display: block; }
+.ev-list { margin-top: 2px; display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); column-gap: 6px; font: 11px var(--mono); }
+.ev-item { display: contents; cursor: copy; }
+.ev-item > span { padding: 3px 0; border-top: 1px dashed var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-item:first-child > span { border-top: 0; }
+.ev-item:hover > span .cls, .ev-item:hover > span.cls { color: var(--accent); }
+.ev-item .arrow, .ev-item .line, .ev-item .det { color: var(--muted); }
+/* the kind of use in the wide panel only; the narrow one keeps the room for the class names */
+.ev-item .det { display: none; }
+body.panel-wide .ev-list { grid-template-columns: max-content max-content max-content 1fr; column-gap: 8px; }
+body.panel-wide .ev-item .det { display: block; }
+.ev-to { font: 600 11.5px var(--mono); }
+.ev-to .base, .dg-sum .base { color: var(--muted); font-weight: 400; }
+.dg { border: 1px solid var(--line); border-radius: 9px; margin-bottom: 8px; }
+.dg[open] > .dg-sum { border-bottom: 1px solid var(--line); }
+.dg-sum { list-style: none; cursor: pointer; display: flex; gap: 8px; align-items: center; padding: 7px 10px; font: 600 12px var(--mono); }
+.dg-sum::-webkit-details-marker { display: none; }
+.dg-sum::before { content: "›"; color: var(--muted); transition: transform .15s; }
+.dg[open] > .dg-sum::before { transform: rotate(90deg); }
+.dg-sum .w { margin-left: auto; color: var(--muted); font: 11px var(--mono); }
+.dg-body { padding: 4px 10px 6px; }
+.dg-body .ev { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 7px 0 4px; margin: 0; }
+.dg-body .ev:first-child { border-top: 0; }
+.sec > .ev .ev-head { margin-bottom: 0; }
+body.panel-wide .dg-body .ev { display: grid; grid-template-columns: minmax(160px, 22%) 1fr; column-gap: 14px; }
+.p-actions { display: flex; gap: 6px; margin-top: 12px; }
+.p-actions .btn { height: 28px; padding: 0 10px; font-size: 12px; }
 .copy { cursor: pointer; border: 0; background: var(--chip); border-radius: 6px; padding: 2px 7px; font: 11px var(--mono); color: var(--text-2); text-align: left; word-break: break-all; }
 .copy:hover { color: var(--text); }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 12px; }
@@ -487,6 +510,7 @@ const state = {
   expanded: new Set(),
   selected: null,             // {type: node|edge|group, id | a,b}
   hover: null,
+  wide: false,   // the panel widened for a dependency
   overlay: null,
   overlayView: "changes",     // changes | impact
 };
@@ -988,6 +1012,7 @@ content.addEventListener("keydown", ev => {
 });
 
 // ================================================================ panel
+let lastPanelSel = null;
 function renderPanelNow() {
   const sel = state.selected;
   let body;
@@ -996,8 +1021,12 @@ function renderPanelNow() {
   else if (sel.type === "edge") body = edgePanel(sel.a, sel.b);
   else if (sel.type === "group") body = groupPanel(sel.id);
   else body = systemPanel();
+  const wide = state.wide && sel?.type === "edge";
+  if (document.body.classList.contains("panel-wide") !== wide) document.body.classList.toggle("panel-wide", wide);
+  const top = panel.scrollTop, same = sameSel(lastPanelSel, sel);
+  lastPanelSel = sel;
   panel.replaceChildren(h("div", { class: "p" }, body));
-  panel.scrollTop = 0;
+  panel.scrollTop = same ? top : 0;
 }
 const sec = (title, count, ...kids) => h("div", { class: "sec" }, h("h3", {}, title, count != null ? h("span", { class: "count" }, String(count)) : null), kids);
 const pill = (text, style) => h("span", { class: "chip", style }, text);
@@ -1153,6 +1182,12 @@ function edgePanel(a, b) {
   if (!ix.nodes.has(a) || !ix.nodes.has(b)) return systemPanel();
   const all = g ? g.edges : ix.edges.filter(e => ix.isUnder(e.from, a) && ix.isUnder(e.to, b));
   const byOrigin = ["declared", "observed", "documented"].map(o => all.filter(e => e.origin === o)).filter(x => x.length);
+  const groupsOf = list => {
+    const by = new Map();
+    for (const e of list) { if (!by.has(e.from)) by.set(e.from, []); by.get(e.from).push(e); }
+    return [...by.entries()].sort((x, y) => x[0].localeCompare(y[0]));
+  };
+  const setAll = open => { for (const d of panel.querySelectorAll("details.dg")) { d.open = open; dgOpen.set(d.dataset.key, open); } };
   return [
     h("div", { class: "crumbs" }, "dependency"),
     h("h2", {}, h("a", { onclick: () => select({ type: "node", id: a }), style: "cursor:pointer" }, label(a))),
@@ -1163,24 +1198,64 @@ function edgePanel(a, b) {
       [...g.origins].map(o => pill(o)),
       g.unused ? pill("declared, not used") : null,
       g.undeclared ? pill("partly undeclared") : null) : h("p", { class: "note" }, "Not drawn on this level."),
-    byOrigin.map(list => sec(list[0].origin, list.length, list.slice(0, 60).map(edgeCard),
-      list.length > 60 ? h("div", { class: "note" }, `${list.length - 60} more`) : null)),
+    h("div", { class: "p-actions" },
+      h("button", { class: "btn", title: "Widen the panel to see more (w)", onclick: toggleWide }, state.wide ? "⇥ Narrow" : "⇤ Wide"),
+      h("button", { class: "btn", onclick: () => setAll(true) }, "Open all"),
+      h("button", { class: "btn", onclick: () => setAll(false) }, "Close all")),
+    byOrigin.map(list => {
+      // between the two nodes themselves (a declared dependency, say): no group to open
+      if (list.every(e => e.from === a && e.to === b)) return sec(list[0].origin, list.length, list.map(e => edgeCard(e, b, a)));
+      const groups = groupsOf(list);
+      return sec(list[0].origin, list.length, groups.map(([from, edges]) => {
+        const key = `${a}|${b}|${list[0].origin}|${from}`;
+        const open = dgOpen.has(key) ? dgOpen.get(key) : state.wide || groups.length <= 2;
+        const weight = edges.reduce((n, e) => n + (e.weight || 0), 0);
+        const d = h("details", { class: "dg", "data-key": key, open },
+          h("summary", { class: "dg-sum" }, relName(from, a),
+            h("span", { class: "w" }, `${edges.length} ${edges.length === 1 ? "target" : "targets"}${weight ? " · " + weight : ""}`)),
+          h("div", { class: "dg-body" }, edges.sort((x, y) => x.to.localeCompare(y.to)).map(e => edgeCard(e, b))));
+        d.addEventListener("toggle", () => dgOpen.set(key, d.open));
+        return d;
+      }));
+    }),
   ];
 }
-function edgeCard(e) {
+const dgOpen = new Map(); // which groups of the edge panel the reader opened or closed
+/** id below base, base itself as its name: what the panel does not repeat. */
+function relName(id, base) {
+  if (id === base) return h("span", { class: "base" }, `${ix.nodes.get(id).name} (itself)`);
+  return id.startsWith(base + "/") ? id.slice(base.length + 1) : id;
+}
+const simpleName = cls => cls.slice(cls.lastIndexOf(".") + 1);
+function toggleWide() {
+  state.wide = !state.wide;
+  writeHash();
+  renderPanelNow();
+}
+/** One edge, its target below b; with whole, the edge between whole and b themselves. */
+function edgeCard(e, b, whole) {
   const pills = [h("span", { class: "tag" }, e.kind)];
   if (e.weight) pills.push(h("span", { class: "tag" }, `×${e.weight}`));
   if (e.origin === "declared" && !e._used) pills.push(h("span", { class: "tag warn" }, "unused"));
   if (e._undeclared) pills.push(h("span", { class: "tag warn" }, "undeclared"));
   if (e.attributes?.configuration) pills.push(h("span", { class: "tag" }, e.attributes.configuration));
   return h("div", { class: "ev" },
-    h("div", { class: "ev-head" }, h("span", { class: "mono", style: "font-size:11.5px" }, `${e.from} → ${e.to}`), pills),
-    e.summary ? h("div", { class: "note" }, e.summary) : null,
-    (e.evidence || []).map(x => h("div", { class: "ev-item" }, x.from.split(".").pop(), h("span", { class: "arrow" }, " → "), x.to.split(".").pop(),
-      x.detail ? h("span", { class: "arrow" }, ` (${x.detail})`) : null,
-      x.location ? h("span", { class: "loc", title: x.from + " → " + x.to }, `${x.location.path}${x.location.line ? ":" + x.location.line : ""}`) : null)),
-    e.evidenceOmitted ? h("div", { class: "note" }, `${e.evidenceOmitted} more`) : null,
-    e.links?.length ? h("div", {}, e.links.map(linkEl)) : null);
+    h("div", {},
+      h("div", { class: "ev-head" }, h("span", { class: "ev-to" }, whole ? `${label(whole)} → ${label(b)}` : ["→ ", relName(e.to, b)]), pills),
+      e.summary ? h("div", { class: "note" }, e.summary) : null),
+    h("div", {},
+      e.evidence?.length ? h("div", { class: "ev-list" }, e.evidence.map(evidenceRow)) : null,
+      e.evidenceOmitted ? h("div", { class: "note" }, `${e.evidenceOmitted} more, not listed in the model (evidence limit)`) : null,
+      e.links?.length ? h("div", {}, e.links.map(linkEl)) : null));
+}
+/** A class pair: the classes by their simple names, the line; the full names and path on hover, copied on click. */
+function evidenceRow(x) {
+  const where = x.location ? x.location.path + (x.location.line ? ":" + x.location.line : "") : null;
+  return h("div", { class: "ev-item", title: `${x.from} → ${x.to}${x.detail ? " (" + x.detail + ")" : ""}${where ? "\n" + where + "  (click to copy)" : ""}`, onclick: () => where && copy(where) },
+    h("span", {}, h("span", { class: "cls" }, simpleName(x.from)), x.location?.line ? h("span", { class: "line" }, ":" + x.location.line) : null),
+    h("span", { class: "arrow" }, "→"),
+    h("span", { class: "cls" }, simpleName(x.to)),
+    x.detail ? h("span", { class: "det" }, x.detail) : h("span", {}));
 }
 
 function groupPanel(gid) {
@@ -1317,6 +1392,7 @@ document.addEventListener("keydown", ev => {
   if (ev.key === "/") { ev.preventDefault(); $("#q").focus(); }
   else if (ev.key === "Escape") select(null);
   else if (ev.key === "e" && state.selected?.type === "node") toggle(state.selected.id);
+  else if (ev.key === "w" && state.selected?.type === "edge") toggleWide();
 });
 
 // ================================================================ URL state
@@ -1326,6 +1402,7 @@ function writeHash() {
   if (sel?.type === "node") p.set("node", sel.id);
   if (sel?.type === "group") p.set("group", sel.id);
   if (sel?.type === "edge") p.set("edge", sel.a + ">" + sel.b);
+  if (sel?.type === "edge" && state.wide) p.set("wide", "1");
   if (state.expanded.size) p.set("open", [...state.expanded].join(","));
   if (state.overlay) p.set("overlay", state.overlay);
   if (state.overlay && state.overlayView === "impact") p.set("view", "impact");
@@ -1340,6 +1417,7 @@ function readHash() {
   if (p.get("node") && ix.nodes.has(p.get("node"))) state.selected = { type: "node", id: p.get("node") };
   if (p.get("group") && ix.groups.has(p.get("group"))) state.selected = { type: "group", id: p.get("group") };
   if (p.get("edge")) { const [a, b] = p.get("edge").split(">"); if (ix.nodes.has(a) && ix.nodes.has(b)) state.selected = { type: "edge", a, b }; }
+  if (p.get("wide") === "1") state.wide = true;
 }
 
 // ================================================================ start
