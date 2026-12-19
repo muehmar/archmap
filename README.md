@@ -57,6 +57,7 @@ plugins { id 'io.github.muehmar.archmap' version '0.1.0' }
 archmap {
     system { name = 'Shop'; summary = 'A small shop' }   // id defaults to the root project's name
     nodeKinds = 'layered'                                 // or 'byDepth' (default)
+    evidenceLimit = 50                                    // class pairs listed per dependency (0: all)
     groups {
         app        { label = 'Application'; tier = 30; modules 'web' }
         domain     { label = 'Domain';      tier = 20; modules 'orders', 'catalog' }

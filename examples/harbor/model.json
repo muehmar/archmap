@@ -2926,9 +2926,17 @@
             "path": "persistence/src/main/java/com/example/harbor/persistence/infrastructure/migration/MigrationRepository.java",
             "line": 198
           }
+        },
+        {
+          "from": "com.example.harbor.persistence.infrastructure.migration.MigrationRepository",
+          "to": "com.example.harbor.kernel.model.address.AddressRules",
+          "detail": "returns",
+          "location": {
+            "path": "persistence/src/main/java/com/example/harbor/persistence/infrastructure/migration/MigrationRepository.java",
+            "line": 96
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "persistence/infrastructure/sql",
@@ -3314,9 +3322,17 @@
             "path": "notifications/src/main/java/com/example/harbor/notifications/application/send/SendSummaryQuery.java",
             "line": 235
           }
+        },
+        {
+          "from": "com.example.harbor.notifications.application.send.SendSummaryService",
+          "to": "com.example.harbor.notifications.model.message.Message",
+          "detail": "returns",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/application/send/SendSummaryService.java",
+            "line": 189
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "notifications/application/send",
@@ -3522,9 +3538,44 @@
             "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/smtp/SmtpRepository.java",
             "line": 135
           }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.smtp.SmtpRepository",
+          "to": "com.example.harbor.notifications.application.render.RenderSummaryService",
+          "detail": "returns",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/smtp/SmtpRepository.java",
+            "line": 138
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.smtp.SmtpRulesRepository",
+          "to": "com.example.harbor.notifications.application.render.RenderEventService",
+          "detail": "method parameter",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/smtp/SmtpRulesRepository.java",
+            "line": 146
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.smtp.SmtpRulesRepository",
+          "to": "com.example.harbor.notifications.application.render.RenderService",
+          "detail": "field type",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/smtp/SmtpRulesRepository.java",
+            "line": 183
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.smtp.SmtpViewAdapter",
+          "to": "com.example.harbor.notifications.application.render.RenderLineService",
+          "detail": "returns",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/smtp/SmtpViewAdapter.java",
+            "line": 234
+          }
         }
-      ],
-      "evidenceOmitted": 4
+      ]
     },
     {
       "from": "notifications/infrastructure/smtp",
@@ -3667,9 +3718,44 @@
             "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sms/SmsRepository.java",
             "line": 231
           }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.sms.SmsRepository",
+          "to": "com.example.harbor.notifications.application.send.SendViewQuery",
+          "detail": "field type",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sms/SmsRepository.java",
+            "line": 60
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.sms.SmsViewAdapter",
+          "to": "com.example.harbor.notifications.application.send.SendSummaryQuery",
+          "detail": "method parameter",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sms/SmsViewAdapter.java",
+            "line": 129
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.sms.SmsViewAdapter",
+          "to": "com.example.harbor.notifications.application.send.SendSummaryService",
+          "detail": "field type",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sms/SmsViewAdapter.java",
+            "line": 124
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.sms.SmsViewRepository",
+          "to": "com.example.harbor.notifications.application.send.SendEventService",
+          "detail": "imports",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sms/SmsViewRepository.java",
+            "line": 151
+          }
         }
-      ],
-      "evidenceOmitted": 4
+      ]
     },
     {
       "from": "notifications/infrastructure/sms",
@@ -3758,9 +3844,35 @@
             "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sms/SmsRulesRepository.java",
             "line": 192
           }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.sms.SmsViewAdapter",
+          "to": "com.example.harbor.notifications.model.template.Template",
+          "detail": "returns",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sms/SmsViewAdapter.java",
+            "line": 36
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.sms.SmsViewAdapter",
+          "to": "com.example.harbor.notifications.model.template.TemplateLine",
+          "detail": "method parameter",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sms/SmsViewAdapter.java",
+            "line": 138
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.sms.SmsViewAdapter",
+          "to": "com.example.harbor.notifications.model.template.TemplateSummary",
+          "detail": "field type",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sms/SmsViewAdapter.java",
+            "line": 211
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "notifications/infrastructure/sql",
@@ -3813,9 +3925,26 @@
             "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sql/JooqLineRepository1.java",
             "line": 142
           }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.sql.JooqLineRepository1",
+          "to": "com.example.harbor.notifications.application.send.SendRulesQuery",
+          "detail": "imports",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sql/JooqLineRepository1.java",
+            "line": 78
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.sql.JooqSummaryRepository9",
+          "to": "com.example.harbor.notifications.application.send.SendViewService",
+          "detail": "field type",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sql/JooqSummaryRepository9.java",
+            "line": 125
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "notifications/infrastructure/sql",
@@ -3958,9 +4087,26 @@
             "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/config/ConfigRepository.java",
             "line": 144
           }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.config.ConfigRepository",
+          "to": "com.example.harbor.notifications.application.send.SendSummaryService",
+          "detail": "method parameter",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/config/ConfigRepository.java",
+            "line": 238
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.config.ConfigRepository",
+          "to": "com.example.harbor.notifications.application.send.SendViewQuery",
+          "detail": "method parameter",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/config/ConfigRepository.java",
+            "line": 158
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "notifications/infrastructure/config",
@@ -4013,9 +4159,17 @@
             "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/config/ConfigRepository.java",
             "line": 104
           }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.config.ConfigRepository",
+          "to": "com.example.harbor.notifications.model.message.MessageView",
+          "detail": "calls method",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/config/ConfigRepository.java",
+            "line": 67
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "notifications/infrastructure/config",
@@ -4239,9 +4393,35 @@
             "path": "notifications/src/main/java/com/example/harbor/notifications/application/send/SendSummaryQuery.java",
             "line": 172
           }
+        },
+        {
+          "from": "com.example.harbor.notifications.application.send.SendSummaryQuery",
+          "to": "com.example.harbor.kernel.model.address.AddressView",
+          "detail": "imports",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/application/send/SendSummaryQuery.java",
+            "line": 65
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.application.send.SendSummaryService",
+          "to": "com.example.harbor.kernel.model.address.AddressLine",
+          "detail": "imports",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/application/send/SendSummaryService.java",
+            "line": 32
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.application.send.SendSummaryService",
+          "to": "com.example.harbor.kernel.model.address.AddressRules",
+          "detail": "calls method",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/application/send/SendSummaryService.java",
+            "line": 226
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "notifications/infrastructure/smtp",
@@ -4447,9 +4627,44 @@
             "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/smtp/SmtpMapper.java",
             "line": 17
           }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.smtp.SmtpMapper",
+          "to": "com.example.harbor.settings.application.settings.SettingsViewQuery",
+          "detail": "calls method",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/smtp/SmtpMapper.java",
+            "line": 116
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.smtp.SmtpRepository",
+          "to": "com.example.harbor.settings.application.settings.SettingsService",
+          "detail": "returns",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/smtp/SmtpRepository.java",
+            "line": 187
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.smtp.SmtpSummaryAdapter",
+          "to": "com.example.harbor.settings.application.settings.SettingsSummaryService",
+          "detail": "calls method",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/smtp/SmtpSummaryAdapter.java",
+            "line": 57
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.smtp.SmtpViewRepository",
+          "to": "com.example.harbor.settings.application.settings.SettingsSummaryQuery",
+          "detail": "imports",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/smtp/SmtpViewRepository.java",
+            "line": 121
+          }
         }
-      ],
-      "evidenceOmitted": 4
+      ]
     },
     {
       "from": "notifications/infrastructure/sql",
@@ -4502,9 +4717,26 @@
             "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sql/JooqSummaryRepository3.java",
             "line": 82
           }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.sql.JooqViewRepository10",
+          "to": "com.example.harbor.settings.application.settings.SettingsService",
+          "detail": "method parameter",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sql/JooqViewRepository10.java",
+            "line": 150
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.sql.JooqViewRepository4",
+          "to": "com.example.harbor.settings.application.settings.SettingsRulesQuery",
+          "detail": "calls method",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sql/JooqViewRepository4.java",
+            "line": 126
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "notifications/infrastructure/sms",
@@ -4557,9 +4789,26 @@
             "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sms/SmsSummaryAdapter.java",
             "line": 199
           }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.sms.SmsViewRepository",
+          "to": "com.example.harbor.settings.application.settings.SettingsEventCommand",
+          "detail": "calls method",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sms/SmsViewRepository.java",
+            "line": 77
+          }
+        },
+        {
+          "from": "com.example.harbor.notifications.infrastructure.sms.SmsViewRepository",
+          "to": "com.example.harbor.settings.application.settings.SettingsService",
+          "detail": "returns",
+          "location": {
+            "path": "notifications/src/main/java/com/example/harbor/notifications/infrastructure/sms/SmsViewRepository.java",
+            "line": 140
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "notifications/infrastructure/sql",
@@ -4666,9 +4915,35 @@
             "path": "scheduler/src/main/java/com/example/harbor/scheduler/application/run/RunService.java",
             "line": 56
           }
+        },
+        {
+          "from": "com.example.harbor.scheduler.application.run.RunService",
+          "to": "com.example.harbor.scheduler.model.job.JobLineId",
+          "detail": "method parameter",
+          "location": {
+            "path": "scheduler/src/main/java/com/example/harbor/scheduler/application/run/RunService.java",
+            "line": 235
+          }
+        },
+        {
+          "from": "com.example.harbor.scheduler.application.run.RunService",
+          "to": "com.example.harbor.scheduler.model.job.JobSummary",
+          "detail": "returns",
+          "location": {
+            "path": "scheduler/src/main/java/com/example/harbor/scheduler/application/run/RunService.java",
+            "line": 175
+          }
+        },
+        {
+          "from": "com.example.harbor.scheduler.application.run.RunService",
+          "to": "com.example.harbor.scheduler.model.job.JobSummaryId",
+          "detail": "returns",
+          "location": {
+            "path": "scheduler/src/main/java/com/example/harbor/scheduler/application/run/RunService.java",
+            "line": 161
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "scheduler/application/plan",
@@ -4721,9 +4996,26 @@
             "path": "scheduler/src/main/java/com/example/harbor/scheduler/application/plan/PlanService.java",
             "line": 25
           }
+        },
+        {
+          "from": "com.example.harbor.scheduler.application.plan.PlanViewService",
+          "to": "com.example.harbor.scheduler.model.job.JobEventId",
+          "detail": "method parameter",
+          "location": {
+            "path": "scheduler/src/main/java/com/example/harbor/scheduler/application/plan/PlanViewService.java",
+            "line": 125
+          }
+        },
+        {
+          "from": "com.example.harbor.scheduler.application.plan.PlanViewService",
+          "to": "com.example.harbor.scheduler.model.job.JobId",
+          "detail": "calls method",
+          "location": {
+            "path": "scheduler/src/main/java/com/example/harbor/scheduler/application/plan/PlanViewService.java",
+            "line": 48
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "scheduler/infrastructure/quartz",
@@ -4776,9 +5068,17 @@
             "path": "scheduler/src/main/java/com/example/harbor/scheduler/infrastructure/quartz/QuartzRulesMapper.java",
             "line": 86
           }
+        },
+        {
+          "from": "com.example.harbor.scheduler.infrastructure.quartz.QuartzSummaryAdapter",
+          "to": "com.example.harbor.scheduler.application.run.RunService",
+          "detail": "returns",
+          "location": {
+            "path": "scheduler/src/main/java/com/example/harbor/scheduler/infrastructure/quartz/QuartzSummaryAdapter.java",
+            "line": 28
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "scheduler/infrastructure/quartz",
@@ -4912,9 +5212,17 @@
             "path": "scheduler/src/main/java/com/example/harbor/scheduler/infrastructure/sql/JooqRulesRepository5.java",
             "line": 202
           }
+        },
+        {
+          "from": "com.example.harbor.scheduler.infrastructure.sql.JooqViewRepository4",
+          "to": "com.example.harbor.scheduler.application.run.RunEventService",
+          "detail": "calls method",
+          "location": {
+            "path": "scheduler/src/main/java/com/example/harbor/scheduler/infrastructure/sql/JooqViewRepository4.java",
+            "line": 186
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "scheduler/infrastructure/sql",
@@ -5219,9 +5527,17 @@
             "path": "scheduler/src/main/java/com/example/harbor/scheduler/model/job/JobSummaryId.java",
             "line": 97
           }
+        },
+        {
+          "from": "com.example.harbor.scheduler.model.job.JobViewId",
+          "to": "com.example.harbor.kernel.model.address.AddressView",
+          "detail": "calls method",
+          "location": {
+            "path": "scheduler/src/main/java/com/example/harbor/scheduler/model/job/JobViewId.java",
+            "line": 170
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "scheduler/infrastructure/sql",
@@ -5355,9 +5671,26 @@
             "path": "documents/src/main/java/com/example/harbor/documents/application/render/RenderQuery.java",
             "line": 229
           }
+        },
+        {
+          "from": "com.example.harbor.documents.application.render.RenderSummaryService",
+          "to": "com.example.harbor.documents.model.document.DocumentLine",
+          "detail": "calls method",
+          "location": {
+            "path": "documents/src/main/java/com/example/harbor/documents/application/render/RenderSummaryService.java",
+            "line": 175
+          }
+        },
+        {
+          "from": "com.example.harbor.documents.application.render.RenderViewService",
+          "to": "com.example.harbor.documents.model.document.DocumentRules",
+          "detail": "returns",
+          "location": {
+            "path": "documents/src/main/java/com/example/harbor/documents/application/render/RenderViewService.java",
+            "line": 25
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "documents/infrastructure/pdf",
@@ -5437,9 +5770,17 @@
             "path": "documents/src/main/java/com/example/harbor/documents/infrastructure/pdf/PdfRulesMapper.java",
             "line": 62
           }
+        },
+        {
+          "from": "com.example.harbor.documents.infrastructure.pdf.PdfViewRepository",
+          "to": "com.example.harbor.documents.model.document.DocumentEventId",
+          "detail": "calls method",
+          "location": {
+            "path": "documents/src/main/java/com/example/harbor/documents/infrastructure/pdf/PdfViewRepository.java",
+            "line": 114
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "documents/infrastructure/barcode",
@@ -5492,9 +5833,35 @@
             "path": "documents/src/main/java/com/example/harbor/documents/infrastructure/barcode/BarcodeRulesRepository.java",
             "line": 148
           }
+        },
+        {
+          "from": "com.example.harbor.documents.infrastructure.barcode.BarcodeSummaryRepository",
+          "to": "com.example.harbor.documents.application.render.RenderLineQuery",
+          "detail": "field type",
+          "location": {
+            "path": "documents/src/main/java/com/example/harbor/documents/infrastructure/barcode/BarcodeSummaryRepository.java",
+            "line": 23
+          }
+        },
+        {
+          "from": "com.example.harbor.documents.infrastructure.barcode.BarcodeSummaryRepository",
+          "to": "com.example.harbor.documents.application.render.RenderSummaryCommand",
+          "detail": "imports",
+          "location": {
+            "path": "documents/src/main/java/com/example/harbor/documents/infrastructure/barcode/BarcodeSummaryRepository.java",
+            "line": 84
+          }
+        },
+        {
+          "from": "com.example.harbor.documents.infrastructure.barcode.BarcodeViewRepository",
+          "to": "com.example.harbor.documents.application.render.RenderRulesCommand",
+          "detail": "imports",
+          "location": {
+            "path": "documents/src/main/java/com/example/harbor/documents/infrastructure/barcode/BarcodeViewRepository.java",
+            "line": 15
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "documents/infrastructure/barcode",
@@ -5754,9 +6121,26 @@
             "path": "documents/src/main/java/com/example/harbor/documents/application/render/RenderSummaryService.java",
             "line": 106
           }
+        },
+        {
+          "from": "com.example.harbor.documents.application.render.RenderViewQuery",
+          "to": "com.example.harbor.kernel.model.time.TimeSummary",
+          "detail": "imports",
+          "location": {
+            "path": "documents/src/main/java/com/example/harbor/documents/application/render/RenderViewQuery.java",
+            "line": 160
+          }
+        },
+        {
+          "from": "com.example.harbor.documents.application.render.RenderViewService",
+          "to": "com.example.harbor.kernel.model.time.TimeSummary",
+          "detail": "field type",
+          "location": {
+            "path": "documents/src/main/java/com/example/harbor/documents/application/render/RenderViewService.java",
+            "line": 192
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "catalog",
@@ -5899,9 +6283,26 @@
             "path": "catalog/src/main/java/com/example/harbor/catalog/application/edit/EditService.java",
             "line": 187
           }
+        },
+        {
+          "from": "com.example.harbor.catalog.application.edit.EditService",
+          "to": "com.example.harbor.catalog.model.price.PriceSummaryStatus",
+          "detail": "method parameter",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/application/edit/EditService.java",
+            "line": 236
+          }
+        },
+        {
+          "from": "com.example.harbor.catalog.application.edit.EditSummaryService",
+          "to": "com.example.harbor.catalog.model.price.PriceLineId",
+          "detail": "method parameter",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/application/edit/EditSummaryService.java",
+            "line": 11
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "catalog/application/edit",
@@ -6071,9 +6472,17 @@
             "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/sql/JooqViewRepository4.java",
             "line": 233
           }
+        },
+        {
+          "from": "com.example.harbor.catalog.infrastructure.sql.JooqViewRepository4",
+          "to": "com.example.harbor.catalog.application.browse.BrowseService",
+          "detail": "imports",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/sql/JooqViewRepository4.java",
+            "line": 146
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "catalog/infrastructure/sql",
@@ -6378,9 +6787,26 @@
             "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/config/ConfigLineRepository.java",
             "line": 178
           }
+        },
+        {
+          "from": "com.example.harbor.catalog.infrastructure.config.ConfigRepository",
+          "to": "com.example.harbor.catalog.model.product.ProductEvent",
+          "detail": "field type",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/config/ConfigRepository.java",
+            "line": 170
+          }
+        },
+        {
+          "from": "com.example.harbor.catalog.infrastructure.config.ConfigRepository",
+          "to": "com.example.harbor.catalog.model.product.ProductView",
+          "detail": "imports",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/config/ConfigRepository.java",
+            "line": 35
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "catalog/infrastructure/config",
@@ -6676,9 +7102,44 @@
             "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/search/SearchRepository.java",
             "line": 146
           }
+        },
+        {
+          "from": "com.example.harbor.catalog.infrastructure.search.SearchRulesAdapter",
+          "to": "com.example.harbor.kernel.model.ids.Ids",
+          "detail": "calls method",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/search/SearchRulesAdapter.java",
+            "line": 19
+          }
+        },
+        {
+          "from": "com.example.harbor.catalog.infrastructure.search.SearchRulesAdapter",
+          "to": "com.example.harbor.kernel.model.ids.IdsLine",
+          "detail": "field type",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/search/SearchRulesAdapter.java",
+            "line": 213
+          }
+        },
+        {
+          "from": "com.example.harbor.catalog.infrastructure.search.SearchSummaryRepository",
+          "to": "com.example.harbor.kernel.model.ids.IdsSummary",
+          "detail": "method parameter",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/search/SearchSummaryRepository.java",
+            "line": 84
+          }
+        },
+        {
+          "from": "com.example.harbor.catalog.infrastructure.search.SearchViewAdapter",
+          "to": "com.example.harbor.kernel.model.ids.IdsView",
+          "detail": "returns",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/search/SearchViewAdapter.java",
+            "line": 105
+          }
         }
-      ],
-      "evidenceOmitted": 4
+      ]
     },
     {
       "from": "catalog/model/product",
@@ -6731,9 +7192,35 @@
             "path": "catalog/src/main/java/com/example/harbor/catalog/model/product/ProductSummary.java",
             "line": 66
           }
+        },
+        {
+          "from": "com.example.harbor.catalog.model.product.ProductSummary",
+          "to": "com.example.harbor.kernel.model.time.TimeLineId",
+          "detail": "field type",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/model/product/ProductSummary.java",
+            "line": 155
+          }
+        },
+        {
+          "from": "com.example.harbor.catalog.model.product.ProductSummary",
+          "to": "com.example.harbor.kernel.model.time.TimeView",
+          "detail": "method parameter",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/model/product/ProductSummary.java",
+            "line": 138
+          }
+        },
+        {
+          "from": "com.example.harbor.catalog.model.product.ProductView",
+          "to": "com.example.harbor.kernel.model.time.TimeRules",
+          "detail": "field type",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/model/product/ProductView.java",
+            "line": 71
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "catalog/model/price",
@@ -6786,9 +7273,17 @@
             "path": "catalog/src/main/java/com/example/harbor/catalog/model/price/PriceSummaryStatus.java",
             "line": 235
           }
+        },
+        {
+          "from": "com.example.harbor.catalog.model.price.PriceView",
+          "to": "com.example.harbor.kernel.model.time.TimeLineId",
+          "detail": "returns",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/model/price/PriceView.java",
+            "line": 121
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "catalog/infrastructure/sql",
@@ -6841,9 +7336,26 @@
             "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/sql/JooqRulesRepository5.java",
             "line": 89
           }
+        },
+        {
+          "from": "com.example.harbor.catalog.infrastructure.sql.JooqViewRepository10",
+          "to": "com.example.harbor.persistence.infrastructure.converters.ConvertersRepository",
+          "detail": "returns",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/sql/JooqViewRepository10.java",
+            "line": 94
+          }
+        },
+        {
+          "from": "com.example.harbor.catalog.infrastructure.sql.JooqViewRepository4",
+          "to": "com.example.harbor.persistence.infrastructure.converters.ConvertersLineRepository",
+          "detail": "returns",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/sql/JooqViewRepository4.java",
+            "line": 86
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "catalog/infrastructure/sql",
@@ -6896,9 +7408,35 @@
             "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/sql/JooqSummaryRepository3.java",
             "line": 26
           }
+        },
+        {
+          "from": "com.example.harbor.catalog.infrastructure.sql.JooqSummaryRepository9",
+          "to": "com.example.harbor.persistence.infrastructure.sql.JooqLineRepository7",
+          "detail": "field type",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/sql/JooqSummaryRepository9.java",
+            "line": 117
+          }
+        },
+        {
+          "from": "com.example.harbor.catalog.infrastructure.sql.JooqViewRepository10",
+          "to": "com.example.harbor.persistence.infrastructure.sql.JooqEventRepository14",
+          "detail": "calls method",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/sql/JooqViewRepository10.java",
+            "line": 202
+          }
+        },
+        {
+          "from": "com.example.harbor.catalog.infrastructure.sql.JooqViewRepository4",
+          "to": "com.example.harbor.persistence.infrastructure.sql.JooqEventRepository8",
+          "detail": "field type",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/sql/JooqViewRepository4.java",
+            "line": 170
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "catalog/application/browse",
@@ -6987,9 +7525,26 @@
             "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/config/ConfigLineRepository.java",
             "line": 42
           }
+        },
+        {
+          "from": "com.example.harbor.catalog.infrastructure.config.ConfigRepository",
+          "to": "com.example.harbor.settings.application.settings.SettingsEventService",
+          "detail": "returns",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/config/ConfigRepository.java",
+            "line": 102
+          }
+        },
+        {
+          "from": "com.example.harbor.catalog.infrastructure.config.ConfigRepository",
+          "to": "com.example.harbor.settings.application.settings.SettingsSummaryQuery",
+          "detail": "returns",
+          "location": {
+            "path": "catalog/src/main/java/com/example/harbor/catalog/infrastructure/config/ConfigRepository.java",
+            "line": 232
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "catalog/infrastructure/sql",
@@ -7096,9 +7651,26 @@
             "path": "inventory/src/main/java/com/example/harbor/inventory/application/reserve/ReserveQuery.java",
             "line": 128
           }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.reserve.ReserveQuery",
+          "to": "com.example.harbor.inventory.model.stock.StockId",
+          "detail": "calls method",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/reserve/ReserveQuery.java",
+            "line": 133
+          }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.reserve.ReserveService",
+          "to": "com.example.harbor.inventory.model.stock.StockSummary",
+          "detail": "returns",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/reserve/ReserveService.java",
+            "line": 170
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "inventory/application/adjust",
@@ -7151,9 +7723,44 @@
             "path": "inventory/src/main/java/com/example/harbor/inventory/application/adjust/AdjustLineService.java",
             "line": 93
           }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.adjust.AdjustQuery",
+          "to": "com.example.harbor.inventory.model.stock.StockLineId",
+          "detail": "imports",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/adjust/AdjustQuery.java",
+            "line": 26
+          }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.adjust.AdjustService",
+          "to": "com.example.harbor.inventory.model.stock.StockLine",
+          "detail": "imports",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/adjust/AdjustService.java",
+            "line": 214
+          }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.adjust.AdjustViewService",
+          "to": "com.example.harbor.inventory.model.stock.StockRules",
+          "detail": "imports",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/adjust/AdjustViewService.java",
+            "line": 145
+          }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.adjust.AdjustViewService",
+          "to": "com.example.harbor.inventory.model.stock.StockRulesId",
+          "detail": "method parameter",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/adjust/AdjustViewService.java",
+            "line": 190
+          }
         }
-      ],
-      "evidenceOmitted": 4
+      ]
     },
     {
       "from": "inventory/application/adjust",
@@ -7350,9 +7957,35 @@
             "path": "inventory/src/main/java/com/example/harbor/inventory/application/port/PortService.java",
             "line": 46
           }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.port.PortSummaryService",
+          "to": "com.example.harbor.inventory.model.movement.MovementEventId",
+          "detail": "field type",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/port/PortSummaryService.java",
+            "line": 206
+          }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.port.PortSummaryService",
+          "to": "com.example.harbor.inventory.model.movement.MovementSummary",
+          "detail": "method parameter",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/port/PortSummaryService.java",
+            "line": 71
+          }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.port.PortViewService",
+          "to": "com.example.harbor.inventory.model.movement.Movement",
+          "detail": "returns",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/port/PortViewService.java",
+            "line": 238
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "inventory/infrastructure/sql",
@@ -7495,9 +8128,17 @@
             "path": "inventory/src/main/java/com/example/harbor/inventory/infrastructure/events/EventsRepository.java",
             "line": 175
           }
+        },
+        {
+          "from": "com.example.harbor.inventory.infrastructure.events.EventsRepository",
+          "to": "com.example.harbor.inventory.application.reserve.ReserveSummaryQuery",
+          "detail": "method parameter",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/infrastructure/events/EventsRepository.java",
+            "line": 52
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "inventory/infrastructure/events",
@@ -7604,9 +8245,26 @@
             "path": "inventory/src/main/java/com/example/harbor/inventory/infrastructure/events/EventsRepository.java",
             "line": 194
           }
+        },
+        {
+          "from": "com.example.harbor.inventory.infrastructure.events.EventsRepository",
+          "to": "com.example.harbor.inventory.model.movement.MovementRulesId",
+          "detail": "calls method",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/infrastructure/events/EventsRepository.java",
+            "line": 184
+          }
+        },
+        {
+          "from": "com.example.harbor.inventory.infrastructure.events.EventsRepository",
+          "to": "com.example.harbor.inventory.model.movement.MovementView",
+          "detail": "method parameter",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/infrastructure/events/EventsRepository.java",
+            "line": 58
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "inventory/infrastructure/config",
@@ -7911,9 +8569,44 @@
             "path": "inventory/src/main/java/com/example/harbor/inventory/application/reserve/ReserveRulesService.java",
             "line": 135
           }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.reserve.ReserveRulesService",
+          "to": "com.example.harbor.kernel.model.money.MoneySummaryId",
+          "detail": "returns",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/reserve/ReserveRulesService.java",
+            "line": 148
+          }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.reserve.ReserveService",
+          "to": "com.example.harbor.kernel.model.money.MoneyLineId",
+          "detail": "method parameter",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/reserve/ReserveService.java",
+            "line": 121
+          }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.reserve.ReserveService",
+          "to": "com.example.harbor.kernel.model.money.MoneyRules",
+          "detail": "calls method",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/reserve/ReserveService.java",
+            "line": 220
+          }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.reserve.ReserveSummaryService",
+          "to": "com.example.harbor.kernel.model.money.MoneyLineId",
+          "detail": "returns",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/reserve/ReserveSummaryService.java",
+            "line": 27
+          }
         }
-      ],
-      "evidenceOmitted": 4
+      ]
     },
     {
       "from": "inventory/application/count",
@@ -7966,9 +8659,17 @@
             "path": "inventory/src/main/java/com/example/harbor/inventory/application/count/CountSummaryQuery.java",
             "line": 43
           }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.count.CountSummaryService",
+          "to": "com.example.harbor.kernel.model.quantity.QuantityEvent",
+          "detail": "method parameter",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/count/CountSummaryService.java",
+            "line": 105
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "inventory/model/warehouse",
@@ -8102,9 +8803,26 @@
             "path": "inventory/src/main/java/com/example/harbor/inventory/application/port/PortRulesService.java",
             "line": 236
           }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.port.PortSummaryService",
+          "to": "com.example.harbor.catalog.model.category.CategorySummary",
+          "detail": "imports",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/port/PortSummaryService.java",
+            "line": 49
+          }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.port.PortViewService",
+          "to": "com.example.harbor.catalog.model.category.CategoryRules",
+          "detail": "field type",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/port/PortViewService.java",
+            "line": 37
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "inventory/infrastructure/sql",
@@ -8220,9 +8938,26 @@
             "path": "inventory/src/main/java/com/example/harbor/inventory/infrastructure/sql/JooqViewRepository4.java",
             "line": 235
           }
+        },
+        {
+          "from": "com.example.harbor.inventory.infrastructure.sql.JooqViewRepository4",
+          "to": "com.example.harbor.scheduler.model.job.JobLineId",
+          "detail": "returns",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/infrastructure/sql/JooqViewRepository4.java",
+            "line": 169
+          }
+        },
+        {
+          "from": "com.example.harbor.inventory.infrastructure.sql.JooqViewRepository4",
+          "to": "com.example.harbor.scheduler.model.job.JobStatus",
+          "detail": "returns",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/infrastructure/sql/JooqViewRepository4.java",
+            "line": 59
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "inventory/application/port",
@@ -8275,9 +9010,17 @@
             "path": "inventory/src/main/java/com/example/harbor/inventory/application/port/PortSummaryService.java",
             "line": 21
           }
+        },
+        {
+          "from": "com.example.harbor.inventory.application.port.PortViewService",
+          "to": "com.example.harbor.scheduler.model.job.JobViewId",
+          "detail": "returns",
+          "location": {
+            "path": "inventory/src/main/java/com/example/harbor/inventory/application/port/PortViewService.java",
+            "line": 170
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "inventory/infrastructure/sql",
@@ -8438,9 +9181,17 @@
             "path": "orders/src/main/java/com/example/harbor/orders/application/place/PlaceService.java",
             "line": 114
           }
+        },
+        {
+          "from": "com.example.harbor.orders.application.place.PlaceService",
+          "to": "com.example.harbor.orders.model.line.LineSummary",
+          "detail": "imports",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/application/place/PlaceService.java",
+            "line": 152
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "orders/application/place",
@@ -8565,9 +9316,35 @@
             "path": "orders/src/main/java/com/example/harbor/orders/application/query/QueryService.java",
             "line": 228
           }
+        },
+        {
+          "from": "com.example.harbor.orders.application.query.QuerySummaryService",
+          "to": "com.example.harbor.orders.model.line.LineId",
+          "detail": "calls method",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/application/query/QuerySummaryService.java",
+            "line": 160
+          }
+        },
+        {
+          "from": "com.example.harbor.orders.application.query.QuerySummaryService",
+          "to": "com.example.harbor.orders.model.line.LineLine",
+          "detail": "imports",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/application/query/QuerySummaryService.java",
+            "line": 48
+          }
+        },
+        {
+          "from": "com.example.harbor.orders.application.query.QueryViewQuery",
+          "to": "com.example.harbor.orders.model.line.LineRules",
+          "detail": "returns",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/application/query/QueryViewQuery.java",
+            "line": 141
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "orders/application/query",
@@ -9115,9 +9892,26 @@
             "path": "orders/src/main/java/com/example/harbor/orders/infrastructure/sql/JooqLineRepository7.java",
             "line": 57
           }
+        },
+        {
+          "from": "com.example.harbor.orders.infrastructure.sql.JooqRulesRepository5",
+          "to": "com.example.harbor.kernel.model.address.AddressEvent",
+          "detail": "field type",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/infrastructure/sql/JooqRulesRepository5.java",
+            "line": 67
+          }
+        },
+        {
+          "from": "com.example.harbor.orders.infrastructure.sql.JooqSummaryRepository9",
+          "to": "com.example.harbor.kernel.model.address.AddressView",
+          "detail": "method parameter",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/infrastructure/sql/JooqSummaryRepository9.java",
+            "line": 226
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "orders/model/line",
@@ -9170,9 +9964,26 @@
             "path": "orders/src/main/java/com/example/harbor/orders/model/line/LineRules.java",
             "line": 48
           }
+        },
+        {
+          "from": "com.example.harbor.orders.model.line.LineView",
+          "to": "com.example.harbor.kernel.model.ids.Ids",
+          "detail": "returns",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/model/line/LineView.java",
+            "line": 207
+          }
+        },
+        {
+          "from": "com.example.harbor.orders.model.line.LineView",
+          "to": "com.example.harbor.kernel.model.ids.IdsEvent",
+          "detail": "returns",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/model/line/LineView.java",
+            "line": 130
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "orders/model/status",
@@ -9279,9 +10090,44 @@
             "path": "orders/src/main/java/com/example/harbor/orders/infrastructure/sql/JooqLineRepository7.java",
             "line": 138
           }
+        },
+        {
+          "from": "com.example.harbor.orders.infrastructure.sql.JooqLineRepository7",
+          "to": "com.example.harbor.catalog.model.category.CategoryRules",
+          "detail": "calls method",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/infrastructure/sql/JooqLineRepository7.java",
+            "line": 206
+          }
+        },
+        {
+          "from": "com.example.harbor.orders.infrastructure.sql.JooqRulesRepository11",
+          "to": "com.example.harbor.catalog.model.category.Category",
+          "detail": "imports",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/infrastructure/sql/JooqRulesRepository11.java",
+            "line": 32
+          }
+        },
+        {
+          "from": "com.example.harbor.orders.infrastructure.sql.JooqRulesRepository5",
+          "to": "com.example.harbor.catalog.model.category.CategoryRules",
+          "detail": "calls method",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/infrastructure/sql/JooqRulesRepository5.java",
+            "line": 63
+          }
+        },
+        {
+          "from": "com.example.harbor.orders.infrastructure.sql.JooqSummaryRepository15",
+          "to": "com.example.harbor.catalog.model.category.CategoryRules",
+          "detail": "returns",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/infrastructure/sql/JooqSummaryRepository15.java",
+            "line": 61
+          }
         }
-      ],
-      "evidenceOmitted": 4
+      ]
     },
     {
       "from": "orders/infrastructure/sql",
@@ -9370,9 +10216,35 @@
             "path": "orders/src/main/java/com/example/harbor/orders/application/cancel/CancelService.java",
             "line": 212
           }
+        },
+        {
+          "from": "com.example.harbor.orders.application.cancel.CancelSummaryCommand",
+          "to": "com.example.harbor.inventory.model.movement.MovementRulesId",
+          "detail": "returns",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/application/cancel/CancelSummaryCommand.java",
+            "line": 222
+          }
+        },
+        {
+          "from": "com.example.harbor.orders.application.cancel.CancelSummaryCommand",
+          "to": "com.example.harbor.inventory.model.movement.MovementSummaryId",
+          "detail": "returns",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/application/cancel/CancelSummaryCommand.java",
+            "line": 60
+          }
+        },
+        {
+          "from": "com.example.harbor.orders.application.cancel.CancelSummaryService",
+          "to": "com.example.harbor.inventory.model.movement.MovementLineId",
+          "detail": "returns",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/application/cancel/CancelSummaryService.java",
+            "line": 136
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "orders/infrastructure/sql",
@@ -9470,9 +10342,26 @@
             "path": "orders/src/main/java/com/example/harbor/orders/infrastructure/sql/JooqSummaryRepository15.java",
             "line": 194
           }
+        },
+        {
+          "from": "com.example.harbor.orders.infrastructure.sql.JooqViewRepository10",
+          "to": "com.example.harbor.notifications.model.template.Template",
+          "detail": "returns",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/infrastructure/sql/JooqViewRepository10.java",
+            "line": 183
+          }
+        },
+        {
+          "from": "com.example.harbor.orders.infrastructure.sql.JooqViewRepository10",
+          "to": "com.example.harbor.notifications.model.template.TemplateSummary",
+          "detail": "imports",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/infrastructure/sql/JooqViewRepository10.java",
+            "line": 85
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "orders/infrastructure/sql",
@@ -9597,9 +10486,26 @@
             "path": "orders/src/main/java/com/example/harbor/orders/infrastructure/sql/JooqRulesRepository11.java",
             "line": 205
           }
+        },
+        {
+          "from": "com.example.harbor.orders.infrastructure.sql.JooqRulesRepository5",
+          "to": "com.example.harbor.persistence.infrastructure.sql.JooqLineRepository1",
+          "detail": "field type",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/infrastructure/sql/JooqRulesRepository5.java",
+            "line": 127
+          }
+        },
+        {
+          "from": "com.example.harbor.orders.infrastructure.sql.JooqSummaryRepository15",
+          "to": "com.example.harbor.persistence.infrastructure.sql.JooqDataRepository12",
+          "detail": "calls method",
+          "location": {
+            "path": "orders/src/main/java/com/example/harbor/orders/infrastructure/sql/JooqSummaryRepository15.java",
+            "line": 236
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "shipping",
@@ -9706,9 +10612,17 @@
             "path": "shipping/src/main/java/com/example/harbor/shipping/application/pack/PackRulesService.java",
             "line": 236
           }
+        },
+        {
+          "from": "com.example.harbor.shipping.application.pack.PackSummaryQuery",
+          "to": "com.example.harbor.shipping.model.parcel.ParcelEvent",
+          "detail": "imports",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/application/pack/PackSummaryQuery.java",
+            "line": 219
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "shipping/application/pack",
@@ -9860,9 +10774,17 @@
             "path": "shipping/src/main/java/com/example/harbor/shipping/application/dispatch/DispatchRulesService.java",
             "line": 221
           }
+        },
+        {
+          "from": "com.example.harbor.shipping.application.dispatch.DispatchSummaryQuery",
+          "to": "com.example.harbor.shipping.model.shipment.ShipmentLine",
+          "detail": "imports",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/application/dispatch/DispatchSummaryQuery.java",
+            "line": 146
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "shipping/application/dispatch",
@@ -9915,9 +10837,26 @@
             "path": "shipping/src/main/java/com/example/harbor/shipping/application/dispatch/DispatchQuery.java",
             "line": 54
           }
+        },
+        {
+          "from": "com.example.harbor.shipping.application.dispatch.DispatchQuery",
+          "to": "com.example.harbor.shipping.model.parcel.ParcelView",
+          "detail": "imports",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/application/dispatch/DispatchQuery.java",
+            "line": 182
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.application.dispatch.DispatchService",
+          "to": "com.example.harbor.shipping.model.parcel.ParcelEvent",
+          "detail": "field type",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/application/dispatch/DispatchService.java",
+            "line": 69
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "shipping/application/track",
@@ -10024,9 +10963,26 @@
             "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/sql/JooqSummaryRepository15.java",
             "line": 205
           }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.sql.JooqViewRepository10",
+          "to": "com.example.harbor.shipping.application.pack.PackService",
+          "detail": "method parameter",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/sql/JooqViewRepository10.java",
+            "line": 52
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.sql.JooqViewRepository4",
+          "to": "com.example.harbor.shipping.application.pack.PackQuery",
+          "detail": "returns",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/sql/JooqViewRepository4.java",
+            "line": 83
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "shipping/infrastructure/sql",
@@ -10079,9 +11035,26 @@
             "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/sql/JooqLineRepository13.java",
             "line": 81
           }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.sql.JooqRulesRepository5",
+          "to": "com.example.harbor.shipping.application.dispatch.DispatchSummaryQuery",
+          "detail": "field type",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/sql/JooqRulesRepository5.java",
+            "line": 122
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.sql.JooqSummaryRepository9",
+          "to": "com.example.harbor.shipping.application.dispatch.DispatchService",
+          "detail": "returns",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/sql/JooqSummaryRepository9.java",
+            "line": 79
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "shipping/infrastructure/sql",
@@ -10134,9 +11107,44 @@
             "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/sql/JooqLineRepository13.java",
             "line": 14
           }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.sql.JooqLineRepository7",
+          "to": "com.example.harbor.shipping.model.carrier.CarrierView",
+          "detail": "field type",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/sql/JooqLineRepository7.java",
+            "line": 87
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.sql.JooqRulesRepository11",
+          "to": "com.example.harbor.shipping.model.carrier.CarrierSummary",
+          "detail": "calls method",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/sql/JooqRulesRepository11.java",
+            "line": 167
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.sql.JooqRulesRepository17",
+          "to": "com.example.harbor.shipping.model.carrier.CarrierEvent",
+          "detail": "field type",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/sql/JooqRulesRepository17.java",
+            "line": 187
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.sql.JooqViewRepository10",
+          "to": "com.example.harbor.shipping.model.carrier.CarrierLine",
+          "detail": "imports",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/sql/JooqViewRepository10.java",
+            "line": 181
+          }
         }
-      ],
-      "evidenceOmitted": 4
+      ]
     },
     {
       "from": "shipping/infrastructure/carriers",
@@ -10189,9 +11197,17 @@
             "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/CarriersRulesRepository.java",
             "line": 223
           }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.carriers.CarriersSummaryAdapter",
+          "to": "com.example.harbor.shipping.application.dispatch.DispatchLineQuery",
+          "detail": "calls method",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/CarriersSummaryAdapter.java",
+            "line": 179
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "shipping/infrastructure/carriers",
@@ -10244,9 +11260,35 @@
             "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/CarriersRulesRepository.java",
             "line": 97
           }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.carriers.CarriersRulesRepository",
+          "to": "com.example.harbor.shipping.model.shipment.ShipmentEventId",
+          "detail": "method parameter",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/CarriersRulesRepository.java",
+            "line": 92
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.carriers.CarriersViewAdapter",
+          "to": "com.example.harbor.shipping.model.shipment.ShipmentEvent",
+          "detail": "imports",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/CarriersViewAdapter.java",
+            "line": 189
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.carriers.CarriersViewRepository",
+          "to": "com.example.harbor.shipping.model.shipment.ShipmentId",
+          "detail": "imports",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/CarriersViewRepository.java",
+            "line": 175
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "shipping/infrastructure/labels",
@@ -10299,9 +11341,35 @@
             "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/labels/LabelsRulesMapper.java",
             "line": 198
           }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.labels.LabelsRulesRepository",
+          "to": "com.example.harbor.shipping.application.pack.PackViewService",
+          "detail": "calls method",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/labels/LabelsRulesRepository.java",
+            "line": 16
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.labels.LabelsSummaryAdapter",
+          "to": "com.example.harbor.shipping.application.pack.PackEventService",
+          "detail": "calls method",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/labels/LabelsSummaryAdapter.java",
+            "line": 59
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.labels.LabelsSummaryRepository",
+          "to": "com.example.harbor.shipping.application.pack.PackQuery",
+          "detail": "field type",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/labels/LabelsSummaryRepository.java",
+            "line": 176
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "shipping/infrastructure/labels",
@@ -10354,9 +11422,26 @@
             "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/labels/LabelsMapper.java",
             "line": 147
           }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.labels.LabelsSummaryRepository",
+          "to": "com.example.harbor.shipping.model.parcel.Parcel",
+          "detail": "method parameter",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/labels/LabelsSummaryRepository.java",
+            "line": 210
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.labels.LabelsSummaryRepository",
+          "to": "com.example.harbor.shipping.model.parcel.ParcelLine",
+          "detail": "method parameter",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/labels/LabelsSummaryRepository.java",
+            "line": 44
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "shipping/infrastructure/config",
@@ -10445,9 +11530,35 @@
             "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/config/ConfigRepository.java",
             "line": 129
           }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.config.ConfigRepository",
+          "to": "com.example.harbor.shipping.model.parcel.ParcelRules",
+          "detail": "method parameter",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/config/ConfigRepository.java",
+            "line": 183
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.config.ConfigRepository",
+          "to": "com.example.harbor.shipping.model.parcel.ParcelSummary",
+          "detail": "imports",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/config/ConfigRepository.java",
+            "line": 86
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.config.ConfigRepository",
+          "to": "com.example.harbor.shipping.model.parcel.ParcelView",
+          "detail": "field type",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/config/ConfigRepository.java",
+            "line": 163
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "shipping/infrastructure/config",
@@ -10734,9 +11845,26 @@
             "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/labels/LabelsSummaryMapper.java",
             "line": 90
           }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.labels.LabelsSummaryRepository",
+          "to": "com.example.harbor.kernel.model.quantity.Quantity",
+          "detail": "method parameter",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/labels/LabelsSummaryRepository.java",
+            "line": 121
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.labels.LabelsViewRepository",
+          "to": "com.example.harbor.kernel.model.quantity.QuantityView",
+          "detail": "returns",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/labels/LabelsViewRepository.java",
+            "line": 106
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "shipping/application/pack",
@@ -10789,9 +11917,35 @@
             "path": "shipping/src/main/java/com/example/harbor/shipping/application/pack/PackRulesQuery.java",
             "line": 176
           }
+        },
+        {
+          "from": "com.example.harbor.shipping.application.pack.PackRulesQuery",
+          "to": "com.example.harbor.kernel.model.time.TimeSummary",
+          "detail": "imports",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/application/pack/PackRulesQuery.java",
+            "line": 140
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.application.pack.PackService",
+          "to": "com.example.harbor.kernel.model.time.TimeRules",
+          "detail": "imports",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/application/pack/PackService.java",
+            "line": 61
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.application.pack.PackViewQuery",
+          "to": "com.example.harbor.kernel.model.time.TimeLineId",
+          "detail": "calls method",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/application/pack/PackViewQuery.java",
+            "line": 146
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "shipping/infrastructure/config",
@@ -11087,9 +12241,35 @@
             "path": "shipping/src/main/java/com/example/harbor/shipping/application/dispatch/DispatchLineService.java",
             "line": 153
           }
+        },
+        {
+          "from": "com.example.harbor.shipping.application.dispatch.DispatchService",
+          "to": "com.example.harbor.documents.model.layout.Layout",
+          "detail": "method parameter",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/application/dispatch/DispatchService.java",
+            "line": 45
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.application.dispatch.DispatchSummaryService",
+          "to": "com.example.harbor.documents.model.layout.Layout",
+          "detail": "calls method",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/application/dispatch/DispatchSummaryService.java",
+            "line": 72
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.application.dispatch.DispatchSummaryService",
+          "to": "com.example.harbor.documents.model.layout.LayoutSummary",
+          "detail": "field type",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/application/dispatch/DispatchSummaryService.java",
+            "line": 15
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "shipping/infrastructure/carriers",
@@ -11142,9 +12322,44 @@
             "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/CarriersSummaryRepository.java",
             "line": 153
           }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.carriers.CarriersSummaryRepository",
+          "to": "com.example.harbor.documents.model.layout.LayoutEvent",
+          "detail": "returns",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/CarriersSummaryRepository.java",
+            "line": 12
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.carriers.CarriersViewAdapter",
+          "to": "com.example.harbor.documents.model.layout.LayoutEvent",
+          "detail": "returns",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/CarriersViewAdapter.java",
+            "line": 76
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.carriers.CarriersViewRepository",
+          "to": "com.example.harbor.documents.model.layout.LayoutLine",
+          "detail": "field type",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/CarriersViewRepository.java",
+            "line": 226
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.infrastructure.carriers.CarriersViewRepository",
+          "to": "com.example.harbor.documents.model.layout.LayoutSummary",
+          "detail": "method parameter",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/infrastructure/carriers/CarriersViewRepository.java",
+            "line": 181
+          }
         }
-      ],
-      "evidenceOmitted": 4
+      ]
     },
     {
       "from": "shipping/model/shipment",
@@ -11224,9 +12439,26 @@
             "path": "shipping/src/main/java/com/example/harbor/shipping/model/carrier/CarrierView.java",
             "line": 112
           }
+        },
+        {
+          "from": "com.example.harbor.shipping.model.carrier.CarrierView",
+          "to": "com.example.harbor.notifications.model.template.TemplateEvent",
+          "detail": "method parameter",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/model/carrier/CarrierView.java",
+            "line": 79
+          }
+        },
+        {
+          "from": "com.example.harbor.shipping.model.carrier.CarrierView",
+          "to": "com.example.harbor.notifications.model.template.TemplateSummary",
+          "detail": "method parameter",
+          "location": {
+            "path": "shipping/src/main/java/com/example/harbor/shipping/model/carrier/CarrierView.java",
+            "line": 19
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "shipping/infrastructure/sql",
@@ -11549,9 +12781,26 @@
             "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/sql/JooqSummaryRepository3.java",
             "line": 173
           }
+        },
+        {
+          "from": "com.example.harbor.billing.infrastructure.sql.JooqViewRepository4",
+          "to": "com.example.harbor.billing.application.payment.PaymentLineQuery",
+          "detail": "method parameter",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/sql/JooqViewRepository4.java",
+            "line": 228
+          }
+        },
+        {
+          "from": "com.example.harbor.billing.infrastructure.sql.JooqViewRepository4",
+          "to": "com.example.harbor.billing.application.payment.PaymentSummaryService",
+          "detail": "method parameter",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/sql/JooqViewRepository4.java",
+            "line": 82
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "billing/infrastructure/sql",
@@ -11658,9 +12907,17 @@
             "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/sql/JooqRulesRepository5.java",
             "line": 146
           }
+        },
+        {
+          "from": "com.example.harbor.billing.infrastructure.sql.JooqViewRepository4",
+          "to": "com.example.harbor.billing.model.invoice.InvoiceLine",
+          "detail": "calls method",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/sql/JooqViewRepository4.java",
+            "line": 201
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "billing/infrastructure/pdf",
@@ -11767,9 +13024,44 @@
             "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/pdf/PdfLineRepository.java",
             "line": 105
           }
+        },
+        {
+          "from": "com.example.harbor.billing.infrastructure.pdf.PdfLineRepository",
+          "to": "com.example.harbor.billing.application.payment.PaymentRulesQuery",
+          "detail": "method parameter",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/pdf/PdfLineRepository.java",
+            "line": 104
+          }
+        },
+        {
+          "from": "com.example.harbor.billing.infrastructure.pdf.PdfRulesRepository",
+          "to": "com.example.harbor.billing.application.payment.PaymentRulesService",
+          "detail": "returns",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/pdf/PdfRulesRepository.java",
+            "line": 40
+          }
+        },
+        {
+          "from": "com.example.harbor.billing.infrastructure.pdf.PdfViewRepository",
+          "to": "com.example.harbor.billing.application.payment.PaymentEventCommand",
+          "detail": "returns",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/pdf/PdfViewRepository.java",
+            "line": 105
+          }
+        },
+        {
+          "from": "com.example.harbor.billing.infrastructure.pdf.PdfViewRepository",
+          "to": "com.example.harbor.billing.application.payment.PaymentViewQuery",
+          "detail": "field type",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/pdf/PdfViewRepository.java",
+            "line": 134
+          }
         }
-      ],
-      "evidenceOmitted": 4
+      ]
     },
     {
       "from": "billing/infrastructure/pdf",
@@ -11885,9 +13177,17 @@
             "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/export/ExportRulesAdapter.java",
             "line": 113
           }
+        },
+        {
+          "from": "com.example.harbor.billing.infrastructure.export.ExportSummaryRepository",
+          "to": "com.example.harbor.billing.application.payment.PaymentSummaryQuery",
+          "detail": "field type",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/export/ExportSummaryRepository.java",
+            "line": 151
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "billing/infrastructure/export",
@@ -11940,9 +13240,17 @@
             "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/export/ExportSummaryAdapter.java",
             "line": 178
           }
+        },
+        {
+          "from": "com.example.harbor.billing.infrastructure.export.ExportViewRepository",
+          "to": "com.example.harbor.billing.model.invoice.Invoice",
+          "detail": "returns",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/export/ExportViewRepository.java",
+            "line": 230
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "billing/infrastructure/config",
@@ -12220,9 +13528,35 @@
             "path": "billing/src/main/java/com/example/harbor/billing/application/payment/PaymentRulesService.java",
             "line": 112
           }
+        },
+        {
+          "from": "com.example.harbor.billing.application.payment.PaymentService",
+          "to": "com.example.harbor.kernel.model.address.AddressLine",
+          "detail": "imports",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/application/payment/PaymentService.java",
+            "line": 97
+          }
+        },
+        {
+          "from": "com.example.harbor.billing.application.payment.PaymentViewQuery",
+          "to": "com.example.harbor.kernel.model.address.AddressLine",
+          "detail": "method parameter",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/application/payment/PaymentViewQuery.java",
+            "line": 238
+          }
+        },
+        {
+          "from": "com.example.harbor.billing.application.payment.PaymentViewQuery",
+          "to": "com.example.harbor.kernel.model.address.AddressRules",
+          "detail": "method parameter",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/application/payment/PaymentViewQuery.java",
+            "line": 59
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "billing/infrastructure/config",
@@ -12338,9 +13672,26 @@
             "path": "billing/src/main/java/com/example/harbor/billing/model/payment/PaymentLine.java",
             "line": 96
           }
+        },
+        {
+          "from": "com.example.harbor.billing.model.payment.PaymentSummary",
+          "to": "com.example.harbor.orders.model.order.OrderLine",
+          "detail": "method parameter",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/model/payment/PaymentSummary.java",
+            "line": 238
+          }
+        },
+        {
+          "from": "com.example.harbor.billing.model.payment.PaymentView",
+          "to": "com.example.harbor.orders.model.order.Order",
+          "detail": "method parameter",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/model/payment/PaymentView.java",
+            "line": 13
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "billing/application/dunning",
@@ -12393,9 +13744,35 @@
             "path": "billing/src/main/java/com/example/harbor/billing/application/dunning/DunningSummaryQuery.java",
             "line": 221
           }
+        },
+        {
+          "from": "com.example.harbor.billing.application.dunning.DunningSummaryService",
+          "to": "com.example.harbor.orders.model.order.Order",
+          "detail": "calls method",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/application/dunning/DunningSummaryService.java",
+            "line": 202
+          }
+        },
+        {
+          "from": "com.example.harbor.billing.application.dunning.DunningSummaryService",
+          "to": "com.example.harbor.orders.model.order.OrderLine",
+          "detail": "calls method",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/application/dunning/DunningSummaryService.java",
+            "line": 103
+          }
+        },
+        {
+          "from": "com.example.harbor.billing.application.dunning.DunningViewService",
+          "to": "com.example.harbor.orders.model.order.OrderLine",
+          "detail": "calls method",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/application/dunning/DunningViewService.java",
+            "line": 23
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "billing/infrastructure/sql",
@@ -12538,9 +13915,17 @@
             "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/export/ExportMapper.java",
             "line": 188
           }
+        },
+        {
+          "from": "com.example.harbor.billing.infrastructure.export.ExportRepository",
+          "to": "com.example.harbor.documents.model.document.DocumentRules",
+          "detail": "imports",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/export/ExportRepository.java",
+            "line": 28
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "billing/model/payment",
@@ -12737,9 +14122,44 @@
             "path": "billing/src/main/java/com/example/harbor/billing/application/invoice/InvoiceLineService.java",
             "line": 221
           }
+        },
+        {
+          "from": "com.example.harbor.billing.application.invoice.InvoiceLineService",
+          "to": "com.example.harbor.scheduler.model.job.JobStatus",
+          "detail": "field type",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/application/invoice/InvoiceLineService.java",
+            "line": 95
+          }
+        },
+        {
+          "from": "com.example.harbor.billing.application.invoice.InvoiceLineService",
+          "to": "com.example.harbor.scheduler.model.job.JobViewId",
+          "detail": "method parameter",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/application/invoice/InvoiceLineService.java",
+            "line": 22
+          }
+        },
+        {
+          "from": "com.example.harbor.billing.application.invoice.InvoiceService",
+          "to": "com.example.harbor.scheduler.model.job.JobEvent",
+          "detail": "returns",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/application/invoice/InvoiceService.java",
+            "line": 139
+          }
+        },
+        {
+          "from": "com.example.harbor.billing.application.invoice.InvoiceService",
+          "to": "com.example.harbor.scheduler.model.job.JobSummary",
+          "detail": "returns",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/application/invoice/InvoiceService.java",
+            "line": 59
+          }
         }
-      ],
-      "evidenceOmitted": 4
+      ]
     },
     {
       "from": "billing/infrastructure/sql",
@@ -12819,9 +14239,26 @@
             "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/sql/JooqRulesRepository5.java",
             "line": 160
           }
+        },
+        {
+          "from": "com.example.harbor.billing.infrastructure.sql.JooqRulesRepository5",
+          "to": "com.example.harbor.settings.application.settings.SettingsSummaryCommand",
+          "detail": "imports",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/sql/JooqRulesRepository5.java",
+            "line": 40
+          }
+        },
+        {
+          "from": "com.example.harbor.billing.infrastructure.sql.JooqSummaryRepository3",
+          "to": "com.example.harbor.settings.application.settings.SettingsCommand",
+          "detail": "imports",
+          "location": {
+            "path": "billing/src/main/java/com/example/harbor/billing/infrastructure/sql/JooqSummaryRepository3.java",
+            "line": 92
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "billing/infrastructure/sql",
@@ -13135,9 +14572,17 @@
             "path": "returns/src/main/java/com/example/harbor/returns/application/refund/RefundSummaryService.java",
             "line": 68
           }
+        },
+        {
+          "from": "com.example.harbor.returns.application.refund.RefundSummaryService",
+          "to": "com.example.harbor.returns.model.request.RequestView",
+          "detail": "returns",
+          "location": {
+            "path": "returns/src/main/java/com/example/harbor/returns/application/refund/RefundSummaryService.java",
+            "line": 199
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "returns/application/refund",
@@ -13289,9 +14734,35 @@
             "path": "returns/src/main/java/com/example/harbor/returns/infrastructure/sql/JooqRulesRepository17.java",
             "line": 190
           }
+        },
+        {
+          "from": "com.example.harbor.returns.infrastructure.sql.JooqRulesRepository17",
+          "to": "com.example.harbor.returns.model.inspection.InspectionRulesId",
+          "detail": "field type",
+          "location": {
+            "path": "returns/src/main/java/com/example/harbor/returns/infrastructure/sql/JooqRulesRepository17.java",
+            "line": 90
+          }
+        },
+        {
+          "from": "com.example.harbor.returns.infrastructure.sql.JooqRulesRepository5",
+          "to": "com.example.harbor.returns.model.inspection.InspectionView",
+          "detail": "method parameter",
+          "location": {
+            "path": "returns/src/main/java/com/example/harbor/returns/infrastructure/sql/JooqRulesRepository5.java",
+            "line": 164
+          }
+        },
+        {
+          "from": "com.example.harbor.returns.infrastructure.sql.JooqSummaryRepository9",
+          "to": "com.example.harbor.returns.model.inspection.InspectionLineId",
+          "detail": "field type",
+          "location": {
+            "path": "returns/src/main/java/com/example/harbor/returns/infrastructure/sql/JooqSummaryRepository9.java",
+            "line": 127
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "returns/infrastructure/config",
@@ -13380,9 +14851,26 @@
             "path": "returns/src/main/java/com/example/harbor/returns/infrastructure/config/ConfigLineRepository.java",
             "line": 30
           }
+        },
+        {
+          "from": "com.example.harbor.returns.infrastructure.config.ConfigLineRepository",
+          "to": "com.example.harbor.returns.model.inspection.InspectionView",
+          "detail": "returns",
+          "location": {
+            "path": "returns/src/main/java/com/example/harbor/returns/infrastructure/config/ConfigLineRepository.java",
+            "line": 72
+          }
+        },
+        {
+          "from": "com.example.harbor.returns.infrastructure.config.ConfigRepository",
+          "to": "com.example.harbor.returns.model.inspection.InspectionEventId",
+          "detail": "field type",
+          "location": {
+            "path": "returns/src/main/java/com/example/harbor/returns/infrastructure/config/ConfigRepository.java",
+            "line": 199
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "returns/infrastructure/config",
@@ -13777,9 +15265,26 @@
             "path": "returns/src/main/java/com/example/harbor/returns/model/inspection/InspectionSummary.java",
             "line": 144
           }
+        },
+        {
+          "from": "com.example.harbor.returns.model.inspection.InspectionSummary",
+          "to": "com.example.harbor.billing.model.payment.PaymentSummary",
+          "detail": "imports",
+          "location": {
+            "path": "returns/src/main/java/com/example/harbor/returns/model/inspection/InspectionSummary.java",
+            "line": 62
+          }
+        },
+        {
+          "from": "com.example.harbor.returns.model.inspection.InspectionViewId",
+          "to": "com.example.harbor.billing.model.payment.PaymentEvent",
+          "detail": "imports",
+          "location": {
+            "path": "returns/src/main/java/com/example/harbor/returns/model/inspection/InspectionViewId.java",
+            "line": 45
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "returns/infrastructure/sql",
@@ -13931,9 +15436,26 @@
             "path": "returns/src/main/java/com/example/harbor/returns/model/request/RequestRules.java",
             "line": 151
           }
+        },
+        {
+          "from": "com.example.harbor.returns.model.request.RequestView",
+          "to": "com.example.harbor.notifications.model.message.MessageLineId",
+          "detail": "field type",
+          "location": {
+            "path": "returns/src/main/java/com/example/harbor/returns/model/request/RequestView.java",
+            "line": 17
+          }
+        },
+        {
+          "from": "com.example.harbor.returns.model.request.RequestViewId",
+          "to": "com.example.harbor.notifications.model.message.MessageRules",
+          "detail": "method parameter",
+          "location": {
+            "path": "returns/src/main/java/com/example/harbor/returns/model/request/RequestViewId.java",
+            "line": 130
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "returns/infrastructure/sql",
@@ -14085,9 +15607,26 @@
             "path": "fleet/src/main/java/com/example/harbor/fleet/application/plan/PlanService.java",
             "line": 78
           }
+        },
+        {
+          "from": "com.example.harbor.fleet.application.plan.PlanService",
+          "to": "com.example.harbor.fleet.model.route.RouteView",
+          "detail": "imports",
+          "location": {
+            "path": "fleet/src/main/java/com/example/harbor/fleet/application/plan/PlanService.java",
+            "line": 115
+          }
+        },
+        {
+          "from": "com.example.harbor.fleet.application.plan.PlanSummaryService",
+          "to": "com.example.harbor.fleet.model.route.RouteSummary",
+          "detail": "imports",
+          "location": {
+            "path": "fleet/src/main/java/com/example/harbor/fleet/application/plan/PlanSummaryService.java",
+            "line": 226
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "fleet/application/plan",
@@ -14257,9 +15796,17 @@
             "path": "fleet/src/main/java/com/example/harbor/fleet/infrastructure/sql/JooqViewRepository4.java",
             "line": 223
           }
+        },
+        {
+          "from": "com.example.harbor.fleet.infrastructure.sql.JooqViewRepository4",
+          "to": "com.example.harbor.fleet.application.plan.PlanSummaryService",
+          "detail": "calls method",
+          "location": {
+            "path": "fleet/src/main/java/com/example/harbor/fleet/infrastructure/sql/JooqViewRepository4.java",
+            "line": 141
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "fleet/infrastructure/sql",
@@ -14420,9 +15967,44 @@
             "path": "fleet/src/main/java/com/example/harbor/fleet/infrastructure/maps/MapsRulesRepository.java",
             "line": 14
           }
+        },
+        {
+          "from": "com.example.harbor.fleet.infrastructure.maps.MapsSummaryRepository",
+          "to": "com.example.harbor.fleet.model.route.Route",
+          "detail": "imports",
+          "location": {
+            "path": "fleet/src/main/java/com/example/harbor/fleet/infrastructure/maps/MapsSummaryRepository.java",
+            "line": 63
+          }
+        },
+        {
+          "from": "com.example.harbor.fleet.infrastructure.maps.MapsSummaryRepository",
+          "to": "com.example.harbor.fleet.model.route.RouteView",
+          "detail": "imports",
+          "location": {
+            "path": "fleet/src/main/java/com/example/harbor/fleet/infrastructure/maps/MapsSummaryRepository.java",
+            "line": 171
+          }
+        },
+        {
+          "from": "com.example.harbor.fleet.infrastructure.maps.MapsViewRepository",
+          "to": "com.example.harbor.fleet.model.route.Route",
+          "detail": "calls method",
+          "location": {
+            "path": "fleet/src/main/java/com/example/harbor/fleet/infrastructure/maps/MapsViewRepository.java",
+            "line": 81
+          }
+        },
+        {
+          "from": "com.example.harbor.fleet.infrastructure.maps.MapsViewRepository",
+          "to": "com.example.harbor.fleet.model.route.RouteView",
+          "detail": "calls method",
+          "location": {
+            "path": "fleet/src/main/java/com/example/harbor/fleet/infrastructure/maps/MapsViewRepository.java",
+            "line": 93
+          }
         }
-      ],
-      "evidenceOmitted": 4
+      ]
     },
     {
       "from": "fleet/infrastructure/config",
@@ -14673,9 +16255,35 @@
             "path": "fleet/src/main/java/com/example/harbor/fleet/model/vehicle/VehicleRules.java",
             "line": 37
           }
+        },
+        {
+          "from": "com.example.harbor.fleet.model.vehicle.VehicleSummary",
+          "to": "com.example.harbor.shipping.model.shipment.ShipmentLine",
+          "detail": "calls method",
+          "location": {
+            "path": "fleet/src/main/java/com/example/harbor/fleet/model/vehicle/VehicleSummary.java",
+            "line": 185
+          }
+        },
+        {
+          "from": "com.example.harbor.fleet.model.vehicle.VehicleView",
+          "to": "com.example.harbor.shipping.model.shipment.Shipment",
+          "detail": "field type",
+          "location": {
+            "path": "fleet/src/main/java/com/example/harbor/fleet/model/vehicle/VehicleView.java",
+            "line": 31
+          }
+        },
+        {
+          "from": "com.example.harbor.fleet.model.vehicle.VehicleView",
+          "to": "com.example.harbor.shipping.model.shipment.ShipmentEvent",
+          "detail": "imports",
+          "location": {
+            "path": "fleet/src/main/java/com/example/harbor/fleet/model/vehicle/VehicleView.java",
+            "line": 57
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "fleet/infrastructure/maps",
@@ -14746,9 +16354,35 @@
             "path": "fleet/src/main/java/com/example/harbor/fleet/application/plan/PlanLineService.java",
             "line": 78
           }
+        },
+        {
+          "from": "com.example.harbor.fleet.application.plan.PlanService",
+          "to": "com.example.harbor.shipping.model.parcel.ParcelView",
+          "detail": "method parameter",
+          "location": {
+            "path": "fleet/src/main/java/com/example/harbor/fleet/application/plan/PlanService.java",
+            "line": 105
+          }
+        },
+        {
+          "from": "com.example.harbor.fleet.application.plan.PlanSummaryService",
+          "to": "com.example.harbor.shipping.model.parcel.Parcel",
+          "detail": "imports",
+          "location": {
+            "path": "fleet/src/main/java/com/example/harbor/fleet/application/plan/PlanSummaryService.java",
+            "line": 157
+          }
+        },
+        {
+          "from": "com.example.harbor.fleet.application.plan.PlanSummaryService",
+          "to": "com.example.harbor.shipping.model.parcel.ParcelEvent",
+          "detail": "field type",
+          "location": {
+            "path": "fleet/src/main/java/com/example/harbor/fleet/application/plan/PlanSummaryService.java",
+            "line": 69
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "fleet/infrastructure/sql",
@@ -14927,9 +16561,26 @@
             "path": "fleet/src/main/java/com/example/harbor/fleet/infrastructure/sql/JooqSummaryRepository9.java",
             "line": 121
           }
+        },
+        {
+          "from": "com.example.harbor.fleet.infrastructure.sql.JooqSummaryRepository9",
+          "to": "com.example.harbor.persistence.infrastructure.converters.ConvertersViewAdapter",
+          "detail": "imports",
+          "location": {
+            "path": "fleet/src/main/java/com/example/harbor/fleet/infrastructure/sql/JooqSummaryRepository9.java",
+            "line": 134
+          }
+        },
+        {
+          "from": "com.example.harbor.fleet.infrastructure.sql.JooqViewRepository4",
+          "to": "com.example.harbor.persistence.infrastructure.converters.ConvertersLineRepository",
+          "detail": "method parameter",
+          "location": {
+            "path": "fleet/src/main/java/com/example/harbor/fleet/infrastructure/sql/JooqViewRepository4.java",
+            "line": 148
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "api-gateway",
@@ -15036,9 +16687,26 @@
             "path": "api-gateway/src/main/java/com/example/harbor/apigateway/infrastructure/rest/RestSummaryRepository.java",
             "line": 119
           }
+        },
+        {
+          "from": "com.example.harbor.apigateway.infrastructure.rest.RestViewRepository",
+          "to": "com.example.harbor.apigateway.application.auth.AuthCommand",
+          "detail": "field type",
+          "location": {
+            "path": "api-gateway/src/main/java/com/example/harbor/apigateway/infrastructure/rest/RestViewRepository.java",
+            "line": 108
+          }
+        },
+        {
+          "from": "com.example.harbor.apigateway.infrastructure.rest.RestViewRepository",
+          "to": "com.example.harbor.apigateway.application.auth.AuthViewService",
+          "detail": "field type",
+          "location": {
+            "path": "api-gateway/src/main/java/com/example/harbor/apigateway/infrastructure/rest/RestViewRepository.java",
+            "line": 65
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "api-gateway/infrastructure/config",
@@ -15217,9 +16885,17 @@
             "path": "api-gateway/src/main/java/com/example/harbor/apigateway/infrastructure/rest/RestSummaryRepository.java",
             "line": 104
           }
+        },
+        {
+          "from": "com.example.harbor.apigateway.infrastructure.rest.RestViewRepository",
+          "to": "com.example.harbor.kernel.model.ids.IdsView",
+          "detail": "returns",
+          "location": {
+            "path": "api-gateway/src/main/java/com/example/harbor/apigateway/infrastructure/rest/RestViewRepository.java",
+            "line": 216
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "api-gateway/application/auth",
@@ -15398,9 +17074,44 @@
             "path": "api-gateway/src/main/java/com/example/harbor/apigateway/infrastructure/rest/RestRulesRepository.java",
             "line": 12
           }
+        },
+        {
+          "from": "com.example.harbor.apigateway.infrastructure.rest.RestRulesRepository",
+          "to": "com.example.harbor.orders.model.status.StatusLineStatus",
+          "detail": "method parameter",
+          "location": {
+            "path": "api-gateway/src/main/java/com/example/harbor/apigateway/infrastructure/rest/RestRulesRepository.java",
+            "line": 64
+          }
+        },
+        {
+          "from": "com.example.harbor.apigateway.infrastructure.rest.RestViewRepository",
+          "to": "com.example.harbor.orders.model.status.StatusLineId",
+          "detail": "imports",
+          "location": {
+            "path": "api-gateway/src/main/java/com/example/harbor/apigateway/infrastructure/rest/RestViewRepository.java",
+            "line": 73
+          }
+        },
+        {
+          "from": "com.example.harbor.apigateway.infrastructure.rest.RestViewRepository",
+          "to": "com.example.harbor.orders.model.status.StatusSummaryId",
+          "detail": "calls method",
+          "location": {
+            "path": "api-gateway/src/main/java/com/example/harbor/apigateway/infrastructure/rest/RestViewRepository.java",
+            "line": 28
+          }
+        },
+        {
+          "from": "com.example.harbor.apigateway.infrastructure.rest.RestViewRepository",
+          "to": "com.example.harbor.orders.model.status.StatusView",
+          "detail": "returns",
+          "location": {
+            "path": "api-gateway/src/main/java/com/example/harbor/apigateway/infrastructure/rest/RestViewRepository.java",
+            "line": 237
+          }
         }
-      ],
-      "evidenceOmitted": 4
+      ]
     },
     {
       "from": "api-gateway/infrastructure/rest",
@@ -15453,9 +17164,17 @@
             "path": "api-gateway/src/main/java/com/example/harbor/apigateway/infrastructure/rest/RestViewRepository.java",
             "line": 131
           }
+        },
+        {
+          "from": "com.example.harbor.apigateway.infrastructure.rest.RestViewRepository",
+          "to": "com.example.harbor.shipping.model.shipment.ShipmentView",
+          "detail": "imports",
+          "location": {
+            "path": "api-gateway/src/main/java/com/example/harbor/apigateway/infrastructure/rest/RestViewRepository.java",
+            "line": 228
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "api-gateway/application/auth",
@@ -15508,9 +17227,17 @@
             "path": "api-gateway/src/main/java/com/example/harbor/apigateway/application/auth/AuthViewQuery.java",
             "line": 44
           }
+        },
+        {
+          "from": "com.example.harbor.apigateway.application.auth.AuthViewService",
+          "to": "com.example.harbor.shipping.model.shipment.ShipmentLineId",
+          "detail": "field type",
+          "location": {
+            "path": "api-gateway/src/main/java/com/example/harbor/apigateway/application/auth/AuthViewService.java",
+            "line": 208
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "api-gateway/infrastructure/rest",
@@ -15833,9 +17560,17 @@
             "path": "web-console/src/main/java/com/example/harbor/webconsole/forms/FormsView.java",
             "line": 18
           }
+        },
+        {
+          "from": "com.example.harbor.webconsole.forms.FormsView",
+          "to": "com.example.harbor.catalog.model.product.ProductSummary",
+          "detail": "calls method",
+          "location": {
+            "path": "web-console/src/main/java/com/example/harbor/webconsole/forms/FormsView.java",
+            "line": 178
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "web-console/session",
@@ -15933,9 +17668,44 @@
             "path": "web-console/src/main/java/com/example/harbor/webconsole/forms/FormsLine.java",
             "line": 176
           }
+        },
+        {
+          "from": "com.example.harbor.webconsole.forms.FormsRules",
+          "to": "com.example.harbor.inventory.model.movement.MovementLine",
+          "detail": "field type",
+          "location": {
+            "path": "web-console/src/main/java/com/example/harbor/webconsole/forms/FormsRules.java",
+            "line": 223
+          }
+        },
+        {
+          "from": "com.example.harbor.webconsole.forms.FormsSummary",
+          "to": "com.example.harbor.inventory.model.movement.MovementViewId",
+          "detail": "calls method",
+          "location": {
+            "path": "web-console/src/main/java/com/example/harbor/webconsole/forms/FormsSummary.java",
+            "line": 209
+          }
+        },
+        {
+          "from": "com.example.harbor.webconsole.forms.FormsView",
+          "to": "com.example.harbor.inventory.model.movement.MovementEvent",
+          "detail": "returns",
+          "location": {
+            "path": "web-console/src/main/java/com/example/harbor/webconsole/forms/FormsView.java",
+            "line": 116
+          }
+        },
+        {
+          "from": "com.example.harbor.webconsole.forms.FormsView",
+          "to": "com.example.harbor.inventory.model.movement.MovementView",
+          "detail": "calls method",
+          "location": {
+            "path": "web-console/src/main/java/com/example/harbor/webconsole/forms/FormsView.java",
+            "line": 138
+          }
         }
-      ],
-      "evidenceOmitted": 4
+      ]
     },
     {
       "from": "web-console/session",
@@ -16105,9 +17875,17 @@
             "path": "web-console/src/main/java/com/example/harbor/webconsole/forms/FormsSummary.java",
             "line": 202
           }
+        },
+        {
+          "from": "com.example.harbor.webconsole.forms.FormsTask",
+          "to": "com.example.harbor.fleet.model.vehicle.VehicleView",
+          "detail": "calls method",
+          "location": {
+            "path": "web-console/src/main/java/com/example/harbor/webconsole/forms/FormsTask.java",
+            "line": 95
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "web-console/views",
@@ -16214,9 +17992,44 @@
             "path": "web-console/src/main/java/com/example/harbor/webconsole/views/ViewsLineTask.java",
             "line": 166
           }
+        },
+        {
+          "from": "com.example.harbor.webconsole.views.ViewsSummary",
+          "to": "com.example.harbor.fleet.model.route.RouteSummary",
+          "detail": "returns",
+          "location": {
+            "path": "web-console/src/main/java/com/example/harbor/webconsole/views/ViewsSummary.java",
+            "line": 166
+          }
+        },
+        {
+          "from": "com.example.harbor.webconsole.views.ViewsSummaryTask",
+          "to": "com.example.harbor.fleet.model.route.Route",
+          "detail": "method parameter",
+          "location": {
+            "path": "web-console/src/main/java/com/example/harbor/webconsole/views/ViewsSummaryTask.java",
+            "line": 12
+          }
+        },
+        {
+          "from": "com.example.harbor.webconsole.views.ViewsTask",
+          "to": "com.example.harbor.fleet.model.route.RouteEvent",
+          "detail": "method parameter",
+          "location": {
+            "path": "web-console/src/main/java/com/example/harbor/webconsole/views/ViewsTask.java",
+            "line": 38
+          }
+        },
+        {
+          "from": "com.example.harbor.webconsole.views.ViewsView",
+          "to": "com.example.harbor.fleet.model.route.RouteLine",
+          "detail": "calls method",
+          "location": {
+            "path": "web-console/src/main/java/com/example/harbor/webconsole/views/ViewsView.java",
+            "line": 218
+          }
         }
-      ],
-      "evidenceOmitted": 4
+      ]
     },
     {
       "from": "web-console/forms",
@@ -16692,9 +18505,17 @@
             "path": "legacy-backoffice/src/main/java/com/example/harbor/legacybackoffice/batch/BatchView.java",
             "line": 104
           }
+        },
+        {
+          "from": "com.example.harbor.legacybackoffice.batch.BatchView",
+          "to": "com.example.harbor.billing.model.payment.PaymentSummary",
+          "detail": "returns",
+          "location": {
+            "path": "legacy-backoffice/src/main/java/com/example/harbor/legacybackoffice/batch/BatchView.java",
+            "line": 95
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "legacy-backoffice/reports",
@@ -16747,9 +18568,35 @@
             "path": "legacy-backoffice/src/main/java/com/example/harbor/legacybackoffice/reports/ReportsSummary.java",
             "line": 222
           }
+        },
+        {
+          "from": "com.example.harbor.legacybackoffice.reports.ReportsSummary",
+          "to": "com.example.harbor.persistence.infrastructure.converters.ConvertersLineAdapter",
+          "detail": "returns",
+          "location": {
+            "path": "legacy-backoffice/src/main/java/com/example/harbor/legacybackoffice/reports/ReportsSummary.java",
+            "line": 34
+          }
+        },
+        {
+          "from": "com.example.harbor.legacybackoffice.reports.ReportsSummary",
+          "to": "com.example.harbor.persistence.infrastructure.converters.ConvertersSummaryRepository",
+          "detail": "imports",
+          "location": {
+            "path": "legacy-backoffice/src/main/java/com/example/harbor/legacybackoffice/reports/ReportsSummary.java",
+            "line": 112
+          }
+        },
+        {
+          "from": "com.example.harbor.legacybackoffice.reports.ReportsView",
+          "to": "com.example.harbor.persistence.infrastructure.converters.ConvertersViewAdapter",
+          "detail": "imports",
+          "location": {
+            "path": "legacy-backoffice/src/main/java/com/example/harbor/legacybackoffice/reports/ReportsView.java",
+            "line": 142
+          }
         }
-      ],
-      "evidenceOmitted": 3
+      ]
     },
     {
       "from": "app",
@@ -17126,9 +18973,26 @@
             "path": "app/src/main/java/com/example/harbor/app/infrastructure/startup/StartupLineRepository.java",
             "line": 222
           }
+        },
+        {
+          "from": "com.example.harbor.app.infrastructure.startup.StartupLineRepository",
+          "to": "com.example.harbor.notifications.model.message.MessageSummary",
+          "detail": "imports",
+          "location": {
+            "path": "app/src/main/java/com/example/harbor/app/infrastructure/startup/StartupLineRepository.java",
+            "line": 205
+          }
+        },
+        {
+          "from": "com.example.harbor.app.infrastructure.startup.StartupRepository",
+          "to": "com.example.harbor.notifications.model.message.MessageRules",
+          "detail": "field type",
+          "location": {
+            "path": "app/src/main/java/com/example/harbor/app/infrastructure/startup/StartupRepository.java",
+            "line": 45
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "app/infrastructure/config",
@@ -17181,9 +19045,17 @@
             "path": "app/src/main/java/com/example/harbor/app/infrastructure/config/ConfigRepository.java",
             "line": 47
           }
+        },
+        {
+          "from": "com.example.harbor.app.infrastructure.config.ConfigRepository",
+          "to": "com.example.harbor.scheduler.model.job.JobSummary",
+          "detail": "returns",
+          "location": {
+            "path": "app/src/main/java/com/example/harbor/app/infrastructure/config/ConfigRepository.java",
+            "line": 185
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "app/infrastructure/startup",
@@ -17524,9 +19396,17 @@
             "path": "app/src/main/java/com/example/harbor/app/infrastructure/config/ConfigRepository.java",
             "line": 189
           }
+        },
+        {
+          "from": "com.example.harbor.app.infrastructure.config.ConfigRepository",
+          "to": "com.example.harbor.shipping.model.carrier.CarrierView",
+          "detail": "returns",
+          "location": {
+            "path": "app/src/main/java/com/example/harbor/app/infrastructure/config/ConfigRepository.java",
+            "line": 212
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "app/infrastructure/startup",
@@ -17624,9 +19504,26 @@
             "path": "app/src/main/java/com/example/harbor/app/infrastructure/startup/StartupRepository.java",
             "line": 40
           }
+        },
+        {
+          "from": "com.example.harbor.app.infrastructure.startup.StartupRepository",
+          "to": "com.example.harbor.billing.model.payment.PaymentSummary",
+          "detail": "returns",
+          "location": {
+            "path": "app/src/main/java/com/example/harbor/app/infrastructure/startup/StartupRepository.java",
+            "line": 20
+          }
+        },
+        {
+          "from": "com.example.harbor.app.infrastructure.startup.StartupRepository",
+          "to": "com.example.harbor.billing.model.payment.PaymentView",
+          "detail": "returns",
+          "location": {
+            "path": "app/src/main/java/com/example/harbor/app/infrastructure/startup/StartupRepository.java",
+            "line": 131
+          }
         }
-      ],
-      "evidenceOmitted": 2
+      ]
     },
     {
       "from": "app/infrastructure/config",
@@ -17751,9 +19648,17 @@
             "path": "app/src/main/java/com/example/harbor/app/infrastructure/config/ConfigRepository.java",
             "line": 106
           }
+        },
+        {
+          "from": "com.example.harbor.app.infrastructure.config.ConfigRepository",
+          "to": "com.example.harbor.fleet.model.vehicle.VehicleView",
+          "detail": "returns",
+          "location": {
+            "path": "app/src/main/java/com/example/harbor/app/infrastructure/config/ConfigRepository.java",
+            "line": 42
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "app/infrastructure/startup",
@@ -17806,9 +19711,44 @@
             "path": "app/src/main/java/com/example/harbor/app/infrastructure/startup/StartupRepository.java",
             "line": 164
           }
+        },
+        {
+          "from": "com.example.harbor.app.infrastructure.startup.StartupRepository",
+          "to": "com.example.harbor.apigateway.application.auth.AuthLineQuery",
+          "detail": "returns",
+          "location": {
+            "path": "app/src/main/java/com/example/harbor/app/infrastructure/startup/StartupRepository.java",
+            "line": 151
+          }
+        },
+        {
+          "from": "com.example.harbor.app.infrastructure.startup.StartupRepository",
+          "to": "com.example.harbor.apigateway.application.auth.AuthRulesService",
+          "detail": "calls method",
+          "location": {
+            "path": "app/src/main/java/com/example/harbor/app/infrastructure/startup/StartupRepository.java",
+            "line": 33
+          }
+        },
+        {
+          "from": "com.example.harbor.app.infrastructure.startup.StartupRepository",
+          "to": "com.example.harbor.apigateway.application.auth.AuthService",
+          "detail": "field type",
+          "location": {
+            "path": "app/src/main/java/com/example/harbor/app/infrastructure/startup/StartupRepository.java",
+            "line": 39
+          }
+        },
+        {
+          "from": "com.example.harbor.app.infrastructure.startup.StartupRepository",
+          "to": "com.example.harbor.apigateway.application.auth.AuthSummaryQuery",
+          "detail": "field type",
+          "location": {
+            "path": "app/src/main/java/com/example/harbor/app/infrastructure/startup/StartupRepository.java",
+            "line": 168
+          }
         }
-      ],
-      "evidenceOmitted": 4
+      ]
     },
     {
       "from": "app/infrastructure/startup",
@@ -18023,9 +19963,17 @@
             "path": "app/src/main/java/com/example/harbor/app/infrastructure/config/ConfigRepository.java",
             "line": 181
           }
+        },
+        {
+          "from": "com.example.harbor.app.infrastructure.config.ConfigRepository",
+          "to": "com.example.harbor.legacybackoffice.dao.DaoView",
+          "detail": "calls method",
+          "location": {
+            "path": "app/src/main/java/com/example/harbor/app/infrastructure/config/ConfigRepository.java",
+            "line": 104
+          }
         }
-      ],
-      "evidenceOmitted": 1
+      ]
     },
     {
       "from": "returns/application/refund",

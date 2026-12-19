@@ -25,6 +25,7 @@ public abstract class ArchmapExtension {
     getNodeKinds().convention("byDepth");
     getSourceSets().convention(java.util.List.of("main"));
     getDepth().convention(2);
+    getEvidenceLimit().convention(50);
   }
 
   /**
@@ -35,6 +36,12 @@ public abstract class ArchmapExtension {
 
   /** How many package levels below a module's root become nodes. */
   public abstract Property<Integer> getDepth();
+
+  /**
+   * How many class pairs an observed dependency lists at most, with file and line; 0 for all.
+   * Default 50. The others are only counted.
+   */
+  public abstract Property<Integer> getEvidenceLimit();
 
   /**
    * The source sets of the production code, in every module that has them: their classes are

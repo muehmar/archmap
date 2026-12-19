@@ -151,6 +151,24 @@ class ArchmapGeneratorTest {
   }
 
   @Test
+  void theEvidenceIsLimited() {
+    // PlaceOrder uses OrderId and ProductId: two class pairs
+    String from = "orders/application/place";
+    assertThat(edge(from, "kernel/model/ids", Origin.OBSERVED).orElseThrow().evidence()).hasSize(2);
+
+    Model one = generator().evidenceLimit(1).build().generate();
+    Edge limited = edge(one, from, "kernel/model/ids", Origin.OBSERVED).orElseThrow();
+    assertThat(limited.weight()).isEqualTo(2);
+    assertThat(limited.evidence()).hasSize(1);
+    assertThat(limited.evidenceOmitted()).isEqualTo(1);
+
+    Model all = generator().evidenceLimit(0).build().generate();
+    Edge unlimited = edge(all, from, "kernel/model/ids", Origin.OBSERVED).orElseThrow();
+    assertThat(unlimited.evidence()).hasSize(2);
+    assertThat(unlimited.evidenceOmitted()).isNull();
+  }
+
+  @Test
   void excludedPackagesHaveNoNodesAndNoEdges() {
     Model filtered = generator().excludedPackage("..internal..").build().generate();
 

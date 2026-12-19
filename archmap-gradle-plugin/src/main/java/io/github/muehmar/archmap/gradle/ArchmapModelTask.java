@@ -54,6 +54,9 @@ public abstract class ArchmapModelTask extends DefaultTask {
   public abstract Property<Integer> getDepth();
 
   @Input
+  public abstract Property<Integer> getEvidenceLimit();
+
+  @Input
   public abstract ListProperty<String> getBasePackages();
 
   @Input
@@ -99,6 +102,7 @@ public abstract class ArchmapModelTask extends DefaultTask {
             .repository(Path.of(getRootDirectory().get()))
             .nodeKinds(nodeKinds(getNodeKinds().get()))
             .depth(getDepth().get())
+            .evidenceLimit(getEvidenceLimit().get())
             .basePackages(getBasePackages().get())
             .excludedPackages(getExcludePackages().get());
     for (GroupInput g : getGroups().get()) {

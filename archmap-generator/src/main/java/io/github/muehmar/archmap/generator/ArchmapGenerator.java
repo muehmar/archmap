@@ -103,8 +103,8 @@ public final class ArchmapGenerator {
   /** Classes in these packages are not mapped, like {@code basePackages}. */
   @Singular private final List<String> excludedPackages;
 
-  /** How many causes an edge lists at most. */
-  @Builder.Default private final int evidenceLimit = 5;
+  /** How many causes (class pairs) an edge lists at most; 0 for all. */
+  @Builder.Default private final int evidenceLimit = 50;
 
   public Model generate() {
     return new Run().model();
@@ -477,11 +477,14 @@ public final class ArchmapGenerator {
                       .kind(DEPENDS)
                       .origin(Origin.OBSERVED)
                       .weight(o.pairs.size())
-                      .evidence(o.pairs.values().stream().limit(evidenceLimit).toList())
-                      .evidenceOmitted(
-                          o.pairs.size() > evidenceLimit ? o.pairs.size() - evidenceLimit : null)
+                      .evidence(o.pairs.values().stream().limit(limit(o)).toList())
+                      .evidenceOmitted(o.pairs.size() > limit(o) ? o.pairs.size() - limit(o) : null)
                       .build()));
       return edges;
+    }
+
+    private int limit(Observed o) {
+      return evidenceLimit > 0 ? evidenceLimit : o.pairs.size();
     }
 
     private String library(String className) {

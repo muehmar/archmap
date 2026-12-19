@@ -51,6 +51,7 @@ public class ArchmapPlugin implements Plugin<Project> {
                   t.getSystemSummary().set(ext.getSystem().getSummary());
                   t.getNodeKinds().set(ext.getNodeKinds());
                   t.getDepth().set(ext.getDepth());
+                  t.getEvidenceLimit().set(ext.getEvidenceLimit());
                   t.getBasePackages().set(ext.getBasePackages());
                   t.getExcludePackages().set(ext.getExcludePackages());
                   t.getModelFile().set(out.map(d -> d.file("model.json")));

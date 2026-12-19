@@ -291,6 +291,26 @@ class ArchmapPluginTest {
   }
 
   @Test
+  void theEvidenceLimitCanBeSet() throws Exception {
+    replaceInBuild("exclude 'tool'", "exclude 'tool'\n    evidenceLimit = 1");
+    write(
+        "orders/src/main/java/shop/orders/model/Refund.java",
+        "package shop.orders.model;\nimport shop.kernel.model.Money;\npublic record Refund(Money amount) {}\n");
+
+    run("archmapModel");
+
+    Model model = ArchmapJson.readModel(build.resolve("build/archmap/model.json"));
+    Edge e =
+        model.edges().stream()
+            .filter(x -> x.from().equals("orders/model") && x.to().equals("kernel/model"))
+            .findFirst()
+            .orElseThrow();
+    assertThat(e.weight()).isEqualTo(2);
+    assertThat(e.evidence()).hasSize(1);
+    assertThat(e.evidenceOmitted()).isEqualTo(1);
+  }
+
+  @Test
   void aModulesRootPackageCanBeSet() throws Exception {
     replaceInBuild(
         "orders { tags 'db' }", "orders { tags 'db'; rootPackage = 'shop.orders.model' }");

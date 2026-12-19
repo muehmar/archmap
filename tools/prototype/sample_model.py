@@ -11,6 +11,7 @@ import json, os, random, sys
 OUT = sys.argv[1]
 PKG = "com.example.harbor"
 rnd = random.Random(20261213)
+extra_rnd = random.Random(20261219)
 
 GROUPS = [
     {"id": "entry", "label": "Entry points", "tier": 60,
@@ -263,16 +264,18 @@ def observe(frm, to, kind="depends", scope="main", n=None, target_class=None):
     src = classes[frm]
     tgt = classes.get(to) or [target_class or by_id[to]["name"]]
     pairs = sorted({(rnd.choice(src), rnd.choice(tgt)) for _ in range(n)})
-    evidence = [{"from": fqcn(frm, a), "to": (fqcn(to, b) if to in classes else
-                                               f"{PKG}.{to.split('/')[0].replace('-', '')}.infrastructure.sql.tables.{b}" if kind == "uses-table" else b),
-                 "detail": "uses" if kind == "uses-table" else rnd.choice(["calls method", "field type", "method parameter", "imports", "returns"]),
-                 "location": {"path": src_path(frm, a, "test" if scope == "test" else "main"), "line": rnd.randint(8, 240)}}
-                for a, b in pairs[:5]]
+    # all pairs are listed, as the generator does up to its evidence limit (50); the pairs after
+    # the fifth draw from their own generator, so the rest of the example stays as it was
+    def cause(i, a, b):
+        r = rnd if i < 5 else extra_rnd
+        return {"from": fqcn(frm, a), "to": (fqcn(to, b) if to in classes else
+                                             f"{PKG}.{to.split('/')[0].replace('-', '')}.infrastructure.sql.tables.{b}" if kind == "uses-table" else b),
+                "detail": "uses" if kind == "uses-table" else r.choice(["calls method", "field type", "method parameter", "imports", "returns"]),
+                "location": {"path": src_path(frm, a, "test" if scope == "test" else "main"), "line": r.randint(8, 240)}}
+    evidence = [cause(i, a, b) for i, (a, b) in enumerate(pairs)]
     e = {"from": frm, "to": to, "kind": kind, "origin": "observed", "weight": len(pairs), "evidence": evidence}
     if scope != "main":
         e["scope"] = scope
-    if len(pairs) > 5:
-        e["evidenceOmitted"] = len(pairs) - 5
     observed[key] = e
     edges.append(e)
     return e
